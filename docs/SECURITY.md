@@ -39,3 +39,9 @@ Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or secu
 ```
 
 Public writing and screenshots must be sanitized: no credentials, raw logs, personal information or customer identifiers.
+
+## Validation note — 2026-11-12 (PostgreSQL/Caddy review)
+- Applied a 128-PID limit to the production PostgreSQL 17 container with `docker update`; verified `pg_isready`, portal HTTP 200 and public site HTTP 200 without restart.
+- PostgreSQL exposes no host port and attaches to internal Docker networking, but `listen_addresses=*` within the container and `ssl=off` were observed. Evaluate authenticated east-west traffic, Docker membership and internal TLS requirements before changing these settings.
+- Caddy uses host networking and persistent certificate volumes. Capability and user changes must be rehearsed in parallel, including TLS issuance/renewal, before replacing the live proxy.
+- These changes are runtime-level where applicable. Update deployment manifests before future container recreation to avoid configuration drift.
