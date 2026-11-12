@@ -1,0 +1,20 @@
+# Example only. Not an automatic replacement for the production stack.
+# Pin an approved nginx image digest before production deployment.
+services:
+  website:
+    image: nginx:alpine
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 80
+    mem_limit: 128m
+    cpus: 0.5
+    restart: unless-stopped
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=16m,mode=1777
+    ports:
+      - "127.0.0.1:8091:8080"
+    volumes:
+      - ../site:/usr/share/nginx/html:ro
+      - ./nginx.conf.example:/etc/nginx/nginx.conf:ro

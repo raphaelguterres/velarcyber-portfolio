@@ -1,0 +1,48 @@
+name: Private site checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  security-baseline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check expected static site files
+        run: |
+          set -eu
+          test -s site/index.html
+          test -s site/style.css
+          test -s site/v7-form.js
+          test -s docs/SECURITY.md
+      - name: Reject accidental secrets and data files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          bad_extensions = {'.pem', '.key', '.p12', '.pfx', '.sqlite', '.sqlite3', '.db'}
+          secret_patterns = [re.compile(p, re.I) for p in (
+            r'BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY',
+            r'\b(?:ghp_|gho_|github_pat_|sk_live_|AKIA)[A-Za-z0-9_]{10,}',
+          )]
+          failures = []
+          for p in Path('.').rglob('*'):
+              if not p.is_file() or '.git' in p.parts:
+                  continue
+              if p.suffix.lower() in bad_extensions or p.name in {'auth.env', 'postgres-password', 'smtp-password', 'restic-password'}:
+                  failures.append(str(p))
+                  continue
+              if p.suffix in {'.js', '.html', '.json', '.md', '.yml', '.yaml', '.css'} and p.stat().st_size < 200_000:
+                  data = p.read_text(errors='replace')
+                  if any(pattern.search(data) for pattern in secret_patterns):
+                      failures.append(str(p))
+          if failures:
+              print('Potential sensitive files found. Review locally:', failures)
+              raise SystemExit(1)
+          print('Basic static checks passed')
+          PY

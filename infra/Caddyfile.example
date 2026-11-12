@@ -1,0 +1,12 @@
+# Example only: replace domain and configure trusted Cloudflare source ranges
+# using the current authoritative list before promoting to production.
+# Restricting by IP is not equivalent to Authenticated Origin Pulls (mTLS).
+example.com, www.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8091
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+    }
+}
