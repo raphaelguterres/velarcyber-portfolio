@@ -1,0 +1,47 @@
+/* VELAR — centralização editorial (desktop, tablet e mobile) */
+:root{--layout-max:1080px;--gutter:clamp(24px,5vw,70px)}
+.frame{width:min(var(--layout-max),calc(100% - 2*var(--gutter)));margin-inline:auto}
+.hero>.frame{width:min(1030px,calc(100% - 2*var(--gutter)))}
+.hero-top,.hero-end{width:100%}
+.hero-center{width:100%;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:clamp(28px,4vw,68px);padding-inline:0}
+.hero-heading h1{font-size:clamp(55px,5.65vw,92px);letter-spacing:-.072em}
+.hero-heading{max-width:620px}
+.hero-lead{max-width:475px}
+.hero-symbol{padding-left:clamp(20px,3vw,40px);min-height:330px}
+.hero-symbol .velar-3d{margin-inline:auto;width:min(310px,100%);height:335px}
+.hero-symbol>span{text-align:center}
+.hero-top,.hero-end{letter-spacing:.1em}
+.section-intro{grid-template-columns:170px minmax(0,1fr);gap:40px}
+.service{grid-template-columns:48px minmax(0,1fr) minmax(0,.85fr) 90px;gap:22px}
+.lab-board{grid-template-columns:minmax(0,1.2fr) minmax(270px,.8fr)}
+.deliverable-composition{gap:clamp(30px,5vw,70px)}
+@media(min-width:1500px){
+  .hero{min-height:780px}
+  .hero-heading h1{font-size:92px}
+}
+@media(max-width:1100px){
+  .hero-center{grid-template-columns:minmax(0,1.2fr) minmax(205px,.8fr);gap:30px}
+  .hero-heading h1{font-size:clamp(53px,6vw,74px)}
+  .hero-symbol .velar-3d{width:min(265px,100%);height:290px}
+  .service{grid-template-columns:46px minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .service-tag{display:none}
+  .lab-board{grid-template-columns:1fr}
+  .lab-aside{border-left:0;border-top:1px solid #454545}
+}
+@media(max-width:720px){
+  :root{--gutter:clamp(20px,6vw,30px)}
+  .frame,.hero>.frame{width:calc(100% - 2*var(--gutter))}
+  .hero-center{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:clamp(65px,10vh,90px) 0 45px}
+  .hero-heading{max-width:none}
+  .hero-heading h1{font-size:clamp(43px,10vw,70px)}
+  .hero-lead{max-width:540px}
+  .hero-symbol{width:100%;min-height:0;height:auto;padding:16px 0 0;margin-top:48px;border-left:0;border-top:1px solid #333}
+  .hero-symbol .velar-3d{width:min(260px,74vw);height:245px}
+  .section-intro{display:block}
+  .service{grid-template-columns:36px minmax(0,1fr);gap:12px 16px}
+  .service p{grid-column:2}
+}
+@media(max-width:390px){.hero-heading h1{font-size:clamp(40px,10.3vw,45px)}}
+
+/* Keep the hero inside the centered container, instead of stretching full viewport. */
+.hero > .frame { flex: none; width: min(1030px, calc(100% - 2 * var(--gutter))); margin-inline: auto; }
