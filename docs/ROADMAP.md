@@ -33,3 +33,10 @@
 
 ## Public evidence strategy
 Share *what risk was addressed, what control was implemented, how it was tested, what remains*, without making security guarantees or exposing IP addresses, customer data or private SOC telemetry.
+
+## B2 offsite backup preflight — 2026-11-12
+- Restic 0.16.4 installed; upload script and systemd service/timer already staged but disabled.
+- Latest local backup checksum manifest validated for six artifacts (PostgreSQL dump, SQLite snapshot, tar archive, container inventory, volume inventory and README).
+- Upload script syntax check passed; safe negative-path test returned `B2_NOT_CONFIGURED: no remote upload attempted`.
+- Missing: private Backblaze B2 bucket and restricted application key, `/etc/velar-b2/config.env` and `/etc/velar-b2/restic-password`, encrypted repository initialization, offsite test restore and only then timer enablement.
+- Do not commit credentials or paste encryption passwords into a conversation. Keep a recoverable copy of the Restic encryption password outside the VPS.
