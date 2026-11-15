@@ -1,0 +1,68 @@
+name: VELAR / VPS static release
+
+on:
+  pull_request:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/velar-vps-deploy.yml"
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "status checks connection; publish updates only static site; rollback restores a release"
+        type: choice
+        required: true
+        default: status
+        options:
+          - status
+          - publish
+          - rollback
+      rollback_release_id:
+        description: "Only for rollback: GitHub run ID-attempt (for example 123456789-1)"
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: velar-static-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate static deployment tooling
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Syntax and static requirements
+        run: |
+          set -euo pipefail
+          python3 -m py_compile deploy/velar_site_deploy.py deploy/test_velar_site_deploy.py
+          python3 -m unittest discover -s deploy -p "test_*.py"
+          bash -n deploy/actions-deploy.sh
+          test -s site/index.html
+          test -s site/style.css
+          test -s site/v7-form.js
+          echo "Tooling syntax and static files validated"
+
+  release:
+    name: Controlled VPS operation
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Execute explicitly selected operation
+        env:
+          OPERATION: ${{ inputs.operation }}
+          ROLLBACK_RELEASE_ID: ${{ inputs.rollback_release_id }}
+          VELAR_DEPLOY_HOST: ${{ secrets.VELAR_DEPLOY_HOST }}
+          VELAR_DEPLOY_USER: ${{ secrets.VELAR_DEPLOY_USER }}
+          VELAR_DEPLOY_SSH_KEY: ${{ secrets.VELAR_DEPLOY_SSH_KEY }}
+          VELAR_DEPLOY_KNOWN_HOSTS: ${{ secrets.VELAR_DEPLOY_KNOWN_HOSTS }}
+          VELAR_DEPLOY_PORT: ${{ vars.VELAR_DEPLOY_PORT }}
+        run: bash deploy/actions-deploy.sh
