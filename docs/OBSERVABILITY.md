@@ -78,6 +78,28 @@ use eventos sintéticos e resumos, sem logs operacionais ou endereços.
   sincronização dos relógios. A ativação da coleta no Caddy de produção
   segue pendente de revisão.
 
+## Validação do journald da VPS - 16/11/2026
+
+O Wazuh Agent da VPS já coletava journald com o filtro
+`_SYSTEMD_UNIT=ssh.service`. A validação aproveitou sessões SSH de
+administração autorizadas, autenticadas por chave, com o Manager e o
+Indexer do laboratório no Kali.
+
+1. Selecionar no journald as mensagens de autenticação aceitas pelo
+   serviço SSH e calcular o SHA-256 do texto de cada mensagem.
+2. Comparar com o texto correspondente no Manager, filtrando pelo
+   agente da VPS, origem `journald` e regra 5715.
+3. Conferir no Indexer o mesmo ID de alerta do Manager e o mesmo hash.
+   Registrar apenas contagem, ID da regra e nível como evidência.
+
+Foram confirmadas cinco correspondências exatas nas três etapas.
+O Wazuh registrou todas pela regra 5715, nível 3. O ensaio usou a
+configuração existente e o escopo validado foi `ssh.service`.
+O caminho até o Indexer depende da disponibilidade do laboratório no Kali.
+
+- [Coleta filtrada de journald no Wazuh](https://documentation.wazuh.com/current/user-manual/reference/ossec-conf/localfile.html)
+
+
 ## Latência dos alertas em staging - 16/11/2026
 
 Após habilitar NTP no Kali, a VPS e o Kali reportaram sincronização.
