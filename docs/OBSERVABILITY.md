@@ -8,8 +8,8 @@
 
 O filtro remove o objeto `request` inteiro, os cabeçalhos de resposta e o
 identificador de usuário do log de acesso. O evento conserva o relógio do
-Caddy, status, duração e tamanho da resposta. O campo u{0060}http_statusu{0060} distingue
-o código HTTP do campo reservado u{0060}statusu{0060} do Wazuh. Logs internos e de erros do
+Caddy, status, duração e tamanho da resposta. O campo `http_status` distingue
+o código HTTP do campo reservado `status` do Wazuh. Logs internos e de erros do
 Caddy têm outro formato e podem conter metadados da requisição. Encaminhe ao
 Wazuh apenas o arquivo de acesso dedicado.
 
@@ -33,7 +33,7 @@ O teste reproduzível em Linux/WSL é `bash infra/test-telemetry.sh`.
 Ele cria um projeto Compose temporário, confirma HTTP 200, para apenas o
 Nginx do teste e confirma HTTP 502 e a ausência de campos privados e
 marcadores sintéticos no log. No GitHub Actions, um Manager Wazuh 4.14.9
-isolado recebe os dois registros reais por wazuh-logtest. O teste espera a
+isolado recebe os dois registros reais por `wazuh-logtest`. O teste espera a
 regra 111300 no nível 0 para 200 e a regra 111301 no nível 7 para 502.
 
 ## Validação de ponta a ponta em staging
