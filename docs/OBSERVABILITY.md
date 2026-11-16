@@ -60,9 +60,23 @@ use eventos sintéticos e resumos, sem logs operacionais ou endereços.
   no agente 006, regra 111301, nível 7, com HTTP 502. O HTTP 200 não gerou alerta.
 - O coletor temporário foi revertido e o agente voltou a `connected`. Os
   recursos de staging foram removidos. O site público respondeu HTTP 200.
-- A diferença entre os relógios da VPS e do Kali foi de cerca de 52 segundos.
-  Sincronizar os relógios antes da medição de latência. A validação pós-rotação
-  e a ativação da coleta no Caddy de produção seguem pendentes.
+- O arquivo ativo mudou de inode na rotação nativa do Caddy de staging
+  com `roll_interval 35s`. Um HTTP 502 ficou no arquivo rotacionado e
+  outro no novo arquivo ativo. O Nginx usado no ensaio retornava conteúdo
+  sintético e apenas esse upstream foi interrompido.
+- Os dois arquivos passaram na checagem de sanitização. O Manager e o
+  Indexer registraram exatamente dois alertas da regra 111301, nível 7,
+  com timestamps de origem correspondentes ao evento pré-rotação e ao
+  pós-rotação. O segundo alerta apareceu no Indexer em uma consulta
+  posterior. Isso confirma a retomada da coleta para o cenário ensaiado.
+- O coletor temporário foi revertido ao concluir o ensaio de rotação,
+  o Agent voltou a `connected` e os recursos temporários foram removidos.
+  O site público respondeu HTTP 200.
+- A VPS estava sincronizada por NTP. O Kali tinha NTP desativado e o
+  Windows também apresentou desvio de cerca de 52 segundos em relação
+  à sua fonte NTP consultada. A medição de latência depende da
+  sincronização dos relógios. A ativação da coleta no Caddy de produção
+  segue pendente de revisão.
 
 - [Caddy access logging](https://caddyserver.com/docs/caddyfile/directives/log)
 - [Wazuh logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html)
