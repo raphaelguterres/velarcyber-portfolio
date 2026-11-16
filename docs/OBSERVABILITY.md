@@ -50,5 +50,19 @@ falha. Preserve o timestamp e o status de interesse. Só classifique como
 incidente de segurança após correlacionar sinais relevantes. Para publicação,
 use eventos sintéticos e resumos, sem logs operacionais ou endereços.
 
+## Evidência em staging — 16/11/2026
+
+- Caddy e upstream temporários na VPS, com publicação em loopback.
+- HTTP 200 com o upstream saudável e HTTP 502 após parar o upstream de teste.
+  O validador confirmou os campos esperados e a ausência dos marcadores
+  sintéticos de query e cabeçalho.
+- O Manager e o Indexer registraram um único alerta para o arquivo do teste,
+  no agente 006, regra 111301, nível 7, com HTTP 502. O HTTP 200 não gerou alerta.
+- O coletor temporário foi revertido e o agente voltou a `connected`. Os
+  recursos de staging foram removidos. O site público respondeu HTTP 200.
+- A diferença entre os relógios da VPS e do Kali foi de cerca de 52 segundos.
+  Sincronizar os relógios antes da medição de latência. A validação pós-rotação
+  e a ativação da coleta no Caddy de produção seguem pendentes.
+
 - [Caddy access logging](https://caddyserver.com/docs/caddyfile/directives/log)
 - [Wazuh logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html)
