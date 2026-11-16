@@ -88,8 +88,20 @@ jobs:
               failures=1
               continue
             fi
+            status=0
             "$RUNNER_TEMP/trivy" image --image-src remote --scanners vuln \
-              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$image" || failures=1
+              --severity HIGH,CRITICAL --ignore-unfixed --exit-code 42 "$image" || status=$?
+            case "$status" in
+              0) ;;
+              42)
+                echo "::error::Fixable HIGH or CRITICAL findings in $image"
+                failures=1
+                ;;
+              *)
+                echo "::error::Trivy failed to scan $image (exit $status)"
+                failures=1
+                ;;
+            esac
           done <<< "$images"
           exit "$failures"
 
