@@ -13,6 +13,18 @@ jobs:
   access-telemetry:
     name: Sanitized access telemetry
     runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate Caddy JSON access events
+        run: bash infra/test-telemetry.sh
+
+  detection:
+    name: Wazuh rule integration
+    needs: access-telemetry
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -29,12 +41,15 @@ jobs:
           docker run -d --rm --network none --name "$manager" \
             --mount "type=bind,src=$PWD/infra/wazuh/velar-caddy_rules.xml,dst=/wazuh-config-mount/etc/rules/velar-caddy_rules.xml,readonly" \
             docker.io/wazuh/wazuh-manager:4.14.9@sha256:9d07740f780024600101d759ddab9a4413bdcb3412ccb81dccc143b3cdc702a2
-          for attempt in {1..30}; do
+          for attempt in {1..45}; do
             if docker exec "$manager" /var/ossec/bin/wazuh-control status | grep -F 'wazuh-analysisd is running' >/dev/null; then
               VELAR_WAZUH_MANAGER="$manager" bash infra/test-telemetry.sh
               exit
             fi
             sleep 2
           done
+          docker logs --tail 60 "$manager" || true
+          docker exec "$manager" /var/ossec/bin/wazuh-analysisd -t || true
+          docker exec "$manager" tail -n 35 /var/ossec/logs/ossec.log || true
           echo "::error::Wazuh analysisd did not start"
           exit 1
