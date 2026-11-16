@@ -38,7 +38,7 @@ jobs:
             docker rm -f "$manager" >/dev/null 2>&1 || true
           }
           trap cleanup EXIT
-          docker run -d --rm --network none --name "$manager" \
+          docker run -d --rm --network none --ulimit nofile=458752:458752 --name "$manager" \
             --mount "type=bind,src=$PWD/infra/wazuh/velar-caddy_rules.xml,dst=/wazuh-config-mount/etc/rules/velar-caddy_rules.xml,readonly" \
             docker.io/wazuh/wazuh-manager:4.14.9@sha256:9d07740f780024600101d759ddab9a4413bdcb3412ccb81dccc143b3cdc702a2
           for attempt in {1..45}; do
