@@ -78,5 +78,33 @@ use eventos sintéticos e resumos, sem logs operacionais ou endereços.
   sincronização dos relógios. A ativação da coleta no Caddy de produção
   segue pendente de revisão.
 
+## Latência dos alertas em staging - 16/11/2026
+
+Após habilitar NTP no Kali, a VPS e o Kali reportaram sincronização.
+As últimas amostras de offset NTP observadas antes do ensaio foram
+aproximadamente +0,13 ms na VPS e +1,09 ms no Kali.
+
+O teste gerou cinco respostas HTTP 502, espaçadas em cerca de quatro
+segundos, em uma instância temporária do Caddy acessível via loopback.
+O Manager e o Indexer registraram cinco alertas da regra 111301, nível
+7. As respostas HTTP 200 de controle ficaram no log de acesso e a
+consulta encontrou somente os cinco alertas esperados. A checagem de
+sanitização passou.
+
+| Do timestamp do Caddy até | Mínimo | Mediana | Máximo |
+| --- | ---: | ---: | ---: |
+| Registro do alerta no Manager | 0,234 s | 0,290 s | 0,481 s |
+| Primeira consulta que encontrou o alerta no Indexer | 3,061 s | 7,079 s | 11,097 s |
+
+O observador executou no Kali, com consultas iniciadas aproximadamente
+a cada segundo e janela máxima de 1,4 s entre o início da consulta
+anterior e a resposta da seguinte. O tempo até a primeira resposta
+que encontrou o alerta inclui a espera pela próxima consulta. Os
+valores descrevem cinco amostras sintéticas em staging. A configuração
+temporária do coletor foi revertida e os recursos do teste foram removidos.
+
+- [OpenSearch e visibilidade dos documentos em busca](https://docs.opensearch.org/latest/api-reference/document-apis/index/#refresh-behavior)
+
+
 - [Caddy access logging](https://caddyserver.com/docs/caddyfile/directives/log)
 - [Wazuh logtest](https://documentation.wazuh.com/current/user-manual/reference/tools/wazuh-logtest.html)
