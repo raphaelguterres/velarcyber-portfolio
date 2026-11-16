@@ -11,7 +11,7 @@ x-hardening: &hardening
 services:
   website:
     <<: *hardening
-    image: docker.io/library/nginx:1.30.6-alpine@sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a
+    image: docker.io/library/nginx:1.30.6-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
     entrypoint: ["nginx"]
     command: ["-g", "daemon off;"]
     tmpfs:

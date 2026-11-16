@@ -16,6 +16,13 @@ checks. The image gate currently covers fixable findings in selected severity
 levels. The Semgrep rules cover the constructs listed above. Revisit their
 coverage as the application grows.
 
+Initial Trivy triage (2026-11-16): the lab switched to the official Nginx
+Alpine slim image, which omits the unused XSLT module and its libxslt dependency.
+Caddy 2.11.9 still reports CVE-2026-78661 in golang.org/x/net. The upstream Go
+module fix is v0.62.0, and the latest verified official Caddy image still ships
+v0.60.0. The gate keeps blocking this finding until a patched image is available
+and passes the scan. This evidence covers the local lab image.
+
 ## GitHub merge enforcement
 
 The private personal repository can run Actions, but GitHub currently rejects

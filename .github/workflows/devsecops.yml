@@ -34,7 +34,7 @@ jobs:
           export GITLEAKS_CONFIG_TOML=$'[extend]\nuseDefault = true'
           rules=(--redact=100 --ignore-gitleaks-allow --gitleaks-ignore-path "$RUNNER_TEMP")
           status=0
-          printf 'ghp_%s\n' '0123456789ABCDEFGHIJKLMNOPQRSTUVWXyz' |
+          printf 'ghp_%s\n' "$(openssl rand -hex 18)" |
             "$gitleaks" stdin "${rules[@]}" --exit-code 42 >/dev/null 2>&1 || status=$?
           if [[ "$status" -ne 42 ]]; then
             echo "::error::The Gitleaks synthetic detection test returned $status (expected 42)"
