@@ -30,12 +30,16 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Test access telemetry and Wazuh detection during upstream outage
+      - name: Capture sanitized Caddy events before starting Wazuh
+        run: VELAR_ACCESS_EVENTS_PATH="$RUNNER_TEMP/velar-access.jsonl" bash infra/test-telemetry.sh
+      - name: Test Wazuh rules with the captured HTTP events
         run: |
           set -euo pipefail
+          events="$RUNNER_TEMP/velar-access.jsonl"
           manager="velar-logtest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cleanup() {
             docker rm -f "$manager" >/dev/null 2>&1 || true
+            rm -f -- "$events"
           }
           trap cleanup EXIT
           docker run -d --rm --network none --ulimit nofile=458752:458752 --name "$manager" \
@@ -44,8 +48,12 @@ jobs:
           for attempt in {1..45}; do
             if printf '%s\n' '{"logger":"http.log.access.velar_access","http_status":200}' |
               docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111300:0:json >/dev/null 2>&1; then
-              VELAR_WAZUH_MANAGER="$manager" bash infra/test-telemetry.sh
-              exit
+              python3 infra/wazuh/check_events.py "$events" --select-status 200 |
+                docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111300:0:json
+              python3 infra/wazuh/check_events.py "$events" --select-status 502 |
+                docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111301:7:json
+              echo "Wazuh matched the actual Caddy HTTP 200 at level 0 and HTTP 502 at level 7."
+              exit 0
             fi
             sleep 2
           done

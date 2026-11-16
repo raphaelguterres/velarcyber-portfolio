@@ -32,9 +32,10 @@ volume do staging antes de definir limites persistentes no host.
 O teste reproduzível em Linux/WSL é `bash infra/test-telemetry.sh`.
 Ele cria um projeto Compose temporário, confirma HTTP 200, para apenas o
 Nginx do teste e confirma HTTP 502 e a ausência de campos privados e
-marcadores sintéticos no log. No GitHub Actions, um Manager Wazuh 4.14.9
-isolado recebe os dois registros reais por `wazuh-logtest`. O teste espera a
-regra 111300 no nível 0 para 200 e a regra 111301 no nível 7 para 502.
+marcadores sintéticos no log. No GitHub Actions, a coleta termina e o Compose
+é desligado antes de iniciar o Manager Wazuh 4.14.9 isolado. O
+`wazuh-logtest` usa os registros coletados no mesmo job e verifica a regra
+111300 no nível 0 para 200 e a regra 111301 no nível 7 para 502.
 
 ## Validação de ponta a ponta em staging
 
