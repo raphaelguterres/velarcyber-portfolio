@@ -4,6 +4,23 @@
 }
 
 :8080 {
+	log velar_access {
+		output file /data/velar-access.jsonl {
+			mode 0600
+			roll_size 2MiB
+			roll_keep 3
+			roll_keep_for 72h
+		}
+		format filter {
+			wrap json
+			fields {
+				request delete
+				resp_headers delete
+				user_id delete
+			}
+		}
+	}
+
 	header {
 		X-Content-Type-Options nosniff
 		X-Frame-Options DENY

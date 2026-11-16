@@ -1,0 +1,22 @@
+name: VELAR telemetry checks
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/telemetry.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  access-telemetry:
+    name: Sanitized access telemetry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test access telemetry during upstream outage
+        run: bash infra/test-telemetry.sh
