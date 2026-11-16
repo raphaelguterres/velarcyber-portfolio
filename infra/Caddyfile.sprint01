@@ -17,6 +17,7 @@
 				request delete
 				resp_headers delete
 				user_id delete
+				status rename http_status
 			}
 		}
 	}

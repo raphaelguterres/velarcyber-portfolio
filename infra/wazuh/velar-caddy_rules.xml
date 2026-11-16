@@ -7,7 +7,7 @@
 
   <rule id="111301" level="7">
     <if_sid>111300</if_sid>
-    <field name="status" type="pcre2">^5[0-9]{2}$</field>
+    <field name="http_status" type="pcre2">^5[0-9]{2}$</field>
     <description>VELAR reverse proxy returned an HTTP 5xx.</description>
   </rule>
 </group>

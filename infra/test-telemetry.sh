@@ -31,3 +31,11 @@ request() {
 [[ $(request) == 502 ]]
 "${compose[@]}" exec -T proxy cat /data/velar-access.jsonl > "$events"
 python3 "$infra_dir/wazuh/check_events.py" "$events"
+
+if [[ -n ${VELAR_WAZUH_MANAGER:-} ]]; then
+    python3 "$infra_dir/wazuh/check_events.py" "$events" --select-status 200 |
+        docker exec -i "$VELAR_WAZUH_MANAGER" /var/ossec/bin/wazuh-logtest -q -U 111300:0:json
+    python3 "$infra_dir/wazuh/check_events.py" "$events" --select-status 502 |
+        docker exec -i "$VELAR_WAZUH_MANAGER" /var/ossec/bin/wazuh-logtest -q -U 111301:7:json
+    echo "Wazuh matched the actual Caddy HTTP 200 at level 0 and HTTP 502 at level 7."
+fi
