@@ -1,6 +1,6 @@
 # VELAR — deploy manual do site via GitHub Actions
 
-**Status:** código de automação pronto para revisão. Nenhum arquivo deste PR altera a VPS ou ativa deploy automaticamente.
+**Status:** automação GitHub Actions ainda não instalada/homologada na VPS. A release estática de 17/11 foi manual, com hash anterior, backup e smoke HTTP; veja [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
 
 ## Escopo e proteção
 
