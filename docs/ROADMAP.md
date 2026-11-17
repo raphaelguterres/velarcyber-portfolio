@@ -44,7 +44,7 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
 
 ## Security and continuity communication
-- The institutional page explains prevention, offsite backups and tested restoration with explicit limits. [Business rationale and evidence (PT-BR)](SEGURANCA-E-BACKUP.md).
+- The institutional page explains prevention, offsite backups and tested restoration with explicit limits. Published on 17 November with internal and public HTTP checks; [rationale (PT-BR)](SEGURANCA-E-BACKUP.md) and [release record](STATIC-RELEASE-20261117.md).
 - Next operational gate: rebuild on another host with operational credentials, files, TLS/DNS and auxiliary services; measure observed recovery time and data gap.
 
 ## Public evidence strategy
