@@ -15,7 +15,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 | --- | --- | --- | --- | --- |
 | SEC-01 | P0 | Caddy corrigido no CI | **Concluído** | Digest privado fixado; Gitleaks, Semgrep, Trivy, configuração e gate aprovados no SHA 90fb559. PR #5 integrado à main. [CI](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43993750632). |
 | SEC-02 | P0 | Atualizar proxy público | **Validado em produção** | Caddy corrigido promovido às 22:14 BRT após TLS/rollback em homologação. Cloudflare 200, origem externa 403; portal, banco e Wazuh saudáveis. Anterior preservado para rollback. [Caso VELAR-SEC-001](VELAR-SEC-001.md). |
-| SEC-03 | P0 | Backup externo e recuperação | **Parcial; ciclo B2 automático e restore externo validados** | Upload criptografado `B2_UPLOAD_OK`, `restic check --read-data` sem erros, restauração isolada de 218,428 MiB idêntica ao local, SQLite íntegro e importação PostgreSQL 17 com `ON_ERROR_STOP=1` passaram. Ciclo automático de 17/11 validado: backup local `20261117T062916Z` com checksums OK às 03:29 e snapshot B2 `0b8c01a3` às 04:16 (`B2_UPLOAD_OK`); preflight `remote_upload=latest_snapshot_verified`. O snapshot automático também passou em `restic check --read-data`, restore isolado de 218,435 MiB, `diff -qr`, SHA-256, gzip e integridade SQLite; a pasta temporária foi removida. Falta ensaiar recuperação funcional da aplicação/VPS com credenciais dos papéis. [Evidência](RECOVERY-VALIDATION.md). |
+| SEC-03 | P0 | Backup externo e recuperação | **Parcial; backup e login isolado validados** | Upload criptografado `B2_UPLOAD_OK`, `restic check --read-data` sem erros, restauração isolada de 218,428 MiB idêntica ao local, SQLite íntegro e importação PostgreSQL 17 com `ON_ERROR_STOP=1` passaram. Ciclo automático de 17/11 validado: backup local `20261117T062916Z` com checksums OK às 03:29 e snapshot B2 `0b8c01a3` às 04:16 (`B2_UPLOAD_OK`); preflight `remote_upload=latest_snapshot_verified`. O snapshot automático também passou em `restic check --read-data`, restore isolado de 218,435 MiB, `diff -qr`, SHA-256, gzip e integridade SQLite; a pasta temporária foi removida. O dump novo foi importado em PostgreSQL descartável; a imagem atual do portal passou login sintético, página protegida, senha errada 401 e logout em rede interna sem porta publicada (`FUNCTIONAL_RESTORE_LOGIN_OK`, exit 0). Falta ensaiar reconstrução da VPS, credenciais operacionais reais e DNS/TLS. [Evidência](RECOVERY-VALIDATION.md). |
 | SEC-04 | P1 | Integrar base da infraestrutura | **Concluído** | PR #4 revisado, dois checks aprovados e integrado à main no commit ca73c653. PRs #5/#6 agora usam main como base. [PR #4](https://github.com/raphaelguterres/velarcyber-website/pull/4). |
 | SEC-05 | P1 | Exigir gate na branch principal | Bloqueado pelo plano | API da proteção de main retornou 403 pedindo plano elegível. Repositório mantido privado. Checks existem, mas o GitHub não obriga sua aprovação para merge. |
 | SEC-06 | P1 | Wazuh contínuo e privado | Bloqueado por infraestrutura | Agente conectado; central ainda depende do Kali. VPS tem aproximadamente 2 GiB. Falta host permanente adequado e ensaio com PC desligado. [Plano](CONTINUOUS-MONITORING.md). |
@@ -26,7 +26,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 ## Dependências externas confirmadas
 
-- **Recuperação completa:** B2 privado, chave restrita, upload e restauração isolada passaram. O primeiro envio automático passou em 17/11. Falta testar aplicação, autenticação e reconstrução da VPS. O Object Lock segue desabilitado.
+- **Recuperação completa:** B2 privado, chave restrita, upload e restauração isolada passaram. O primeiro envio automático passou em 17/11. Aplicação e autenticação sintética passaram em ambiente isolado; faltam credenciais operacionais reais e reconstrução da VPS. O Object Lock segue desabilitado.
 - **GitHub:** plano elegível para proteção obrigatória de branch privada.
 - **Wazuh:** host permanente com capacidade adequada e administração privada.
 - **Cloudflare:** sessão autenticada para conferir e homologar as políticas da zona. O sucesso HTTP não comprova opções do painel.
@@ -89,7 +89,7 @@ publicar a porta do portal na internet.
 
 A contagem permanece **6 de 10 critérios no escopo indicado**: SEC-07 já era
 contado como validado em laboratório e agora tem evidência de produção. As
-quatro frentes abertas são recuperação funcional,
+quatro frentes abertas são recuperação completa da VPS,
 plano GitHub, host permanente do Wazuh e configuração autenticada do Cloudflare.
 
 O scan final resolveu os seis achados corrigíveis do npm, mas conservou **38
