@@ -30,7 +30,7 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
 - Validate PostgreSQL restore in separate temporary database.
 - On 16/11, isolated restoration of 13 PostgreSQL tables and SQLite integrity passed; 7.331 seconds is the observed small restore duration, not a full-service RTO.
-- On 17/11, an encrypted Restic/B2 upload, full data read and isolated restore of files, SQLite and PostgreSQL passed. Local, remote and weekly retention timers are active. Next: observe the first automatic local-to-B2 cycle and rehearse functional application/VPS recovery with restored role credentials. See [recovery evidence](RECOVERY-VALIDATION.md).
+- On 17/11, an encrypted Restic/B2 upload, full data read and isolated restore of files, SQLite and PostgreSQL passed. Local, remote and weekly retention timers are active. The first automatic local-to-B2 cycle passed at 03:29/04:16 BRT with matching remote snapshot and checksums. Next: rehearse functional application/VPS recovery with restored role credentials. See [recovery evidence](RECOVERY-VALIDATION.md).
 
 ## Phase 06 · Application / supply-chain security — in progress
 - STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.
@@ -50,5 +50,5 @@ Share *what risk was addressed, what control was implemented, how it was tested,
 - Private bucket and bucket-restricted application key configured. Restic 0.16.4 repository initialized; manual upload returned `B2_UPLOAD_OK`.
 - `restic check --read-data`, isolated restore and checksum comparison passed. SQLite integrity and isolated PostgreSQL SQL import passed. The preflight reports `remote_upload=latest_snapshot_verified` for the currently newest local backup.
 - Daily upload and local backup timers are enabled; weekly Restic retention (7 last, 14 daily, 4 weekly, 3 monthly) passed its first manual run. B2 retains prior object versions for 30 days. Object Lock is disabled.
-- At the time of this update, the first scheduled local-to-B2 cycle had not run; observe its logs and verify a new matching remote snapshot. Full application recovery remains a separate test.
+- The first scheduled local-to-B2 cycle passed on 17 November: local backup `20261117T062916Z` with valid checksums, remote snapshot `0b8c01a3`, `B2_UPLOAD_OK` and preflight `remote_upload=latest_snapshot_verified`. Full application recovery remains a separate test.
 - Keep B2 keys and the Restic password outside GitHub and chat; maintain a recoverable password copy outside the VPS. See [runbook](BACKUP-B2.md).
