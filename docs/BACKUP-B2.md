@@ -1,12 +1,12 @@
 # Backblaze B2 + Restic: offsite recovery runbook
 
-**Status 2026-11-17 (BRT):** private Backblaze B2 repository is configured; the first encrypted upload, full repository data check, isolated file restore, checksum comparison, SQLite integrity check and isolated PostgreSQL SQL import passed. The upload and weekly retention timers are enabled. The first *automatic* daily upload has not yet been observed. Full application/VPS recovery and authentication after restore remain untested.
+**Status 2026-11-17 (BRT):** private Backblaze B2 repository is configured; the first encrypted upload, full repository data check, isolated file restore, checksum comparison, SQLite integrity check and isolated PostgreSQL SQL import passed. The upload and weekly retention timers are enabled. The first automatic local-to-B2 cycle passed on 17 November at 03:29/04:16 BRT. Full application/VPS recovery and authentication after restore remain untested.
 
 ## Current VPS preparation
 - Restic 0.16.4 installed.
 - `/usr/local/sbin/velar-b2-upload`: validates configuration and SHA-256 checksums before uploading the latest local snapshot.
 - `/usr/local/sbin/velar-b2-preflight`: root-only safe status report **without printing credentials**.
-- `velar-b2-upload.service` and `velar-b2-upload.timer`: enabled; next scheduled run observed for 17 November around 04:16 BRT, after the local backup around 03:29.
+- `velar-b2-upload.service` and `velar-b2-upload.timer`: enabled; the first scheduled upload ran at 04:16 BRT on 17 November after the 03:29 local backup.
 - `/etc/velar-b2/`: root-only directory for local configuration and Restic encryption password.
 - `velar-b2-retention.service` and `.timer`: weekly Sunday 06:00 BRT; manual run returned `B2_RETENTION_OK` after `restic check`.
 
@@ -57,7 +57,7 @@ Monitor the timer for failed jobs and test periodic restores. Configure retentio
 - Preflight now checks that the latest local backup path has a matching remote snapshot: `remote_upload=latest_snapshot_verified`. Secrets remain outside output.
 - Restic retention: `--group-by host,tags --keep-last 7 --keep-daily 14 --keep-weekly 4 --keep-monthly 3 --prune`; the first manual run retained the sole snapshot and `restic check` found no errors. The grouping excludes the date-changing backup path.
 - B2 lifecycle: keep prior object versions for 30 days, as configured in the console; Object Lock remains disabled. Object versions and Restic snapshots have separate retention mechanisms.
-- Next gate: after the 03:29 local and 04:16 remote scheduled runs, inspect both service journals and rerun `velar-b2-preflight`. The initial `journalctl --since 03:00` returned no entries before those scheduled times; it is not evidence of a failed run.
+- First scheduled cycle: `velar-backup-local.service` started at 03:29:16 BRT, completed at 03:29:32 with all six listed checksum entries OK and backup `/var/backups/velar/20261117T062916Z` (~219M). `velar-b2-upload.service` started at 04:16:16 and saved snapshot `0b8c01a3` for that exact path at 04:16:34. The service logged `B2_UPLOAD_OK` and finished successfully at 04:16:37. Subsequent preflight reported the same latest local backup and `remote_upload=latest_snapshot_verified`. This validates scheduling and remote snapshot presence, not a full restore of this newer snapshot.
 
 ```bash
 sudo systemctl list-timers velar-backup-local.timer velar-b2-upload.timer velar-b2-retention.timer --no-pager
@@ -70,4 +70,4 @@ sudo /usr/local/sbin/velar-b2-preflight
 - A write-enabled key can often delete remote backups. Consider B2 Object Lock or a separate hardened repository/credential strategy for immutability.
 - The offsite file/database restore passed. A full application restore with role credentials, login, DNS/TLS and VPS rebuild has not been tested; do not claim a complete disaster recovery rehearsal.
 - Local backups and remote snapshots can contain customer and authentication data; treat them as sensitive.
-- Local and remote timers are active; verify the first automatic upload and monitor later failures.
+- Local and remote timers are active; the first automatic upload passed. Monitor later failures and repeat isolated restores.
