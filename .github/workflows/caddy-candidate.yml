@@ -74,7 +74,14 @@ jobs:
           printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$CANDIDATE_TAG"
           gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/$PACKAGE" > "$RUNNER_TEMP/published-package.json"
-          jq -e --arg id "$REPOSITORY_ID" '.visibility == "private" and (.repository.id | tostring) == $id' "$RUNNER_TEMP/published-package.json"
+          jq '{visibility, repository_id: .repository.id}' "$RUNNER_TEMP/published-package.json"
+          jq -e '.visibility == "private"' "$RUNNER_TEMP/published-package.json"
+          # Container package metadata can omit repository, even with the OCI
+          # source label and repository-scoped GITHUB_TOKEN. Refuse a different
+          # linked repository when supplied; verify provenance on the image too.
+          jq -e --arg id "$REPOSITORY_ID" '.repository == null or (.repository.id | tostring) == $id' "$RUNNER_TEMP/published-package.json"
+          source=$(docker image inspect "$CANDIDATE_TAG" --format '{{index .Config.Labels "org.opencontainers.image.source"}}')
+          [[ "$source" == "https://github.com/$GITHUB_REPOSITORY" ]]
           image=$(docker image inspect "$CANDIDATE_TAG" --format '{{index .RepoDigests 0}}')
           [[ "$image" =~ ^ghcr.io/.+@sha256:[a-f0-9]{64}$ ]]
           docker pull "$image"
