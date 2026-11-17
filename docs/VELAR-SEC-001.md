@@ -60,6 +60,35 @@ O resultado do scanner registra o filtro e a base usados no ensaio.
 O ID local da imagem testada foi
 `sha256:1ad1904e06a718456587d6608819f3bb1f5e043a21108ba943f390ef9e093f8e`.
 
+## Ensaio de HTTPS e rollback no Kali
+
+Recriei o proxy em loopback com um Nginx sintético, uma CA interna
+de laboratório e volumes dedicados para `/data` e `/config`.
+Executei a imagem oficial fixada por digest e a candidata local
+registrada acima, ambas sem root, com raiz somente leitura e
+`cap_drop: ALL`.
+
+| Etapa | Resultado com o certificado verificado |
+| --- | --- |
+| Imagem oficial e configuração saudável | HTTP 200, conteúdo esperado e cabeçalho `X-Content-Type-Options: nosniff` |
+| Atualização para a candidata com os mesmos volumes | HTTP 200, mesmo certificado |
+| Candidata com destino de upstream indisponível | HTTP 502, mesmo certificado |
+| Retorno à imagem oficial e à configuração saudável | HTTP 200, mesmo certificado |
+
+Verifiquei o nome do host e a cadeia TLS com a CA do laboratório,
+sem desabilitar a validação. Comparei o SHA-256 do certificado
+apresentado nas quatro etapas. O arquivo de acesso persistiu com três
+respostas 200 e uma 502. A checagem de sanitização confirmou a remoção
+dos campos privados e dos marcadores sintéticos. Os containers,
+a rede e os volumes do ensaio foram removidos. A consulta ao site
+público retornou HTTP 200.
+
+O ensaio confirmou a persistência do certificado e a recuperação do
+upstream no Kali. A homologação com a configuração real do proxy
+público, o certificado de origem e a integração com Cloudflare
+continua pendente. O CI ainda verifica a imagem oficial atual.
+Falta disponibilizar a versão corrigida por digest para o pipeline.
+
 ## Critérios para encerrar
 
 1. Selecionar uma release oficial corrigida ou uma imagem revisada em
