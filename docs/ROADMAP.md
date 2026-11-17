@@ -43,8 +43,8 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Keep NetBox on a separate adequately sized host from the existing 2 GiB production VPS. Do not make the inventory service public by default. The acceptance gate is a usable, reviewed inventory and tested recovery, not installation alone.
 - Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
 
-## Static deployment automation — partially prepared
-- A private main checkout was created on the PC and 27 helper tests passed on 17 November. The root-owned helper and Git-blob-matched baseline are installed on the VPS; its local `status` check passed against loopback Nginx. A restricted deploy account, dedicated key, environment secrets and an Actions `status` run remain. The 17 November release was manual. [Runbook](../deploy/README.md).
+## Static deployment automation - validated for manual execution
+- A private main checkout was created on the PC and 27 helper tests passed on 17 November. The root-owned helper, Git-blob-matched baseline, restricted `velar-deploy` account, dedicated key and `production` environment limited to `main` are configured. The Actions [status run](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) passed. The controlled [publish run](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) released 36 static files as `44138016819-1`, passed local and public HTTP checks and retained a rollback manifest. The content was initially published manually. Pushes and PRs do not deploy automatically. [Runbook](../deploy/README.md).
 
 ## Security and continuity communication
 - The institutional page explains prevention, offsite backups and tested restoration with explicit limits. Published on 17 November with internal and public HTTP checks; [rationale (PT-BR)](SEGURANCA-E-BACKUP.md) and [release record](STATIC-RELEASE-20261117.md).

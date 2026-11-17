@@ -1,6 +1,6 @@
 # VELAR — deploy manual do site via GitHub Actions
 
-**Status:** helper root-owned instalado na VPS em 17/11/2026 e baseline inicial aprovado contra o blob da `main`. `velar-site-deploy status` retornou `READY: site baseline and Nginx loopback match; active release: external`. O usuário de deploy, a chave exclusiva, os secrets e a execução status do Actions ainda não foram configurados/homologados. A automação GitHub Actions ainda não publica o site. A release estática de 17/11 foi manual, com hash anterior, backup e smoke HTTP; veja [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
+**Status:** deploy estático manual via GitHub Actions homologado em 17/11/2026. O helper root-owned, a conta restrita `velar-deploy`, a chave exclusiva e os quatro secrets do environment `production` estão configurados. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e o [publish](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) passaram. Release ativa: `44138016819-1`, com manifest de rollback. A publicação inicial do conteúdo de continuidade foi manual; veja o [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
 
 ## Escopo e proteção
 
@@ -15,7 +15,7 @@
 
 - Checkout privado limpo da `main` criado no PC; 27 testes do helper passaram. O hash SHA-256 do blob `site/index.html` foi `223b857ff835ad6bf6744f9cd3fec0c38554b05a740a1613878c68945de14396`, igual ao arquivo na VPS. O checkout Windows converte quebras de linha; para esta comparação foi lido o blob Git, não o arquivo do working tree.
 - O helper revisado tem SHA-256 `51d9726c842b6f83fa6949c60627ae7e06a56ac83fe5ed63205abc2c35dba7ec` e foi instalado root:root, modo 0755. Baseline root-only em `/etc/velar-deploy/initial-index.sha256`, modo 0600. O teste status passou sem modificar o site.
-- Ainda não há conta `velar-deploy` nem ambiente `production` no GitHub. Os passos 2–5 abaixo permanecem necessários para operar pelo Actions; não repetir a criação do helper/baseline sem verificar o estado atual.
+- A conta `velar-deploy` tem senha bloqueada, `authorized_keys` com `restrict`, staging privado e sudo limitado ao helper. O environment `production` restringe a branch a `main`; os quatro secrets foram configurados sem inclusão no repositório. O run `44134738160` validou `status` pela Actions e o run `44138016819` publicou os 36 arquivos estáticos com HTTP local e HTTPS público aprovados. Os quatro arquivos temporários usados para provisionar a chave e o host conhecido foram removidos do PC.
 
 ## 1. Verificação inicial obrigatória
 
@@ -95,7 +95,7 @@ Não salve chaves privadas, senha, tokens, arquivos .env ou dados de clientes no
 
 ## 5. Sequência de execução
 
-Depois que este PR for incorporado à main, abra Actions > VELAR / VPS static release > Run workflow.
+Para uma nova alteração aprovada na main, abra Actions > VELAR / VPS static release > Run workflow. A primeira execução `status` e a publicação controlada já passaram em 17/11/2026.
 
 1. Selecione status para confirmar acesso, baseline e a resposta HTTP interna da VPS.
 2. Homologue o PR de design V8 no ambiente isolado e, após aprovação, incorpore-o à main.
@@ -107,13 +107,13 @@ O HTTP público checado a partir da Actions é informativo, porque o WAF pode bl
 
 ## 6. GO / NO-GO
 
-- [ ] Diretório em uso e snapshot de produção conferidos, sem drift
-- [ ] Acesso SSH restrito, helper root-owned e sudoers mínimo testados
-- [ ] Environment production configurado, secrets fora do código
-- [ ] CI de segurança e testes de rollback aprovados
-- [ ] Execução status da Actions concluída
+- [x] Diretório em uso e snapshot de produção conferidos, sem drift do índice
+- [x] Acesso SSH restrito, helper root-owned e sudoers mínimo testados
+- [x] Environment production configurado, secrets fora do código
+- [x] CI de segurança e 27 testes do helper aprovados; rollback explícito ensaiado em ambiente isolado
+- [x] Execução status da Actions concluída
 - [ ] V8 testada na homologação real (mobile, WebGL, formulário)
-- [ ] Backups e console de recuperação confirmados
-- [ ] Publicação e validação HTTP segura; rollback conhecido
+- [x] Backup local/B2 e acesso administrativo independente confirmados; reconstrução integral em outro host permanece pendente
+- [x] Publicação e validação HTTP seguras; manifest e ID de rollback conhecidos (`44138016819-1`)
 
 **Se algum gate falhar, manter a produção atual intacta.**

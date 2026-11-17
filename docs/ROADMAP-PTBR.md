@@ -41,8 +41,8 @@
 - Hospedar o NetBox em servidor separado e dimensionado, preservando a VPS de produção de 2 GiB. Manter acesso privado. O aceite exige inventário utilizável e revisado e recuperação testada.
 - Executar após o primeiro ciclo automático do B2, a verificação da origem/borda na Cloudflare e as prioridades do portal. O NetBox melhora a gestão de ativos; a telemetria Wazuh e os controles de backup continuam com suas próprias etapas.
 
-## Automação de deploy estático — preparação parcial
-- Clone privado da `main` criado no PC e 27 testes do helper aprovados em 17/11. Helper instalado root-owned na VPS, baseline da página igual ao blob Git e comando `status` aprovado contra Nginx em loopback. Faltam conta restrita de deploy, chave exclusiva, environment secrets e teste `status` pelo GitHub Actions. O deploy de 17/11 foi manual. [Runbook](../deploy/README.md).
+## Automação de deploy estático - homologada para execução manual
+- Clone privado da `main` criado no PC e 27 testes do helper aprovados em 17/11. Helper root-owned, baseline correspondente ao blob Git, conta `velar-deploy` restrita, chave exclusiva e environment `production` limitado à `main` configurados. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) da Actions passou. A [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) controlada da release `44138016819-1` entregou 36 arquivos, passou HTTP interno e HTTPS público e deixou manifest de rollback. O conteúdo havia sido publicado inicialmente de forma manual. Push e PR não publicam automaticamente. [Runbook](../deploy/README.md).
 
 ## Comunicação de segurança e continuidade
 - A página institucional explica prevenção, cópias externas e restauração testada com limites explícitos. Publicada em 17/11 com checks internos e HTTP público; [fundamentação](SEGURANCA-E-BACKUP.md) e [registro de deploy](STATIC-RELEASE-20261117.md).
