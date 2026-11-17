@@ -29,5 +29,9 @@ sudo /usr/local/sbin/velar-firewall-emergency
 ```
 This disables the dedicated firewall unit and removes its table. Do not use during ordinary operations.
 
+## Static continuity release — 17 November 2026
+
+The production site received only `index.html` and `continuity.css`, with a checked prior index and HTTP hash smoke. The root-only rollback copy is under `/var/backups/velar/site-deploy/20261117-continuity/`. The GitHub Actions helper was not installed for this release. See [release evidence](STATIC-RELEASE-20261117.md) before any rollback or further static change.
+
 ## Backup limitations
 Local `/var/backups/velar/` data does not survive total VPS loss. Restic/B2 encryption, retention, key escrow, independent offsite restore and alert delivery are required.
