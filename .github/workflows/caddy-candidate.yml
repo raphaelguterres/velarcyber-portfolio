@@ -1,0 +1,104 @@
+name: Private Caddy candidate
+
+on:
+  pull_request:
+    paths:
+      - "infra/Dockerfile.caddy-patched"
+      - ".github/workflows/caddy-candidate.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: private-caddy-candidate
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: >-
+      github.event.repository.private == true &&
+      github.actor == github.repository_owner &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'security/sprint-02-devsecops'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    env:
+      PACKAGE: velar-caddy-sec001
+      DOCKER_CONFIG: ${{ runner.temp }}/docker-auth
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify private destination
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ $(gh api "repos/$GITHUB_REPOSITORY" --jq .private) == true ]]
+          code=$(curl --silent --show-error --output "$RUNNER_TEMP/package.json" --write-out '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/users/$GITHUB_REPOSITORY_OWNER/packages/container/$PACKAGE")
+          case "$code" in
+            200) jq -e '.visibility == "private"' "$RUNNER_TEMP/package.json" ;;
+            404) echo 'New GHCR packages default to private; no visibility changes are made.' ;;
+            *) echo "::error::Cannot verify package destination ($code)"; exit 1 ;;
+          esac
+      - name: Build and scan candidate
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/trivy.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 \
+            --output "$archive" https://github.com/aquasecurity/trivy/releases/download/v0.76.2/trivy_0.76.2_Linux-64bit.tar.gz
+          echo "bc0fc726e017b8927a62b2d3531d7a84ee01769daf5c99ed866dced54089fdbf  $archive" | sha256sum --check
+          tar -xzf "$archive" -C "$RUNNER_TEMP" trivy
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/$PACKAGE:candidate-$SOURCE_SHA"
+          echo "CANDIDATE_TAG=$image" >> "$GITHUB_ENV"
+          docker build --pull --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$SOURCE_SHA" \
+            -f infra/Dockerfile.caddy-patched -t "$image" .
+          "$RUNNER_TEMP/trivy" image --image-src docker --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 42 "$image"
+      - name: Publish privately and verify immutable reference
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY_ID: ${{ github.repository_id }}
+        run: |
+          set -euo pipefail
+          mkdir -m 700 -p "$DOCKER_CONFIG"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$CANDIDATE_TAG"
+          gh api "users/$GITHUB_REPOSITORY_OWNER/packages/container/$PACKAGE" > "$RUNNER_TEMP/published-package.json"
+          jq -e --arg id "$REPOSITORY_ID" '.visibility == "private" and (.repository.id | tostring) == $id' "$RUNNER_TEMP/published-package.json"
+          image=$(docker image inspect "$CANDIDATE_TAG" --format '{{index .RepoDigests 0}}')
+          [[ "$image" =~ ^ghcr.io/.+@sha256:[a-f0-9]{64}$ ]]
+          docker pull "$image"
+          "$RUNNER_TEMP/trivy" image --image-src remote --scanners vuln \
+            --severity HIGH,CRITICAL --ignore-unfixed --exit-code 42 "$image"
+          echo "VELAR_CADDY_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Test the published digest with hardening
+        run: bash infra/test-sprint01.sh
+      - name: Prepare private offline transport
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/caddy-candidate"
+          docker save "$CANDIDATE_TAG" | gzip > "$RUNNER_TEMP/caddy-candidate/caddy.tar.gz"
+          printf '%s\n' "$VELAR_CADDY_IMAGE" > "$RUNNER_TEMP/caddy-candidate/image-ref.txt"
+          docker image inspect "$VELAR_CADDY_IMAGE" --format '{{.Id}}' > "$RUNNER_TEMP/caddy-candidate/image-id.txt"
+          cd "$RUNNER_TEMP/caddy-candidate"
+          sha256sum caddy.tar.gz > SHA256SUMS
+          printf 'Validated private image: `%s`\n' "$VELAR_CADDY_IMAGE" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: private-caddy-candidate
+          path: ${{ runner.temp }}/caddy-candidate/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Remove registry authentication
+        if: always()
+        run: docker logout ghcr.io
