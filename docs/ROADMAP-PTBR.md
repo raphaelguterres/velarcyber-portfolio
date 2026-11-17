@@ -42,7 +42,7 @@
 - Executar após o primeiro ciclo automático do B2, a verificação da origem/borda na Cloudflare e as prioridades do portal. O NetBox melhora a gestão de ativos; a telemetria Wazuh e os controles de backup continuam com suas próprias etapas.
 
 ## Comunicação de segurança e continuidade
-- A página institucional explica prevenção, cópias externas e restauração testada com limites explícitos. [Fundamentação e evidência](SEGURANCA-E-BACKUP.md).
+- A página institucional explica prevenção, cópias externas e restauração testada com limites explícitos. Publicada em 17/11 com checks internos e HTTP público; [fundamentação](SEGURANCA-E-BACKUP.md) e [registro de deploy](STATIC-RELEASE-20261117.md).
 - Próximo marco operacional: reconstruir em outro host com credenciais operacionais, arquivos, TLS/DNS e serviços auxiliares; medir tempo e perda de dados observados.
 
 ## Estratégia de evidências públicas
