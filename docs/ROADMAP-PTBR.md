@@ -29,6 +29,7 @@
 - Validar a restauração do PostgreSQL em banco temporário separado.
 - Em 16/11, passaram a restauração isolada de 13 tabelas PostgreSQL e a integridade do SQLite. Os 7,331 segundos medem apenas esse ensaio pequeno, não o tempo de recuperação de todo o serviço.
 - Em 17/11, passaram o upload criptografado com Restic/B2, a leitura integral dos dados remotos e a restauração isolada de arquivos, SQLite e PostgreSQL. Timers do backup local, envio remoto e retenção semanal ativos. O primeiro ciclo automático local → B2 foi observado às 03:29/04:16 BRT com checksums e snapshot correspondente. O portal também passou login sintético sobre o dump novo restaurado em PostgreSQL temporário e rede interna. Próximo passo: reconstrução completa em outro host com credenciais operacionais, arquivos e TLS. Veja as [evidências de recuperação](RECOVERY-VALIDATION.md).
+- Em um PC separado, a importação do mesmo dump e a inicialização isolada do portal também passaram, com SQLite íntegro e nenhuma porta publicada. Esse ensaio parcial ainda usou a VPS para transferir arquivos; acesso independente ao B2, credenciais operacionais, leads e TLS/DNS seguem para o ensaio completo.
 
 ## Fase 06 · Segurança da aplicação e da cadeia de fornecimento — em andamento
 - STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.

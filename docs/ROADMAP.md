@@ -31,6 +31,7 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Validate PostgreSQL restore in separate temporary database.
 - On 16/11, isolated restoration of 13 PostgreSQL tables and SQLite integrity passed; 7.331 seconds is the observed small restore duration, not a full-service RTO.
 - On 17/11, an encrypted Restic/B2 upload, full data read and isolated restore of files, SQLite and PostgreSQL passed. Local, remote and weekly retention timers are active. The first automatic local-to-B2 cycle passed at 03:29/04:16 BRT with matching remote snapshot and checksums. The current portal image passed synthetic login against the new dump restored into isolated PostgreSQL. Next: a full rebuild on another host with operational role credentials, files and TLS. See [recovery evidence](RECOVERY-VALIDATION.md).
+- The same dump and portal image also started successfully on a separate authorized PC with private Docker networking and no published ports; SQLite integrity passed. This partial off-host drill still relied on the VPS to transfer data. Independent B2 access, operational credentials, leads, and DNS/TLS remain for a complete rebuild.
 
 ## Phase 06 · Application / supply-chain security — in progress
 - STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.

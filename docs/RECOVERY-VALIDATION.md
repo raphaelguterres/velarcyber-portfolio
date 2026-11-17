@@ -142,6 +142,14 @@ foi incluído neste registro.
 
 ## Limites e critérios de encerramento
 
+### Ensaio em outro host: PC autorizado - 17/11/2026
+
+Os arquivos `postgres-all.sql.gz` e `leads.sqlite3` do snapshot `20261117T062916Z` foram copiados da VPS ao PC autorizado. Os SHA-256 no PC corresponderam aos arquivos de origem; o mesmo snapshot já havia sido comparado byte a byte com a restauração B2. No Docker Desktop do PC, o [validador reproduzível](../scripts/recovery/validate_workstation_restore.py) iniciou PostgreSQL 17 em tmpfs, importou o dump com `ON_ERROR_STOP=1`, iniciou a imagem local `velar-portal:release-56238b6` com credenciais sintéticas e rede Docker interna, e conferiu HTTP 200 da página de login e redirecionamento do visitante sem sessão. O SQLite passou `PRAGMA integrity_check=ok`. A saída final foi `OFFHOST_RESTORE_OK tables=12 sqlite_tables=2 sqlite_integrity=ok portal_http=200 guest_redirect=ok host_ports=0`; a contagem SQLite inclui objetos internos e não representa registros de clientes. Nenhuma porta foi publicada no host, e containers, rede e segredo sintético foram removidos pelo validador. A execução reproduzida pela versão registrada do script terminou com exit code 0 em 6,08 s. Esse intervalo mede apenas o ensaio parcial e não é RTO.
+
+A primeira tentativa do validador falhou porque o bootstrap PostgreSQL usou `postgres`, papel também presente no dump. O bootstrap foi isolado com papel e banco próprios; a importação foi repetida e passou sem ignorar erros SQL. Esse teste demonstra que o banco e o portal podem iniciar em outra máquina a partir da cópia, mas ainda dependeu da VPS para transferir os arquivos. Não testou acesso independente ao B2/senha Restic após perda da VPS, login com credenciais operacionais, serviço de leads, certificados, DNS/TLS ou tráfego real. A reconstrução completa continua aberta.
+
+Para repetir no Windows com Docker Desktop (`desktop-linux`), coloque apenas os dois arquivos citados em diretório temporário privado, confira SHA-256 com o manifesto de origem e execute `python scripts/recovery/validate_workstation_restore.py --backup-dir CAMINHO_PRIVADO`. O programa recusa outros contextos Docker, não publica portas, não imprime o dump e remove os recursos que criar. Remova as cópias locais dos bancos depois de registrar o resultado.
+
 A idade de 18 h 33 min é a janela de dados observada para a cópia usada. Não é
 um RPO garantido. Os 7,331 s medem somente esta restauração pequena, sem teste de
 login ou recuperação da VPS inteira; não representam o RTO do serviço.

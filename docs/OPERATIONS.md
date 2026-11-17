@@ -34,4 +34,4 @@ This disables the dedicated firewall unit and removes its table. Do not use duri
 The production site received only `index.html` and `continuity.css`, with a checked prior index and HTTP hash smoke. The root-only rollback copy is under `/var/backups/velar/site-deploy/20261117-continuity/`. The GitHub Actions helper was not installed for this release. See [release evidence](STATIC-RELEASE-20261117.md) before any rollback or further static change.
 
 ## Backup limitations
-Local `/var/backups/velar/` data does not survive total VPS loss. Restic/B2 encryption, retention, key escrow, independent offsite restore and alert delivery are required.
+Local `/var/backups/velar/` data does not survive total VPS loss. Restic/B2 encryption, retention, checksum verification and an isolated restore have passed. A partial PostgreSQL/portal restore also passed on a separate PC, but it received the files through the VPS. Independent recovery credentials, a full rebuild with DNS/TLS and alert delivery remain separate gates; see [recovery evidence](RECOVERY-VALIDATION.md).
