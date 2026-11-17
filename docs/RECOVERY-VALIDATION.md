@@ -2,7 +2,7 @@
 
 **Responsável:** Raphael Guterres — VELAR  
 **Ensaio:** 16/11/2026, 22:00 BRT (`2026-11-17T01:00:04Z`)  
-**Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2 e restauração externa isolada comprovados; recuperação funcional completa ainda pendente.
+**Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2, restauração externa isolada e primeiro ciclo automático comprovados; recuperação funcional completa ainda pendente.
 
 ## Decisão como responsável pelo sistema
 
@@ -90,12 +90,24 @@ importação PostgreSQL 17 em container temporário sem rede com
 O preflight passou a comparar a pasta local mais recente com os caminhos de
 snapshots remotos e mostrou `remote_upload=latest_snapshot_verified`. O timer
 diário foi ativado para cerca de 04:16 BRT após o backup local de 03:29;
-a primeira execução automática ainda não havia ocorrido nesta revisão.
+a primeira execução automática ainda não havia ocorrido no momento daquele ensaio.
 A política Restic (7 últimos, 14 diários, 4 semanais, 3 mensais; agrupamento
 por host e tags) passou em dry-run e num primeiro serviço manual, seguido de
 `restic check` sem erros. O timer de retenção semanal está ativo para domingo
 às 06:00 BRT. O bucket foi configurado para manter versões anteriores de
 objetos por 30 dias; Object Lock está desativado.
+
+## Primeiro ciclo automático local → B2 — 17/11/2026
+
+Os logs fornecidos pelo operador mostram `velar-backup-local.service` iniciado
+às 03:29:16 BRT e concluído às 03:29:32. O backup
+`20261117T062916Z` (~219M) passou nos seis checksums registrados. O serviço de
+envio iniciou às 04:16:16, salvou o snapshot remoto `0b8c01a3` para essa pasta
+às 04:16:34 e registrou `B2_UPLOAD_OK` antes de terminar às 04:16:37.
+O preflight posterior retornou `latest_backup=20261117T062916Z`,
+`checksum_integrity=ok` e `remote_upload=latest_snapshot_verified`.
+Este ciclo comprova execução agendada e presença do snapshot correspondente;
+a restauração isolada completa documentada acima usou a cópia anterior.
 
 ## Limites e critérios de encerramento
 
@@ -111,8 +123,6 @@ uma VPS nova neste ensaio.
 
 Para encerrar SEC-03 ainda é necessário:
 
-- Observar o primeiro ciclo automático local → B2 e verificar que o snapshot
-  remoto corresponde ao novo backup local.
 - Testar a aplicação com as credenciais restauradas e medir recuperação completa,
   incluindo arquivos, TLS, serviço e configuração.
 - Repetir periodicamente a restauração isolada e monitorar falhas dos timers.
