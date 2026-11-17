@@ -2,7 +2,7 @@
 
 `VELAR DevSecOps gate` runs on every pull request. It requires each of the
 four checks below to succeed. The workflow uses a hosted runner with a
-read-only repository token and no production credentials.
+read-only repository token, private package read permission and no production credentials.
 
 | Check | Coverage and failure policy |
 | --- | --- |
@@ -35,7 +35,38 @@ trivy image --image-src docker --scanners vuln --severity HIGH,CRITICAL \
   --ignore-unfixed --exit-code 42 velar-caddy:patch-lab
 ```
 
+## Imagem privada aprovada por digest
+
+A [execução 43992573304](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43992573304)
+construiu a candidata a partir do commit `04c01fdd`, executou Trivy antes e depois
+da publicação e testou o digest com Compose, configurações, headers e HTTP.
+O pacote foi confirmado como `private` pela API. O filtro continua sendo
+HIGH/CRITICAL com correção disponível; não é uma declaração de ausência de todo risco.
+
+```text
+ghcr.io/raphaelguterres/velar-caddy-sec001@sha256:3e4d00e6e1a764114247163b4079090ebc2d72b2fcbe40b98b20650fe0df046d
+```
+
+Os consumidores usam `packages: read` e login com o token temporário do job.
+A publicação futura é manual, restrita ao dono na `main` privada e com
+`packages: write` somente no job de build. Depois da integração do workflow:
+
+```bash
+gh workflow run caddy-candidate.yml --ref main
+```
+
+O workflow não atualiza produção nem altera o digest do Compose automaticamente.
+O novo digest exige revisão e os mesmos checks. O arquivo de transporte fica
+em artifact privado por sete dias, com hash e image ID. A VPS recebe somente
+o arquivo validado por SSH, sem credencial GHCR. Consulte o
+[runbook de homologação e rollback](CADDY-CHANGE-RUNBOOK.md).
+
 ## GitHub merge enforcement
+
+Em 16/11/2026, a API de proteção de `main` foi consultada novamente e retornou
+HTTP 403, exigindo plano elegível. O repositório permaneceu privado. O PR #4
+foi revisado e integrado após aprovação dos dois checks; #5 e #6 passaram a
+usar `main` como base. Isso não habilitou enforcement automático.
 
 The private personal repository can run Actions, but GitHub currently rejects
 branch protection and ruleset configuration with HTTP 403. Review the four
