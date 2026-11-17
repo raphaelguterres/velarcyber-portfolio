@@ -28,7 +28,7 @@ production changes and external blockers. The [Caddy case](docs/VELAR-SEC-001.md
 follows triage, private CI distribution, TLS/rollback rehearsal and the verified
 production fix. The [recovery record](docs/RECOVERY-VALIDATION.md) documents
 local and B2 isolated restores, the first scheduled upload and synthetic
-portal login against a restored database. A full VPS rebuild remains pending. These are scoped
+portal login against a restored database. A partial portal and database drill also passed on a separate PC with isolated networking. A full VPS rebuild and independent recovery after losing VPS access remain pending. These are scoped
 engineering records, not proof of complete security.
 
 The current production static source, including the mobile presentation and
