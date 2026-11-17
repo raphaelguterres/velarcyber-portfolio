@@ -7,7 +7,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 | Critérios | Concluídos no escopo indicado | Abertos |
 | ---: | ---: | ---: |
-| 10 | 3 | 7 |
+| 10 | 4 | 6 |
 
 ## Estado e evidência
 
@@ -20,7 +20,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 | SEC-05 | P1 | Exigir gate na branch principal | Bloqueado pelo plano | API da proteção de main retornou 403 pedindo plano elegível. Repositório mantido privado. Checks existem, mas o GitHub não obriga sua aprovação para merge. |
 | SEC-06 | P1 | Wazuh contínuo e privado | Bloqueado por infraestrutura | Agente conectado; central ainda depende do Kali. VPS tem aproximadamente 2 GiB. Falta host permanente adequado e ensaio com PC desligado. [Plano](CONTINUOUS-MONITORING.md). |
 | SEC-07 | P1 | Acesso aos logs administrativos | **Validado em laboratório** | Visitante 401, cliente 403, admin 200; rotação, revogação e logout passaram. Painel ainda não implantado na VPS. [PR do portal](https://github.com/raphaelguterres/velar-security-portal/pull/1), commit 63e75eb. |
-| SEC-08 | P1 | Hardening do portal e isolamento do banco | Parcial | VPS: DB sem porta publicada, rede interna apenas com portal. Manifesto e ensaio do portal com raiz somente leitura, tmpfs e limites passaram. Falta validar aplicação na VPS. [Modelo](THREAT-MODEL.md). |
+| SEC-08 | P1 | Hardening do portal e isolamento do banco | **Validado em produção** | Portal somente leitura, tmpfs 64 MiB, 512 MiB/128 PIDs. Imagem e ambiente preservados; banco no mesmo container, saudável e sem portas públicas. Login, sessão e logout sintéticos passaram. [Evidência](https://github.com/raphaelguterres/velar-security-portal/blob/f236425/docs/PORTAL-HARDENING.md). |
 | SEC-09 | P2 | Threat model e testes negativos | **Concluído em homologação** | STRIDE, controles OWASP, autenticação/autorização e rate limiting documentados. Sete grupos de integração, três testes unitários e TypeScript passaram. MFA, recuperação e auditoria permanecem riscos abertos. [Modelo](THREAT-MODEL.md) e [PR do portal](https://github.com/raphaelguterres/velar-security-portal/pull/1). |
 | SEC-10 | P2 | Proteção da borda | Parcial; Cloudflare sem sessão | Público HTTPS 200, origem HTTPS direta 403 com TLS validado e CSP restritiva; HSTS ausente. Full(strict), WAF, DNSSEC e AOP não confirmados. [Revisão](EDGE-REVIEW.md). |
 
