@@ -134,9 +134,62 @@ Ensaio baseline `20261117T010424Z-c32bcf47`, 16/11/2026 22:04 BRT:
 | Eventos de acesso | 13 registros sanitizados |
 | Produção e limpeza | Produção inalterada; container e cópias de certificados removidos |
 
-O teste baseline valida o procedimento de ensaio. Ainda não é evidência de
-implantação da candidata em produção. O registro do CI e o resultado da
-promoção devem ser acrescentados ao caso VELAR-SEC-001 após sua execução.
+O teste baseline valida o procedimento de ensaio. Isoladamente, não comprova
+implantação da candidata em produção. A homologação e a promoção estão
+registradas nas etapas seguintes.
+
+### Candidata do CI homologada na VPS
+
+Ensaio `20261117T011148Z-bcd2d50b`, 16/11/2026 22:11 BRT, usando a exportação
+privada da [execução 43992573304](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43992573304).
+Os mesmos seis critérios acima passaram com a candidata: certificados e conteúdo
+preservados, site/API 200, rota inexistente 404, falha 502 e rollback 200,
+13 registros sanitizados. O build-info confirmou a substituição por x/net v0.62.0.
+A produção continuou usando a imagem anterior ao fim desse ensaio.
+
+| Identificador | SHA-256 |
+| --- | --- |
+| Arquivo exportado pelo CI | `208642e8182b8eb353e831afe391698985c00940f7b11ebe5684bdd859cde5de` |
+| Configuração OCI / ID no CI | `8ee7a1276a59103a90d14442fc7947677adaf952d9d0086d806f3663e471160c` |
+| Manifesto OCI exportado / ID no containerd da VPS | `f50128ccc65c87b774a2686f0d8c790cc09cad50b2c50e9e37fe948fe0aa951b` |
+| Manifesto no GHCR privado | `3e4d00e6e1a764114247163b4079090ebc2d72b2fcbe40b98b20650fe0df046d` |
+
+A primeira tentativa bloqueou corretamente a divergência entre o ID apresentado
+no CI e o ID do containerd. Analisei o formato do arquivo e acrescentei a
+verificação dos hashes de configuração, sete camadas e manifesto exportado,
+seguida da comparação das camadas e configuração importadas. A diferença de
+representação foi explicada e verificada; não foi criada exceção por tag.
+
+### Promoção concluída em produção
+
+Após revisão do helper, do mapeamento de conteúdo e do ensaio, confirmei os checks
+do commit `90fb5592a666a06d6fb34c5e740cd2be39ed38fc`: o
+[gate DevSecOps 43993750632](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43993750632)
+e os checks de infraestrutura, site e ferramenta de deploy passaram. Executei
+a promoção do mesmo change ID pelo terminal do PC, via SSH administrativo.
+
+O helper registrou `healthy`, sem acionar o rollback. Na verificação realizada
+em **16/11/2026, 22:14 BRT**, obtive:
+
+| Controle após a troca | Evidência observada |
+| --- | --- |
+| Imagem executada no proxy | ID containerd `sha256:f50128ccc65c87b774a2686f0d8c790cc09cad50b2c50e9e37fe948fe0aa951b` |
+| Dependência no binário em execução | Override efetivo `golang.org/x/net` v0.62.0 |
+| TLS da origem para os dois hostnames | Cadeia, nome e fingerprints verificados; conteúdo do site preservado |
+| Site / health da API / rota inexistente | 200 / 200 / 404 |
+| Caminho público via Cloudflare | HTTPS 200 |
+| Acesso direto à origem a partir do PC | HTTPS 403, com TLS verificado e SNI oficial |
+| Portal privado | HTTP 200 em loopback |
+| PostgreSQL | `healthy` |
+| Wazuh Agent | `connected` |
+| Guarda automática de recuperação | Timer cancelado; `inactive/dead`, unidade transitória descarregada |
+| Recuperação preservada | Container anterior parado; snapshot privado root-only, diretório 0700 |
+
+O container anterior foi mantido como
+`velar-caddy-previous-20261117t011148z-bcd2d50b`. A configuração pública,
+os volumes de certificados, o firewall e o acesso SSH permaneceram os mesmos.
+O teste confirma a aplicação da correção e a saúde observada; não conclui uma
+investigação retroativa de exploração nem a revisão completa da borda.
 
 Os testes offline cobrem hash incorreto, promoção indevida de baseline, drift,
 interrupção antes de renomear o proxy, recusa de remoção de container alheio e

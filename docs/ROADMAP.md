@@ -16,22 +16,24 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 ## Phase 03 · Container hardening — in progress
 - Replace static Nginx with non-root, read-only, capability-free container.
 - Constrain processes for Caddy and Next.js client portal.
-- Next: parallel Caddy hardening with TLS persistence, PostgreSQL isolation review, pinned image versions.
+- Portal read-only rootfs, tmpfs and memory/PID limits applied and tested in production on 16/11. PostgreSQL has no published port; its internal network contains only the portal and database.
+- Corrected Caddy image pinned in private CI and applied after real TLS/rollback rehearsal. Next: additional Caddy isolation and continued image maintenance.
 
 ## Phase 04 · Monitoring and detection — in progress
 - Private SOC health dashboard, metrics history and incident lifecycle.
 - Add application HTTP checks and Fail2ban checks.
-- Next: controlled detection tests, external alert delivery and independent Wazuh central infrastructure.
+- Caddy/SSH detection, rotation and admin authorization validated in the lab. Next: permanent sanitized production logs, private portal deployment, external alerts and independent Wazuh central infrastructure.
 
 ## Phase 05 · Backup and recovery — urgent
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
 - Validate PostgreSQL restore in separate temporary database.
+- On 16/11, isolated restoration of 13 PostgreSQL tables and SQLite integrity passed; 7.331 seconds is the observed small restore duration, not a full-service RTO.
 - Next: encrypted Backblaze B2 Restic backups, retention, key escrow and full isolated disaster recovery.
 
-## Phase 06 · Application / supply-chain security — pending
-- Better Auth trusted client IP and rate limiting tests.
+## Phase 06 · Application / supply-chain security — in progress
+- STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.
 - CSP review, API abuse cases, Cloudflare WAF rules and authenticated origin pulls.
-- SAST/secret scanning, dependency auditing, IaC test gates and sanitized evidence.
+- Gitleaks, Semgrep, pinned-image Trivy and deployment/configuration gate passed and integrated. Mandatory branch protection still requires an eligible GitHub plan for this private repository.
 
 ## Public evidence strategy
 Share *what risk was addressed, what control was implemented, how it was tested, what remains*, without making security guarantees or exposing IP addresses, customer data or private SOC telemetry.

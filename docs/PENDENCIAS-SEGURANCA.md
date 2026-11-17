@@ -7,14 +7,14 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 | Critérios | Concluídos no escopo indicado | Abertos |
 | ---: | ---: | ---: |
-| 10 | 4 | 6 |
+| 10 | 6 | 4 |
 
 ## Estado e evidência
 
 | ID | Prioridade | Pendência | Estado | Evidência e próximo passo |
 | --- | --- | --- | --- | --- |
-| SEC-01 | P0 | Caddy corrigido no CI | Em validação | Build e scan passaram no GitHub. Validar pacote privado, fixar digest e aprovar gate. [PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5). |
-| SEC-02 | P0 | Atualizar proxy público | Homologação preparada | Preservar certificados ACME reais e configuração; validar TLS, upstream, bloqueio direto e rollback antes da troca. Depende de SEC-01. [Caso](https://github.com/raphaelguterres/velarcyber-website/blob/security/sprint-02-devsecops/docs/VELAR-SEC-001.md). |
+| SEC-01 | P0 | Caddy corrigido no CI | **Concluído** | Digest privado fixado; Gitleaks, Semgrep, Trivy, configuração e gate aprovados no SHA 90fb559. PR #5 integrado à main. [CI](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43993750632). |
+| SEC-02 | P0 | Atualizar proxy público | **Validado em produção** | Caddy corrigido promovido às 22:14 BRT após TLS/rollback em homologação. Cloudflare 200, origem externa 403; portal, banco e Wazuh saudáveis. Anterior preservado para rollback. [Caso VELAR-SEC-001](VELAR-SEC-001.md). |
 | SEC-03 | P0 | Backup externo e recuperação | Parcial; B2 sem configuração | Restore local real passou: 13 tabelas PostgreSQL, contagens iguais ao dump, SQLite íntegro. Faltam upload criptografado, restore externo e recuperação funcional da aplicação. [Evidência](RECOVERY-VALIDATION.md). |
 | SEC-04 | P1 | Integrar base da infraestrutura | **Concluído** | PR #4 revisado, dois checks aprovados e integrado à main no commit ca73c653. PRs #5/#6 agora usam main como base. [PR #4](https://github.com/raphaelguterres/velarcyber-website/pull/4). |
 | SEC-05 | P1 | Exigir gate na branch principal | Bloqueado pelo plano | API da proteção de main retornou 403 pedindo plano elegível. Repositório mantido privado. Checks existem, mas o GitHub não obriga sua aprovação para merge. |
@@ -39,3 +39,15 @@ upload e restore aprovados. Cada encerramento exige commit ou ensaio reproduzív
 
 O roadmap técnico e as evidências permanecem no GitHub privado. O site comercial
 não recebeu o dashboard técnico. [Roadmap](ROADMAP.md) · [Runbook B2](BACKUP-B2.md).
+
+## Portal: avanço adicional e limite de implantação
+
+As migrações 005–011 e seis verificadores originais foram recuperados para o
+Git. Onze migrações e dez verificações SQL reconstruíram um esquema equivalente
+ao da VPS, incluindo permissões e RLS. A imagem atual e o novo painel de logs
+passaram nos respectivos ensaios. [Reconciliação](https://github.com/raphaelguterres/velar-security-portal/blob/c46d014/docs/SCHEMA-RECONCILIATION.md).
+
+Isso fecha a lacuna de versionamento do esquema. A publicação do código novo
+do portal ainda requer revisar o deploy legado e a paridade dos fluxos de
+edição/reteste. O painel de logs permanece em homologação; SEC-07 registra
+a validação de acesso, e não uma implantação já realizada.
