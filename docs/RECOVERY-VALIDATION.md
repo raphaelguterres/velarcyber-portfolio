@@ -106,8 +106,14 @@ envio iniciou às 04:16:16, salvou o snapshot remoto `0b8c01a3` para essa pasta
 às 04:16:34 e registrou `B2_UPLOAD_OK` antes de terminar às 04:16:37.
 O preflight posterior retornou `latest_backup=20261117T062916Z`,
 `checksum_integrity=ok` e `remote_upload=latest_snapshot_verified`.
-Este ciclo comprova execução agendada e presença do snapshot correspondente;
-a restauração isolada completa documentada acima usou a cópia anterior.
+Este ciclo comprova execução agendada e presença do snapshot correspondente.
+Depois, uma segunda verificação no PC autorizado executou `restic check --read-data`
+com saída reduzida e restaurou `0b8c01a3` em `/var/tmp` isolado. O processo
+terminou com exit code 0: 11 arquivos/diretórios (218,435 MiB), `diff -qr`
+com a cópia local sem diferenças, manifesto SHA-256 válido, `gzip -t` do dump
+e `PRAGMA integrity_check=ok` do SQLite. O diretório temporário foi removido
+pelo trap. Esse segundo ensaio não importou o dump PostgreSQL nem iniciou o
+portal; a importação isolada documentada acima foi do snapshot anterior.
 
 ## Limites e critérios de encerramento
 
