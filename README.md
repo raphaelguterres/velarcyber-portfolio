@@ -19,12 +19,13 @@
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
 
-Current validation is recorded through **2026-11-16 (BRT)** in the
+Current validation is recorded through **2026-11-17 (BRT)** in the
 [security dashboard](docs/PENDENCIAS-SEGURANCA.md), separating laboratory tests,
 production changes and external blockers. The [Caddy case](docs/VELAR-SEC-001.md)
 follows triage, private CI distribution, TLS/rollback rehearsal and the verified
-production fix. The [recovery record](docs/RECOVERY-VALIDATION.md) documents an
-isolated local restore and the remaining offsite gap. These are scoped
+production fix. The [recovery record](docs/RECOVERY-VALIDATION.md) documents
+local and B2 isolated restores, with the first scheduled upload and full
+application recovery still pending. These are scoped
 engineering records, not proof of complete security.
 
 ## Local preview
