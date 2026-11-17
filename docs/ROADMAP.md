@@ -14,6 +14,7 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Disable root SSH and password authentication.
 - Deploy nftables host filter with rollback and systemd startup.
 - Deploy Fail2ban SSH jail with timed bans; observe evidence.
+- SSHole/CVE-2026-123158 triaged on 17 November: Ubuntu 24.04 OpenSSH is classified as not affected by Ubuntu; PAM is enabled, SSH password and root login are disabled, and running containers have no `sshd` process. [Evidence and reopening criteria](SSHOLE-CVE-2026-123158.md).
 
 ## Phase 03 · Container hardening — in progress
 - Replace static Nginx with non-root, read-only, capability-free container.

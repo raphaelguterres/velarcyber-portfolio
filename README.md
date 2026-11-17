@@ -18,6 +18,7 @@
 - [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)
 - [Release do site e rollback](docs/STATIC-RELEASE-20261117.md)
 - [Deploy estático manual pela Actions](deploy/README.md)
+- [Triagem SSHole / OpenSSH na VPS](docs/SSHOLE-CVE-2026-123158.md)
 
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.

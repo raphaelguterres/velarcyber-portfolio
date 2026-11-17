@@ -12,6 +12,7 @@
 - Desativar login SSH de root e autenticação por senha.
 - Implantar filtro nftables com rollback e inicialização pelo systemd.
 - Implantar Fail2ban para SSH, com bloqueios temporários e evidências observadas.
+- Triagem da SSHole/CVE-2026-123158 em 17/11: pacote OpenSSH da VPS Ubuntu 24.04 não afetado segundo a Ubuntu; PAM ativo, senha e root desabilitados no `sshd`, nenhum `sshd` nos containers em execução. [Evidência e condições de reabertura](SSHOLE-CVE-2026-123158.md).
 
 ## Fase 03 · Endurecimento dos containers — em andamento
 - Substituir o Nginx estático por container sem root, com sistema de arquivos somente leitura e sem capabilities.

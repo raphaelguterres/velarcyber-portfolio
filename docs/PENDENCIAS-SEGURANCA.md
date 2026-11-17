@@ -5,6 +5,8 @@
 O painel acompanha os dez critérios originais. Validação em laboratório não
 significa implantação em produção. Riscos residuais continuam registrados.
 
+**Triagem adicional (fora dos dez critérios):** SSHole/CVE-2026-123158 foi classificada como **não aplicável à VPS Ubuntu 24.04 observada**, com PAM ativo, senha SSH desativada e nenhum `sshd` nos containers em execução. Não houve troca de pacote ou reinício do SSH por essa CVE. [Evidências e limites](SSHOLE-CVE-2026-123158.md).
+
 | Critérios | Concluídos no escopo indicado | Abertos |
 | ---: | ---: | ---: |
 | 10 | 6 | 4 |
