@@ -24,23 +24,29 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Add application HTTP checks and Fail2ban checks.
 - Caddy/SSH detection, rotation and admin authorization validated in the lab. Next: permanent sanitized production logs, private portal deployment, external alerts and independent Wazuh central infrastructure.
 
-## Phase 05 · Backup and recovery — urgent
+## Phase 05 · Backup and recovery — in progress
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
 - Validate PostgreSQL restore in separate temporary database.
 - On 16/11, isolated restoration of 13 PostgreSQL tables and SQLite integrity passed; 7.331 seconds is the observed small restore duration, not a full-service RTO.
-- Next: encrypted Backblaze B2 Restic backups, retention, key escrow and full isolated disaster recovery.
+- On 17/11, an encrypted Restic/B2 upload, full data read and isolated restore of files, SQLite and PostgreSQL passed. Local, remote and weekly retention timers are active. Next: observe the first automatic local-to-B2 cycle and rehearse functional application/VPS recovery with restored role credentials. See [recovery evidence](RECOVERY-VALIDATION.md).
 
 ## Phase 06 · Application / supply-chain security — in progress
 - STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.
 - CSP review, API abuse cases, Cloudflare WAF rules and authenticated origin pulls.
 - Gitleaks, Semgrep, pinned-image Trivy and deployment/configuration gate passed and integrated. Mandatory branch protection still requires an eligible GitHub plan for this private repository.
 
+## Phase 07 · Asset inventory with NetBox — planned, after recovery and edge gates
+- Model the VELAR production VPS, containers/services, private networks, authorized IP ranges and laboratory VMs (Kali and Windows Server) as an inventory and IPAM source of truth. Record ownership, environment and backup/monitoring coverage; never store passwords, private keys or customer records in NetBox.
+- Start with a 30–60 minute inventory design, then a 4–6 hour private proof of concept. Estimate another 6–10 hours for a separately hosted deployment with authenticated access, backups, upgrades and an isolated restore test. Total additional effort: approximately 10–16 hours, dependent on scope and host availability.
+- Keep NetBox on a separate adequately sized host from the existing 2 GiB production VPS. Do not make the inventory service public by default. The acceptance gate is a usable, reviewed inventory and tested recovery, not installation alone.
+- Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
+
 ## Public evidence strategy
 Share *what risk was addressed, what control was implemented, how it was tested, what remains*, without making security guarantees or exposing IP addresses, customer data or private SOC telemetry.
 
-## B2 offsite backup preflight — 2026-11-12
-- Restic 0.16.4 installed; upload script and systemd service/timer already staged but disabled.
-- Latest local backup checksum manifest validated for six artifacts (PostgreSQL dump, SQLite snapshot, tar archive, container inventory, volume inventory and README).
-- Upload script syntax check passed; safe negative-path test returned `B2_NOT_CONFIGURED: no remote upload attempted`.
-- Missing: private Backblaze B2 bucket and restricted application key, `/etc/velar-b2/config.env` and `/etc/velar-b2/restic-password`, encrypted repository initialization, offsite test restore and only then timer enablement.
-- Do not commit credentials or paste encryption passwords into a conversation. Keep a recoverable copy of the Restic encryption password outside the VPS.
+## B2 offsite status — 2026-11-17
+- Private bucket and bucket-restricted application key configured. Restic 0.16.4 repository initialized; manual upload returned `B2_UPLOAD_OK`.
+- `restic check --read-data`, isolated restore and checksum comparison passed. SQLite integrity and isolated PostgreSQL SQL import passed. The preflight reports `remote_upload=latest_snapshot_verified` for the currently newest local backup.
+- Daily upload and local backup timers are enabled; weekly Restic retention (7 last, 14 daily, 4 weekly, 3 monthly) passed its first manual run. B2 retains prior object versions for 30 days. Object Lock is disabled.
+- At the time of this update, the first scheduled local-to-B2 cycle had not run; observe its logs and verify a new matching remote snapshot. Full application recovery remains a separate test.
+- Keep B2 keys and the Restic password outside GitHub and chat; maintain a recoverable password copy outside the VPS. See [runbook](BACKUP-B2.md).
