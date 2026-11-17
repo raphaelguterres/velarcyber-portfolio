@@ -1,41 +1,41 @@
-# VELAR · Dashboard de pendências de segurança
+# VELAR — Dashboard de segurança
 
-**Atualizado em 16/11/2026 (BRT)**
+**Responsável:** Raphael Guterres · **Revisão:** 16/11/2026 (BRT)
 
-| Pendências abertas | Críticas · P0 | Altas · P1 | Planejadas · P2 |
-| ---: | ---: | ---: | ---: |
-| **10** | **3** | **5** | **2** |
+O painel acompanha os dez critérios originais. Validação em laboratório não
+significa implantação em produção. Riscos residuais continuam registrados.
 
-**Foco atual.** Validar o Caddy corrigido por digest no CI da Sprint 02.
-A candidata passou no Trivy e no ensaio de HTTPS e rollback no Kali.
-O pipeline ainda examina a imagem oficial com o achado aberto.
-[PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5) ·
-[Caso VELAR-SEC-001](https://github.com/raphaelguterres/velarcyber-website/blob/ab21e3c9fa43010d8950201463c3a53dd130d077/docs/VELAR-SEC-001.md)
+| Critérios | Concluídos no escopo indicado | Abertos |
+| ---: | ---: | ---: |
+| 10 | 3 | 7 |
 
-## Pendências e critérios de aceite
+## Estado e evidência
 
-| ID | Prioridade | Frente | Pendência | Estado | Próximo passo e evidência de conclusão |
-| --- | --- | --- | --- | --- | --- |
-| SEC-01 | P0 | Sprint 02 | Caddy corrigido no CI | Em andamento · candidata validada no Kali | Disponibilizar a imagem corrigida por digest. Fixar a referência no Compose e obter aprovação do Trivy e do gate com o mesmo digest. [PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5) |
-| SEC-02 | P0 | Sprint 01 | Atualizar o proxy público | Depende de SEC-01 e revisão | Homologar o certificado de origem, Cloudflare, upstream, logs e rollback com a configuração real. Após revisão, registrar o digest em execução e os checks de saúde em produção. [Caso VELAR-SEC-001](https://github.com/raphaelguterres/velarcyber-website/blob/ab21e3c9fa43010d8950201463c3a53dd130d077/docs/VELAR-SEC-001.md) |
-| SEC-03 | P0 | Sprint 04 | Backup externo e recuperação | B2 pendente · timer inativo | Provisionar o bucket privado e a chave restrita. Validar envio Restic e restauração isolada de PostgreSQL e SQLite, medir RPO/RTO e só então ativar o timer. [Runbook B2](BACKUP-B2.md) |
-| SEC-04 | P1 | Sprint 01 | Integrar a base de infraestrutura | Em revisão · CI aprovado | Revisar e integrar o PR de Compose, Nginx e Caddy. Confirmar a base dos PRs #5 e #6 após a integração. [PR #4](https://github.com/raphaelguterres/velarcyber-website/pull/4) |
-| SEC-05 | P1 | Sprint 02 | Exigir o gate na branch principal | Bloqueio de plano documentado | Confirmar a elegibilidade do repositório privado. Com a regra aplicada, demonstrar que um PR com o gate reprovado não pode ser integrado pelo fluxo normal. [PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5) |
-| SEC-06 | P1 | Sprint 03 | Detecção contínua no Wazuh | Fluxo validado · depende do Kali | Definir onde hospedar Manager, Indexer e Dashboard com acesso privado. Demonstrar ingestão e alerta com o Kali desligado. [PR #6](https://github.com/raphaelguterres/velarcyber-website/pull/6) |
-| SEC-07 | P1 | Sprint 03 | Logs no painel administrativo | Validação de acesso pendente | Confirmar atualização dos logs sanitizados com sessão de admin e bloqueio para sessão comum e visitante. Registrar evidência sem dados de clientes. [PR #6](https://github.com/raphaelguterres/velarcyber-website/pull/6) |
-| SEC-08 | P1 | Sprint 01 | Hardening do portal e isolamento do PostgreSQL | A verificar | Inventariar portas, redes, permissões e versões de imagem. Demonstrar que o banco só é acessível aos serviços autorizados. [Roadmap](ROADMAP.md) |
-| SEC-09 | P2 | Sprint 05 | Threat model e segurança da aplicação | Planejada | Modelar os fluxos do site e do portal com STRIDE. Revisar controles OWASP e testar autenticação, autorização e rate limiting em homologação. Registrar riscos e correções. [Roadmap](ROADMAP.md) |
-| SEC-10 | P2 | Sprint 05 | Revisar proteção na borda | Planejada | Revisar CSP, regras WAF e autenticação da origem. Validar os fluxos legítimos e registrar o procedimento de rollback. [Roadmap](ROADMAP.md) |
+| ID | Prioridade | Pendência | Estado | Evidência e próximo passo |
+| --- | --- | --- | --- | --- |
+| SEC-01 | P0 | Caddy corrigido no CI | Em validação | Build e scan passaram no GitHub. Validar pacote privado, fixar digest e aprovar gate. [PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5). |
+| SEC-02 | P0 | Atualizar proxy público | Homologação preparada | Preservar certificados ACME reais e configuração; validar TLS, upstream, bloqueio direto e rollback antes da troca. Depende de SEC-01. [Caso](https://github.com/raphaelguterres/velarcyber-website/blob/security/sprint-02-devsecops/docs/VELAR-SEC-001.md). |
+| SEC-03 | P0 | Backup externo e recuperação | Parcial; B2 sem configuração | Restore local real passou: 13 tabelas PostgreSQL, contagens iguais ao dump, SQLite íntegro. Faltam upload criptografado, restore externo e recuperação funcional da aplicação. [Evidência](RECOVERY-VALIDATION.md). |
+| SEC-04 | P1 | Integrar base da infraestrutura | **Concluído** | PR #4 revisado, dois checks aprovados e integrado à main no commit ca73c653. PRs #5/#6 agora usam main como base. [PR #4](https://github.com/raphaelguterres/velarcyber-website/pull/4). |
+| SEC-05 | P1 | Exigir gate na branch principal | Bloqueado pelo plano | API da proteção de main retornou 403 pedindo plano elegível. Repositório mantido privado. Checks existem, mas o GitHub não obriga sua aprovação para merge. |
+| SEC-06 | P1 | Wazuh contínuo e privado | Bloqueado por infraestrutura | Agente conectado; central ainda depende do Kali. VPS tem aproximadamente 2 GiB. Falta host permanente adequado e ensaio com PC desligado. [Plano](CONTINUOUS-MONITORING.md). |
+| SEC-07 | P1 | Acesso aos logs administrativos | **Validado em laboratório** | Visitante 401, cliente 403, admin 200; rotação, revogação e logout passaram. Painel ainda não implantado na VPS. [PR do portal](https://github.com/raphaelguterres/velar-security-portal/pull/1), commit 63e75eb. |
+| SEC-08 | P1 | Hardening do portal e isolamento do banco | Parcial | VPS: DB sem porta publicada, rede interna apenas com portal. Manifesto e ensaio do portal com raiz somente leitura, tmpfs e limites passaram. Falta validar aplicação na VPS. [Modelo](THREAT-MODEL.md). |
+| SEC-09 | P2 | Threat model e testes negativos | **Concluído em homologação** | STRIDE, controles OWASP, autenticação/autorização e rate limiting documentados. Sete grupos de integração, três testes unitários e TypeScript passaram. MFA, recuperação e auditoria permanecem riscos abertos. [Modelo](THREAT-MODEL.md) e [PR do portal](https://github.com/raphaelguterres/velar-security-portal/pull/1). |
+| SEC-10 | P2 | Proteção da borda | Parcial; Cloudflare sem sessão | Público HTTPS 200, origem HTTPS direta 403 com TLS validado e CSP restritiva; HSTS ausente. Full(strict), WAF, DNSSEC e AOP não confirmados. [Revisão](EDGE-REVIEW.md). |
 
-<details>
-<summary>Evidências já registradas</summary>
+## Dependências externas confirmadas
 
-- **Sprint 01.** O PR #4 passou nas checagens de baseline e stack local e segue aberto para revisão. [PR #4](https://github.com/raphaelguterres/velarcyber-website/pull/4)
-- **Sprint 02.** Gitleaks, Semgrep e testes de configuração passaram. O Trivy e o gate reprovaram por causa da imagem oficial do Caddy. A candidata passou localmente com o filtro HIGH/CRITICAL para achados com correção disponível. [PR #5](https://github.com/raphaelguterres/velarcyber-website/pull/5)
-- **Sprint 03.** Dois HTTP 502 chegaram ao Wazuh antes e depois da rotação do log do Caddy. Em outro ensaio, cinco alertas ficaram pesquisáveis no Indexer com mediana de 7,08 s. Cinco autenticações SSH autorizadas foram correlacionadas do journald ao Indexer. O CI de telemetria passou e o PR segue aberto. [PR #6](https://github.com/raphaelguterres/velarcyber-website/pull/6)
-- **Sprint 04.** O runbook registra backup local e verificação de integridade. Em 16/11, o timer de upload externo estava desabilitado e inativo na VPS. [Runbook B2](BACKUP-B2.md)
+- **B2:** configuração e senha Restic ausentes; navegador está na tela de login. Faltam bucket privado e chave restrita. Segredos entram apenas no ambiente protegido.
+- **GitHub:** plano elegível para proteção obrigatória de branch privada.
+- **Wazuh:** host permanente com capacidade adequada e administração privada.
+- **Cloudflare:** sessão autenticada para conferir e homologar as políticas da zona. O sucesso HTTP não comprova opções do painel.
 
-</details>
+## Limites e próximos registros
 
-Na próxima revisão, atualize os totais, registre a data e acrescente o
-link da evidência de cada pendência concluída.
+O restore local levou 7,331 s, sem medir recuperação da VPS inteira. O snapshot
+tinha aproximadamente 18 h 33 min. O timer externo permanece desabilitado até
+upload e restore aprovados. Cada encerramento exige commit ou ensaio reproduzível.
+
+O roadmap técnico e as evidências permanecem no GitHub privado. O site comercial
+não recebeu o dashboard técnico. [Roadmap](ROADMAP.md) · [Runbook B2](BACKUP-B2.md).
