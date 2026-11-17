@@ -4,8 +4,8 @@ Responsável: Raphael Guterres, VELAR. Registro em 16/11/2026 BRT.
 
 ## Problema e decisão
 
-O proxy corrigido responde ao site público, mas ainda não produz o arquivo de
-acesso permanente consumido pelo painel administrativo. O fluxo de laboratório
+No início deste caso, o proxy corrigido respondia ao site público, mas não
+produzia o arquivo de acesso permanente consumido pelo painel administrativo. O fluxo de laboratório
 já demonstrou que o Caddy pode emitir status e tempo de resposta sem persistir
 os campos da requisição. Preparei a mesma separação na VPS, com um diretório
 dedicado e uma montagem somente leitura para o portal.
@@ -79,9 +79,47 @@ Ensaio `20261117T021106Z-5a5f8f1f`, concluído em **16/11/2026, 23:11 BRT**:
 | Limpeza | Container temporário, cópias de certificados e logs do ensaio removidos |
 | Produção | Proxy e configuração pública permaneceram inalterados |
 
-A configuração que será aplicada conserva o intervalo de 24 horas; o ensaio
+A configuração de produção conserva o intervalo de 24 horas; o ensaio
 acelera somente a rotação e acrescenta a rota sintética 502 à configuração
 privada. A rota sintética não existe no Caddyfile de produção preparado.
+
+O ensaio final `20261117T021334Z-e6c5e3d7`, às 23:13 BRT, repetiu esses resultados
+com a checagem reforçada das permissões de todos os arquivos rotacionados. Esse
+foi o ID selecionado para a aplicação. Os 27 testes de regressão passaram no
+Windows e os 23 testes dos helpers passaram no Linux sob usuário sem root.
+
+## Aplicação confirmada em produção
+
+Após revisão, confirmei o gate do commit
+`7624e12b8758a5ae6d1752810309a3d862bc0389`: [DevSecOps 44002087880](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44002087880),
+checagem do site e testes da ferramenta de deploy passaram. Apliquei o change
+ID acima pelo terminal do PC, com recuperação independente armada. O helper
+registrou `healthy` e desarmou o timer, sem precisar reverter.
+
+Verificação de **16/11/2026, 23:21 BRT**:
+
+| Controle | Resultado |
+| --- | --- |
+| Proxy | Mesma imagem corrigida `sha256:f50128ccc65c87b774a2686f0d8c790cc09cad50b2c50e9e37fe948fe0aa951b`, em execução |
+| TLS, certificados e conteúdo | Preservados para os dois hostnames |
+| Caminho público via Cloudflare | HTTPS 200 |
+| Acesso direto à origem pelo PC | HTTPS 403, com certificado validado |
+| Arquivo dedicado | JSONL sanitizado, root:20001, modo 0640 |
+| Diretório | root:20001, modo 2750 |
+| Amostra verificada | 7 eventos: 5 HTTP 200, 1 HTTP 404 e 1 HTTP 403; somente os campos permitidos |
+| Leitor da imagem do portal | Leitura com grupo 20001; escrita negada em RO; leitura sem grupo negada |
+| Portal existente | HTTP 200; não foi substituído por este procedimento |
+| PostgreSQL / Wazuh | `healthy` / `connected` |
+| Recuperação | Timer cancelado; container anterior parado e preservado |
+
+O [PR #9](https://github.com/raphaelguterres/velarcyber-website/pull/9) foi integrado
+com comparação do SHA revisado, no merge `d50c5c2592a6ccf50872db8c5f97215d5f55fa8a`.
+O container anterior permanece como
+`velar-proxy-before-logs-20261117t021334z-e6c5e3d7`.
+
+A emissão permanente e a permissão de leitura foram verificadas. A atualização
+do portal e a prova HTTP de acesso administrativo ao novo arquivo são uma
+etapa coordenada separadamente; este registro não as declara concluídas.
 
 ## Procedimento de mudança
 
