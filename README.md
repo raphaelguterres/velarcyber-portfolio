@@ -16,6 +16,7 @@
 - [Diário de engenharia e caso para portfólio](docs/SECURITY-ENGINEERING-JOURNAL.md)
 - [Telemetria, detecção e resposta](docs/OBSERVABILITY.md)
 - [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)
+- [Release do site e rollback](docs/STATIC-RELEASE-20261117.md)
 
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
@@ -30,8 +31,8 @@ portal login against a restored database. A full VPS rebuild remains pending. Th
 engineering records, not proof of complete security.
 
 The current production static source, including the mobile presentation and
-diagnostic section, was reconciled into this branch before the continuity copy
-was added. The public page explains these controls without exposing private
+diagnostic section, was reconciled with main. The continuity copy was deployed
+on 17 November with a static-only backup and public smoke checks. The public page explains these controls without exposing private
 telemetry or promising complete disaster recovery.
 
 ## Local preview
