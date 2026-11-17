@@ -43,6 +43,9 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Keep NetBox on a separate adequately sized host from the existing 2 GiB production VPS. Do not make the inventory service public by default. The acceptance gate is a usable, reviewed inventory and tested recovery, not installation alone.
 - Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
 
+## Static deployment automation — partially prepared
+- A private main checkout was created on the PC and 27 helper tests passed on 17 November. The root-owned helper and Git-blob-matched baseline are installed on the VPS; its local `status` check passed against loopback Nginx. A restricted deploy account, dedicated key, environment secrets and an Actions `status` run remain. The 17 November release was manual. [Runbook](../deploy/README.md).
+
 ## Security and continuity communication
 - The institutional page explains prevention, offsite backups and tested restoration with explicit limits. Published on 17 November with internal and public HTTP checks; [rationale (PT-BR)](SEGURANCA-E-BACKUP.md) and [release record](STATIC-RELEASE-20261117.md).
 - Next operational gate: rebuild on another host with operational credentials, files, TLS/DNS and auxiliary services; measure observed recovery time and data gap.
