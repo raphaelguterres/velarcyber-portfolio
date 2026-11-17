@@ -22,7 +22,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 | SEC-07 | P1 | Acesso aos logs administrativos | **Validado em produção privada** | Caddy → arquivo sanitizado → portal administrativo funcionando na VPS. No aceite: visitante 401, cliente 403 na API/404 na página, owner autorizado 200, novo evento HTTP visível e logout 401. Arquivo montado somente leitura; acesso operacional por túnel SSH local. [Logs do proxy](CADDY-ACCESS-LOGS.md) e [procedimento do portal](https://github.com/raphaelguterres/velar-security-portal/blob/3514480/docs/SECURITY-LOGS-RELEASE.md). |
 | SEC-08 | P1 | Hardening do portal e isolamento do banco | **Validado com a nova imagem em produção** | Release `20261117T023923Z-35786c0d` em estado healthy; npm corrigido na imagem do commit 56238b6, usuário node, raiz somente leitura, capabilities zeradas e NoNewPrivs. PostgreSQL permaneceu no mesmo container, saudável e sem exposição pública. Retidos imagem anterior e backups privados para rollback. Os 38 achados OS residuais estão [triados explicitamente](https://github.com/raphaelguterres/velar-security-portal/blob/3514480/docs/PORTAL-IMAGE-TRIAGE.md). |
 | SEC-09 | P2 | Threat model e testes negativos | **Homologação e aceite de acesso concluídos** | Paridade validada em ambiente isolado com onze migrações, dez verificações SQL, oito grupos de integração, 14 Server Actions e oito comandos operacionais, além dos unitários/TypeScript. O aceite real em produção confirmou autorização e logs; a fixture foi removida. MFA, recuperação e auditoria permanecem riscos abertos. [Paridade](https://github.com/raphaelguterres/velar-security-portal/blob/3514480/docs/CODE-RECONCILIATION.md) e [modelo](THREAT-MODEL.md). |
-| SEC-10 | P2 | Proteção da borda | Parcial; Cloudflare sem sessão | Na checagem do Caddy às 23:21 BRT: público HTTPS 200 e origem externa direta 403 com TLS validado. A revisão registrou CSP restritiva e HSTS ausente. Full(strict), WAF, DNSSEC e AOP não confirmados. [Revisão](EDGE-REVIEW.md). |
+| SEC-10 | P2 | Proteção da borda | Parcial; Cloudflare sem sessão | Às 23:43 BRT, GETs pela VPS e pelo PC retornaram HTTPS 200 via Cloudflare; origem externa direta 403 havia sido confirmada às 23:21. A revisão registrou CSP restritiva e HSTS ausente. Full(strict), WAF, DNSSEC e AOP não confirmados. [Revisão](EDGE-REVIEW.md). |
 
 ## Dependências externas confirmadas
 
@@ -36,6 +36,12 @@ significa implantação em produção. Riscos residuais continuam registrados.
 O restore local levou 7,331 s, sem medir recuperação da VPS inteira. O snapshot
 tinha aproximadamente 18 h 33 min. O timer externo permanece desabilitado até
 upload e restore aprovados. Cada encerramento exige commit ou ensaio reproduzível.
+
+Na checagem adicional após o release, um cliente HTTP (`urllib`) recebeu 403;
+requisições com `http.client` pela VPS, inclusive com query nova, e pelo PC
+retornaram 200. Não foi identificada a regra responsável pela diferença nem
+alterada a proteção da borda. Esses resultados não comprovam a configuração
+do painel Cloudflare e não representam falha do portal privado.
 
 O roadmap técnico e as evidências permanecem no GitHub privado. O site comercial
 não recebeu o dashboard técnico. [Roadmap](ROADMAP.md) · [Runbook B2](BACKUP-B2.md).
