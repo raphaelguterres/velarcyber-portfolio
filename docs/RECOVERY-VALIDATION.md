@@ -2,7 +2,7 @@
 
 **Responsável:** Raphael Guterres — VELAR  
 **Ensaio:** 16/11/2026, 22:00 BRT (`2026-11-17T01:00:04Z`)  
-**Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2, restauração externa isolada e primeiro ciclo automático comprovados; recuperação funcional completa ainda pendente.
+**Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2, restauração externa isolada e primeiro ciclo automático comprovados; login sintético do portal sobre dump restaurado comprovado; reconstrução completa da VPS pendente.
 
 ## Decisão como responsável pelo sistema
 
@@ -115,22 +115,47 @@ e `PRAGMA integrity_check=ok` do SQLite. O diretório temporário foi removido
 pelo trap. Esse segundo ensaio não importou o dump PostgreSQL nem iniciou o
 portal; a importação isolada documentada acima foi do snapshot anterior.
 
+## Ensaio funcional isolado — 17/11/2026
+
+O dump `postgres-all.sql.gz` do ciclo automático `20261117T062916Z` foi
+importado com `ON_ERROR_STOP=1` em PostgreSQL 17 descartável. Uma conta e
+credenciais **sintéticas** foram criadas somente nesse banco restaurado. A
+imagem atual do portal iniciou em rede Docker `--internal`, sem portas
+publicadas, com raiz somente leitura, tmpfs, capabilities removidas e limites
+de memória/PIDs. Os dois containers usaram nomes exclusivos e não tocaram na
+rede, banco ou volumes da produção.
+
+A partir do próprio container, o teste HTTP confirmou redirecionamento de
+visitante, login (204), página protegida (200) com o cliente sintético, recusa
+de senha errada (401), logout (204) e sessão revogada. A segunda execução
+terminou com `FUNCTIONAL_RESTORE_LOGIN_OK` e exit code 0. A primeira havia
+passado nas mesmas asserções, mas o invocador PowerShell acrescentou um
+caractere ao delimitador final e retornou exit code 1; foi corrigido e
+reexecutado. Containers, rede e diretório temporário foram removidos; portal
+e PostgreSQL de produção permaneceram ativos, com o banco healthy.
+
+O dump usado é o backup local cujos bytes foram comparados à restauração B2
+do mesmo snapshot `0b8c01a3`. O ensaio usa novas credenciais sintéticas,
+portanto não comprova recuperação das senhas reais dos papéis nem reconstrução
+de uma VPS, DNS, TLS e serviços auxiliares. Nenhum dado do banco ou segredo
+foi incluído neste registro.
+
 ## Limites e critérios de encerramento
 
 A idade de 18 h 33 min é a janela de dados observada para a cópia usada. Não é
 um RPO garantido. Os 7,331 s medem somente esta restauração pequena, sem teste de
 login ou recuperação da VPS inteira; não representam o RTO do serviço.
 
-O backup usa `pg_dumpall --no-role-passwords`. As credenciais dos papéis precisam
-ser recuperadas por um processo separado e seguro para a aplicação voltar a se
-autenticar. O teste verificou dados e estrutura, sem validar login da aplicação.
+O backup usa `pg_dumpall --no-role-passwords`. O ensaio funcional posterior
+validou login com credenciais sintéticas, mas as credenciais operacionais dos
+papéis ainda precisam ser recuperadas por um processo separado e seguro.
 O arquivo de configuração/site passou pelo checksum, mas não foi implantado em
 uma VPS nova neste ensaio.
 
 Para encerrar SEC-03 ainda é necessário:
 
-- Testar a aplicação com as credenciais restauradas e medir recuperação completa,
-  incluindo arquivos, TLS, serviço e configuração.
+- Recuperar credenciais operacionais dos papéis por processo seguro e medir
+  recuperação completa em outro host, incluindo arquivos, TLS, serviço e configuração.
 - Repetir periodicamente a restauração isolada e monitorar falhas dos timers.
   A chave de escrita ainda pode apagar backups, pois Object Lock está desativado.
 
