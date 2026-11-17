@@ -1,5 +1,24 @@
 # Blue Team Security Baseline
 
+## Current review - 2026-11-16 (BRT)
+
+- Corrected Caddy passed the private CI gate and was applied after verified
+  TLS/rollback rehearsal. Cloudflare HTTPS 200 and direct-origin HTTPS 403.
+  [Case and scope](VELAR-SEC-001.md).
+- Portal hardening is applied: read-only rootfs, tmpfs, 512 MiB and 128 PIDs;
+  non-root identity and private bindings preserved. PostgreSQL remained in the
+  same healthy container without published ports. Synthetic authentication passed.
+  [Production evidence](https://github.com/raphaelguterres/velar-security-portal/blob/f236425/docs/PORTAL-HARDENING.md).
+- Local PostgreSQL/SQLite restoration passed; offsite B2 remains unconfigured
+  and its timer disabled. [Recovery evidence](RECOVERY-VALIDATION.md).
+- Admin log authorization and negative authentication tests passed in the lab;
+  the new logs panel is not yet deployed to the VPS.
+- Wazuh still depends on Kali. Cloudflare account policies require authenticated
+  review. GitHub mandatory branch protection is blocked by plan eligibility.
+
+The [current dashboard](PENDENCIAS-SEGURANCA.md) tracks remaining work. The dated
+record below preserves the earlier baseline and the gaps observed at that time.
+
 Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or security certification.**
 
 ## Verified safeguards
@@ -15,7 +34,7 @@ Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or secu
 - Isolated PostgreSQL import verified matching 13 application tables and record counts at test time.
 - 12-check health monitoring and private incident dashboard running on VPS.
 
-## Prioritized gaps
+## Historical prioritized gaps - 2026-11-12
 1. **High — Offsite backup**: Restic + Backblaze B2 prepared but not configured with credentials; disaster recovery still depends on VPS-local backup.
 2. **High — Origin authentication**: Cloudflare Authenticated Origin Pulls not enabled; IP restrictions alone are not mTLS.
 3. **High — SOC independence**: Wazuh central Manager still depends on SSH forwarding to a separate/lab environment.
