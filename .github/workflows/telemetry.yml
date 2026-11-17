@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   access-telemetry:
@@ -19,7 +20,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate Caddy JSON access events
-        run: bash infra/test-telemetry.sh
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash infra/test-telemetry.sh
 
   detection:
     name: Wazuh rule integration
@@ -31,7 +36,11 @@ jobs:
         with:
           persist-credentials: false
       - name: Capture sanitized Caddy events before starting Wazuh
-        run: VELAR_ACCESS_EVENTS_PATH="$RUNNER_TEMP/velar-access.jsonl" bash infra/test-telemetry.sh
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          VELAR_ACCESS_EVENTS_PATH="$RUNNER_TEMP/velar-access.jsonl" bash infra/test-telemetry.sh
       - name: Test Wazuh rules with the captured HTTP events
         run: |
           set -euo pipefail
