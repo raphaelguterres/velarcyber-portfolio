@@ -2,7 +2,7 @@
 
 **Responsável:** Raphael Guterres — VELAR  
 **Ensaio:** 16/11/2026, 22:00 BRT (`2026-11-17T01:00:04Z`)  
-**Estado:** restauração local comprovada; recuperação externa ainda bloqueada.
+**Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2 e restauração externa isolada comprovados; recuperação funcional completa ainda pendente.
 
 ## Decisão como responsável pelo sistema
 
@@ -72,6 +72,31 @@ definitivo. A validação também passou a abranger os schemas da aplicação al
 de `public`. Repeti o ensaio completo com comparação do total de linhas do dump;
 o resultado final está registrado na tabela acima.
 
+## Atualização: ensaio externo B2 em 17/11/2026 (BRT)
+
+O bloqueio B2 descrito acima era o estado do ensaio local de 16/11 e foi
+resolvido na madrugada de 17/11. O bucket privado foi criado com chave
+restrita, o repositório Restic inicializado e o upload manual do snapshot
+`20261116T062656Z` concluído (`B2_UPLOAD_OK`; ID `bb6ad767`). A senha Restic
+foi guardada fora da VPS pelo responsável; nenhum segredo está neste registro.
+
+`restic check --read-data` leu 14/14 packs sem erros. O restore do B2 para
+pasta isolada trouxe 11 arquivos/diretórios (218,428 MiB) e a comparação
+recursiva com o snapshot local retornou `RESTORE_MATCH_OK`. O manifesto SHA-256,
+o tar, `PRAGMA integrity_check` do SQLite, a integridade gzip do dump SQL e a
+importação PostgreSQL 17 em container temporário sem rede com
+`ON_ERROR_STOP=1` passaram. O teste não importou dados no banco vivo.
+
+O preflight passou a comparar a pasta local mais recente com os caminhos de
+snapshots remotos e mostrou `remote_upload=latest_snapshot_verified`. O timer
+diário foi ativado para cerca de 04:16 BRT após o backup local de 03:29;
+a primeira execução automática ainda não havia ocorrido nesta revisão.
+A política Restic (7 últimos, 14 diários, 4 semanais, 3 mensais; agrupamento
+por host e tags) passou em dry-run e num primeiro serviço manual, seguido de
+`restic check` sem erros. O timer de retenção semanal está ativo para domingo
+às 06:00 BRT. O bucket foi configurado para manter versões anteriores de
+objetos por 30 dias; Object Lock está desativado.
+
 ## Limites e critérios de encerramento
 
 A idade de 18 h 33 min é a janela de dados observada para a cópia usada. Não é
@@ -86,14 +111,11 @@ uma VPS nova neste ensaio.
 
 Para encerrar SEC-03 ainda é necessário:
 
-- Provisionar/configurar bucket **privado**, chave restrita e senha Restic, com
-  cópia independente da senha fora da VPS. Segredos devem entrar pelo editor
-  protegido da máquina, nunca por chat, GitHub ou argumentos de comando.
-- Executar upload criptografado e recuperar o snapshot **do B2**, para destino
-  isolado, conferindo hashes e a integridade dos dois bancos.
+- Observar o primeiro ciclo automático local → B2 e verificar que o snapshot
+  remoto corresponde ao novo backup local.
 - Testar a aplicação com as credenciais restauradas e medir recuperação completa,
   incluindo arquivos, TLS, serviço e configuração.
-- Ativar e observar o timer externo somente depois dessas evidências; definir
-  retenção e repetir restaurações periodicamente.
+- Repetir periodicamente a restauração isolada e monitorar falhas dos timers.
+  A chave de escrita ainda pode apagar backups, pois Object Lock está desativado.
 
 Referência operacional: [Backblaze B2 + Restic](BACKUP-B2.md).
