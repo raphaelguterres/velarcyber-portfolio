@@ -17,6 +17,7 @@
 - [Telemetria, detecção e resposta](docs/OBSERVABILITY.md)
 - [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)
 - [Release do site e rollback](docs/STATIC-RELEASE-20261117.md)
+- [Deploy estático manual pela Actions](deploy/README.md)
 
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
@@ -34,6 +35,12 @@ The current production static source, including the mobile presentation and
 diagnostic section, was reconciled with main. The continuity copy was deployed
 on 17 November with a static-only backup and public smoke checks. The public page explains these controls without exposing private
 telemetry or promising complete disaster recovery.
+
+## Segurança e continuidade
+
+Uma aplicação em produção precisa reduzir a chance de incidentes e também conseguir recuperar seus dados e serviço quando um controle falha. Na VELAR, isso se traduz em acesso restrito, alterações verificadas, backup local e externo criptografado, conferência de integridade e ensaios de restauração. O primeiro ciclo automático local → B2 e um login sintético do portal sobre banco restaurado foram validados em 17/11/2026. A reconstrução completa da VPS em outro host ainda é um marco aberto; por isso, não declaramos tempo de recuperação garantido.
+
+O site é publicado somente por comando manual na `main`, com conta de deploy dedicada, testes, validação HTTP e cópia para rollback. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e a [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) da release `44138016819-1` passaram. Evidências, limites e próximos passos estão no [roadmap em português](docs/ROADMAP-PTBR.md) e no [painel de segurança](docs/PENDENCIAS-SEGURANCA.md).
 
 ## Local preview
 ```bash
