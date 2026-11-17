@@ -1,5 +1,7 @@
 # VELAR — Security Engineering Trajectory
 
+Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências.
+
 ## Phase 01 · Secure presence — implemented
 - Register the company domain, route traffic through Cloudflare.
 - Configure HTTPS to origin, suppress preview and legacy hostnames.
