@@ -1,6 +1,6 @@
 # VELAR — deploy manual do site via GitHub Actions
 
-**Status:** automação GitHub Actions ainda não instalada/homologada na VPS. A release estática de 17/11 foi manual, com hash anterior, backup e smoke HTTP; veja [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
+**Status:** helper root-owned instalado na VPS em 17/11/2026 e baseline inicial aprovado contra o blob da `main`. `velar-site-deploy status` retornou `READY: site baseline and Nginx loopback match; active release: external`. O usuário de deploy, a chave exclusiva, os secrets e a execução status do Actions ainda não foram configurados/homologados. A automação GitHub Actions ainda não publica o site. A release estática de 17/11 foi manual, com hash anterior, backup e smoke HTTP; veja [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
 
 ## Escopo e proteção
 
@@ -10,6 +10,12 @@
 - Exige um baseline inicial aprovado da index.html de produção. Divergências bloqueiam o deploy.
 - Faz cópias locais dos arquivos afetados em /var/backups/velar/site-deploy/. Isto não substitui backup externo.
 - Só publica por execução manual em main, depois das validações e das regras do environment production.
+
+## Estado verificado em 17/11/2026
+
+- Checkout privado limpo da `main` criado no PC; 27 testes do helper passaram. O hash SHA-256 do blob `site/index.html` foi `223b857ff835ad6bf6744f9cd3fec0c38554b05a740a1613878c68945de14396`, igual ao arquivo na VPS. O checkout Windows converte quebras de linha; para esta comparação foi lido o blob Git, não o arquivo do working tree.
+- O helper revisado tem SHA-256 `51d9726c842b6f83fa6949c60627ae7e06a56ac83fe5ed63205abc2c35dba7ec` e foi instalado root:root, modo 0755. Baseline root-only em `/etc/velar-deploy/initial-index.sha256`, modo 0600. O teste status passou sem modificar o site.
+- Ainda não há conta `velar-deploy` nem ambiente `production` no GitHub. Os passos 2–5 abaixo permanecem necessários para operar pelo Actions; não repetir a criação do helper/baseline sem verificar o estado atual.
 
 ## 1. Verificação inicial obrigatória
 
