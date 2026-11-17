@@ -1,0 +1,22 @@
+name: Sprint 01 infrastructure checks
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - "site/**"
+      - ".github/workflows/sprint01-infra.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  local-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate Compose and test HTTP through Caddy
+        run: bash infra/test-sprint01.sh

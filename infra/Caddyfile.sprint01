@@ -1,0 +1,13 @@
+{
+	admin off
+	persist_config off
+}
+
+:8080 {
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+	reverse_proxy website:8080
+}

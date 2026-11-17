@@ -1,0 +1,35 @@
+# Local Security as Code lab.
+x-hardening: &hardening
+  user: "101:101"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 80
+  mem_limit: 128m
+  cpus: 0.5
+
+services:
+  website:
+    <<: *hardening
+    image: docker.io/library/nginx:1.30.6-alpine@sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a
+    entrypoint: ["nginx"]
+    command: ["-g", "daemon off;"]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    volumes:
+      - ../site:/usr/share/nginx/html:ro
+      - ./nginx.conf.example:/etc/nginx/nginx.conf:ro
+
+  proxy:
+    <<: *hardening
+    image: docker.io/library/caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    depends_on:
+      - website
+    tmpfs:
+      - /config:rw,noexec,nosuid,nodev,size=8m,mode=0700,uid=101,gid=101
+      - /data:rw,noexec,nosuid,nodev,size=16m,mode=0700,uid=101,gid=101
+    ports:
+      - "127.0.0.1::8080"
+    volumes:
+      - ./Caddyfile.sprint01:/etc/caddy/Caddyfile:ro
