@@ -92,7 +92,19 @@ jobs:
           mkdir "$RUNNER_TEMP/caddy-candidate"
           docker save "$CANDIDATE_TAG" | gzip > "$RUNNER_TEMP/caddy-candidate/caddy.tar.gz"
           printf '%s\n' "$VELAR_CADDY_IMAGE" > "$RUNNER_TEMP/caddy-candidate/image-ref.txt"
-          docker image inspect "$VELAR_CADDY_IMAGE" --format '{{.Id}}' > "$RUNNER_TEMP/caddy-candidate/image-id.txt"
+          # The exported config digest is stable across graphdriver/containerd
+          # stores; docker inspect .Id can instead be a manifest digest.
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib, tarfile
+          root = pathlib.Path(os.environ['RUNNER_TEMP']) / 'caddy-candidate'
+          with tarfile.open(root / 'caddy.tar.gz') as archive:
+              manifests = json.load(archive.extractfile('manifest.json'))
+              assert len(manifests) == 1
+              config = archive.extractfile(manifests[0]['Config']).read()
+              digest = 'sha256:' + hashlib.sha256(config).hexdigest()
+          (root / 'image-config-digest.txt').write_text(digest + '\n')
+          (root / 'image-id.txt').write_text(digest + '\n')  # legacy transport name
+          PY
           cd "$RUNNER_TEMP/caddy-candidate"
           sha256sum caddy.tar.gz > SHA256SUMS
           printf 'Validated private image: `%s`\n' "$VELAR_CADDY_IMAGE" >> "$GITHUB_STEP_SUMMARY"

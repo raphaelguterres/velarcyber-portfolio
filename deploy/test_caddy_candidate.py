@@ -1,9 +1,12 @@
 """Regression tests for fail-closed image promotion and recovery boundaries."""
 import argparse
+import hashlib
+import io
 import importlib.util
 import json
 from pathlib import Path
 import tempfile
+import tarfile
 import unittest
 from unittest.mock import patch
 
@@ -131,6 +134,7 @@ class CaddyChangeTests(unittest.TestCase):
                 patch.object(app, 'expected_topology', return_value=mounts), \
                 patch.object(app, 'healthy', return_value={}), \
                 patch.object(app, 'compare_health'), \
+                patch.object(app, 'private_dir', side_effect=lambda path: path.mkdir(parents=True, exist_ok=True)), \
                 patch.object(app, 'arm_guard', side_effect=lambda *_: events.append(['guard', 'armed'])), \
                 patch.object(app, 'run', side_effect=command), \
                 patch.object(app, 'rollback') as rollback:
@@ -148,6 +152,55 @@ class CaddyChangeTests(unittest.TestCase):
         self.assertEqual(argv[0], 'systemd-run')
         self.assertIn('--on-active=180s', argv)
         self.assertEqual(argv[-4:], ['rollback', '--change-id', TOKEN, '--automatic'])
+
+    def archive_fixture(self, *, corrupt_layer=False, corrupt_config=False, corrupt_manifest=False):
+        layer = b'synthetic-layer-content'
+        layer_digest = hashlib.sha256(layer).hexdigest()
+        config = json.dumps({'rootfs': {'diff_ids': ['sha256:' + layer_digest]}, 'config': {}}).encode()
+        config_digest = hashlib.sha256(config).hexdigest()
+        manifest = json.dumps({'schemaVersion': 2,
+                              'config': {'digest': 'sha256:' + config_digest, 'size': len(config)},
+                              'layers': [{'digest': 'sha256:' + layer_digest, 'size': len(layer),
+                                          'mediaType': 'application/vnd.oci.image.layer.v1.tar'}]}).encode()
+        manifest_digest = hashlib.sha256(manifest).hexdigest()
+        members = {
+            'manifest.json': json.dumps([{'Config': 'blobs/sha256/' + config_digest,
+                                         'Layers': ['blobs/sha256/' + layer_digest]}]).encode(),
+            'index.json': json.dumps({'manifests': [{'digest': 'sha256:' + manifest_digest,
+                                                    'size': len(manifest)}]}).encode(),
+            'blobs/sha256/' + config_digest: config + (b' ' if corrupt_config else b''),
+            'blobs/sha256/' + manifest_digest: manifest + (b' ' if corrupt_manifest else b''),
+            'blobs/sha256/' + layer_digest: layer + (b' ' if corrupt_layer else b''),
+        }
+        archive = self.root / 'synthetic.tar'
+        with tarfile.open(archive, 'w') as output:
+            for name, body in members.items():
+                info = tarfile.TarInfo(name)
+                info.size = len(body)
+                output.addfile(info, io.BytesIO(body))
+        return archive, 'sha256:' + config_digest, 'sha256:' + manifest_digest
+
+    def test_archive_maps_verified_config_to_distinct_containerd_manifest(self):
+        archive, config, manifest = self.archive_fixture()
+        result = app.archive_identity(archive, config)
+        self.assertEqual(result['config_digest'], config)
+        self.assertEqual(result['manifest_digest'], manifest)
+        self.assertNotEqual(config, manifest)
+
+    def test_modified_layer_is_rejected(self):
+        archive, config, _ = self.archive_fixture(corrupt_layer=True)
+        with self.assertRaisesRegex(RuntimeError, 'layer content hash mismatch'):
+            app.archive_identity(archive, config)
+
+    def test_modified_config_is_rejected(self):
+        archive, config, _ = self.archive_fixture(corrupt_config=True)
+        with self.assertRaisesRegex(RuntimeError, 'config content hash mismatch'):
+            app.archive_identity(archive, config)
+
+    def test_modified_oci_manifest_is_rejected(self):
+        archive, config, _ = self.archive_fixture(corrupt_manifest=True)
+        with self.assertRaisesRegex(RuntimeError, 'manifest content hash mismatch'):
+            app.archive_identity(archive, config)
 
 
 if __name__ == '__main__':

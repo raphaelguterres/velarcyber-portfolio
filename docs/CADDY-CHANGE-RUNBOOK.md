@@ -23,13 +23,20 @@ Ela não recebe token de registry. O operador transfere por SSH o arquivo Docker
 exportado pelo CI privado, junto aos valores de checksum, image ID e digest
 registrados pela mesma execução.
 
-- O checksum SHA-256 protege o arquivo transferido. O image ID identifica a
-  configuração da imagem importada. O digest GHCR identifica seu manifesto no
-  registry. Esses três valores têm funções diferentes.
+- O checksum SHA-256 protege o arquivo transferido. O identificador do CI
+  identifica a configuração OCI. O digest GHCR identifica o manifesto no
+  registry. O armazenamento containerd da VPS identifica a imagem importada
+  pelo manifesto OCI do arquivo exportado, distinto do hash da configuração.
 - A procedência do trio depende do download autenticado da execução revisada do
   CI. O script não consulta o GHCR nem substitui a revisão dessa evidência.
 - O helper copia o arquivo para uma área de root, verifica novamente o hash,
-  importa a imagem e confirma Linux/amd64 e `golang.org/x/net` v0.62.0.
+  verifica o hash do blob de configuração, de cada camada descomprimida e do
+  manifesto OCI que os referencia. Após importar, confere `RootFS.Layers` e a
+  configuração runtime, Linux/amd64 e `golang.org/x/net` v0.62.0.
+- O manifesto original do registry usa camadas comprimidas e não está no
+  `docker save` recebido. Seu digest não é recalculado pelo helper. A associação
+  entre esse digest, o hash da configuração e o arquivo continua baseada na
+  exportação autenticada do CI. Nenhuma tag mutável substitui essa evidência.
 - A homologação copia somente os certificados necessários para diretório 0700,
   com arquivos 0600. Não imprime chaves, configurações ou logs brutos.
 - O listener de teste é `127.0.0.1` em porta efêmera. O container usa filesystem
@@ -79,6 +86,9 @@ sudo /usr/local/sbin/velar-caddy-candidate promote --change-id ID_DO_ENSAIO
 A promoção recusa divergências na imagem, configuração ou conteúdo observados
 na homologação. Faz uma cópia privada dos volumes e da configuração antes de
 alterar o serviço. Preserva o container anterior parado e com nome próprio.
+Um lock impede duas promoções simultâneas. Os estados são gravados por troca
+atômica com `fsync`, para não deixar o processo de recuperação com JSON parcial.
+Eventuais overrides de ambiente usam arquivo 0600, sem valores na linha de comando.
 
 Antes de parar o proxy, agenda um processo independente do SSH pelo systemd.
 Se a sessão for interrompida antes de registrar saúde, esse processo tenta
@@ -130,8 +140,14 @@ promoção devem ser acrescentados ao caso VELAR-SEC-001 após sua execução.
 
 Os testes offline cobrem hash incorreto, promoção indevida de baseline, drift,
 interrupção antes de renomear o proxy, recusa de remoção de container alheio e
-desarme do processo de recuperação após sucesso. Rode:
+desarme do processo de recuperação após sucesso. Também cobrem adulteração de
+camada, configuração e manifesto, escrita atômica do estado e timeout sem segredo.
+Os 15 testes específicos passaram no Linux sob usuário sem root; os 19 testes
+do diretório `deploy` passaram no Windows. Rode:
 
 ```bash
 python3 -B -m unittest discover -s deploy -p 'test_*.py'
 ```
+
+Referências de formato: [identidade de imagem no containerd/nerdctl](https://github.com/containerd/nerdctl/blob/main/docs/command-reference.md)
+e [fluxo de conteúdo OCI no containerd](https://containerd.io/docs/main/content-flow/).

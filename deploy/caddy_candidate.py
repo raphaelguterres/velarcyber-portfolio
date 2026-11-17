@@ -19,6 +19,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import tarfile
 import tempfile
 import time
 import uuid
@@ -176,9 +177,74 @@ def compare_health(baseline, result):
         raise RuntimeError('Lead health changed')
 
 
+def archive_identity(archive, config_digest):
+    """Verify the Docker export's config, uncompressed layers and OCI manifest.
+
+    Docker classic identifies an image by config digest. Containerd image stores
+    may identify this same export by its OCI manifest digest instead. Neither is
+    necessarily the registry manifest digest (registry layers are compressed).
+    """
+    with tarfile.open(archive, 'r:*') as tar:
+        members = tar.getmembers()
+        if len(members) > 1000 or len({m.name for m in members}) != len(members):
+            raise RuntimeError('Ambiguous or oversized archive member list')
+        def read(name, limit=1024 * 1024):
+            member = tar.getmember(name)
+            if not member.isfile() or member.size > limit:
+                raise RuntimeError('Invalid archive metadata member')
+            return tar.extractfile(member).read()
+        manifest = json.loads(read('manifest.json'))
+        if len(manifest) != 1:
+            raise RuntimeError('Expected exactly one exported image')
+        export = manifest[0]
+        config_path = 'blobs/sha256/' + config_digest.removeprefix('sha256:')
+        if export.get('Config') != config_path:
+            raise RuntimeError('Archive config mapping differs from CI evidence')
+        config_raw = read(config_path)
+        if 'sha256:' + hashlib.sha256(config_raw).hexdigest() != config_digest:
+            raise RuntimeError('Archive config content hash mismatch')
+        config = json.loads(config_raw)
+        layers = config['rootfs']['diff_ids']
+        if not 1 <= len(layers) <= 40 or len(export['Layers']) != len(layers):
+            raise RuntimeError('Unexpected layer inventory')
+        for name, expected in zip(export['Layers'], layers):
+            if not SHA.fullmatch(expected) or name != 'blobs/sha256/' + expected[7:]:
+                raise RuntimeError('Archive layer mapping mismatch')
+            member = tar.getmember(name)
+            if not member.isfile() or member.size > 512 * 1024 * 1024:
+                raise RuntimeError('Unexpected exported layer size/type')
+            h = hashlib.sha256()
+            with tar.extractfile(member) as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b''):
+                    h.update(chunk)
+            if 'sha256:' + h.hexdigest() != expected:
+                raise RuntimeError('Archive layer content hash mismatch')
+        index = json.loads(read('index.json'))
+        if len(index.get('manifests', [])) != 1:
+            raise RuntimeError('Expected one OCI export manifest')
+        descriptor = index['manifests'][0]
+        digest = descriptor['digest']
+        if not SHA.fullmatch(digest):
+            raise RuntimeError('Invalid OCI export manifest digest')
+        raw = read('blobs/sha256/' + digest[7:])
+        if 'sha256:' + hashlib.sha256(raw).hexdigest() != digest or len(raw) != descriptor['size']:
+            raise RuntimeError('OCI export manifest content hash mismatch')
+        oci = json.loads(raw)
+        if oci['config']['digest'] != config_digest or oci['config']['size'] != len(config_raw):
+            raise RuntimeError('OCI manifest config mapping mismatch')
+        if [layer['digest'] for layer in oci['layers']] != layers:
+            raise RuntimeError('OCI manifest layer mapping mismatch')
+        for layer, name in zip(oci['layers'], export['Layers']):
+            if layer['mediaType'] != 'application/vnd.oci.image.layer.v1.tar' or layer['size'] != tar.getmember(name).size:
+                raise RuntimeError('OCI exported layer format/size mismatch')
+        return {'config_digest': config_digest, 'manifest_digest': digest,
+                'diff_ids': layers, 'config': config}
+
+
 def import_image(args):
     if not SHA.fullmatch(args.image_id):
         raise ValueError('Expected immutable Docker image ID')
+    mapping = None
     if args.archive:
         source = Path(args.archive)
         if not re.fullmatch('[a-f0-9]{64}', args.archive_sha256 or ''):
@@ -195,14 +261,34 @@ def import_image(args):
             archive.chmod(0o600)
             if file_hash(archive) != args.archive_sha256:
                 raise RuntimeError('Archive changed during protected copy')
+            mapping = archive_identity(archive, args.image_id)
             run(['docker', 'load', '--input', str(archive)], timeout=180)
-    image = inspect(args.image_id)
-    if image['Id'] != args.image_id or image.get('Architecture') != 'amd64' or image.get('Os') != 'linux':
+    elif not args.baseline_only:
+        raise RuntimeError('Candidate requires the authenticated CI archive')
+    identities = [args.image_id]
+    if mapping:
+        identities.append(mapping['manifest_digest'])
+    image = None
+    for identity in identities:
+        try:
+            image = inspect(identity)
+            break
+        except RuntimeError:
+            continue
+    if not image or image['Id'] not in identities or image.get('Architecture') != 'amd64' or image.get('Os') != 'linux':
         raise RuntimeError('Candidate image identity/platform mismatch')
+    if mapping:
+        if image['RootFS']['Layers'] != mapping['diff_ids']:
+            raise RuntimeError('Runtime layers differ from the verified archive')
+        for key in ('Env', 'Cmd', 'Entrypoint', 'User', 'WorkingDir', 'Labels'):
+            if image['Config'].get(key) != mapping['config']['config'].get(key):
+                raise RuntimeError('Runtime image configuration differs from verified archive')
+        image['ValidatedConfigDigest'] = mapping['config_digest']
+        image['ValidatedArchiveManifest'] = mapping['manifest_digest']
     if not args.baseline_only:
         if not re.fullmatch(r'ghcr\.io/raphaelguterres/velar-caddy-sec001@sha256:[a-f0-9]{64}', args.registry_ref or ''):
             raise ValueError('Expected reviewed private registry digest')
-        info = run(['docker', 'run', '--rm', '--network', 'none', args.image_id, 'caddy', 'build-info'])
+        info = run(['docker', 'run', '--rm', '--network', 'none', image['Id'], 'caddy', 'build-info'])
         if not re.search(r'golang.org/x/net\s+v0\.62\.0(?:\s|$)', info):
             raise RuntimeError('Corrected x/net dependency not found')
     return image
@@ -242,7 +328,8 @@ def stage_config(config, port, certs, broken=False):
 
 
 def stage(args):
-    import_image(args)
+    candidate = import_image(args)
+    candidate_id = candidate['Id']
     live = inspect(LIVE)
     mounts = expected_topology(live)
     baseline = healthy()
@@ -288,12 +375,12 @@ def stage(args):
             nonlocal created
             run(['docker', 'rm', '-f', name])
             created = False
-        for label, image in [('previous', live['Image']), ('candidate', args.image_id)]:
+        for label, image in [('previous', live['Image']), ('candidate', candidate_id)]:
             launch(image)
             outcomes[label] = wait_healthy(port)
             compare_health(baseline, outcomes[label])
             remove()
-        launch(args.image_id, broken=True)
+        launch(candidate_id, broken=True)
         for attempt in range(15):
             try:
                 failure = fetch(HOSTS[0], port)
@@ -321,7 +408,9 @@ def stage(args):
         compare_health(baseline, healthy())
         evidence = {'id': token, 'eligible_for_promotion': not args.baseline_only,
                     'timestamp_utc': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-                    'previous_image_id': live['Image'], 'candidate_image_id': args.image_id,
+                    'previous_image_id': live['Image'], 'candidate_image_id': candidate_id,
+                    'candidate_config_digest': candidate.get('ValidatedConfigDigest'),
+                    'archive_manifest_digest': candidate.get('ValidatedArchiveManifest'),
                     'registry_ref': args.registry_ref, 'archive_sha256': args.archive_sha256,
                     'config_sha256': file_hash(CONFIG), 'baseline': baseline, 'outcomes': outcomes,
                     'sanitized_event_count': len(events), 'production_unchanged': True}
