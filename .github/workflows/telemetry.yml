@@ -1,0 +1,73 @@
+name: VELAR telemetry checks
+
+on:
+  pull_request:
+    paths:
+      - "infra/**"
+      - ".github/workflows/telemetry.yml"
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  access-telemetry:
+    name: Sanitized access telemetry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Validate Caddy JSON access events
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash infra/test-telemetry.sh
+
+  detection:
+    name: Wazuh rule integration
+    needs: access-telemetry
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Capture sanitized Caddy events before starting Wazuh
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          VELAR_ACCESS_EVENTS_PATH="$RUNNER_TEMP/velar-access.jsonl" bash infra/test-telemetry.sh
+      - name: Test Wazuh rules with the captured HTTP events
+        run: |
+          set -euo pipefail
+          events="$RUNNER_TEMP/velar-access.jsonl"
+          manager="velar-logtest-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cleanup() {
+            docker rm -f "$manager" >/dev/null 2>&1 || true
+            rm -f -- "$events"
+          }
+          trap cleanup EXIT
+          docker run -d --rm --network none --ulimit nofile=458752:458752 --name "$manager" \
+            --mount "type=bind,src=$PWD/infra/wazuh/velar-caddy_rules.xml,dst=/wazuh-config-mount/etc/rules/velar-caddy_rules.xml,readonly" \
+            docker.io/wazuh/wazuh-manager:4.14.9@sha256:9d07740f780024600101d759ddab9a4413bdcb3412ccb81dccc143b3cdc702a2
+          for attempt in {1..45}; do
+            if printf '%s\n' '{"logger":"http.log.access.velar_access","http_status":200}' |
+              docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111300:0:json >/dev/null 2>&1; then
+              python3 infra/wazuh/check_events.py "$events" --select-status 200 |
+                docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111300:0:json
+              python3 infra/wazuh/check_events.py "$events" --select-status 502 |
+                docker exec -i "$manager" /var/ossec/bin/wazuh-logtest -q -U 111301:7:json
+              echo "Wazuh matched the actual Caddy HTTP 200 at level 0 and HTTP 502 at level 7."
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs --tail 60 "$manager" || true
+          docker exec "$manager" /var/ossec/bin/wazuh-analysisd -t || true
+          docker exec "$manager" tail -n 35 /var/ossec/logs/ossec.log || true
+          echo "::error::Wazuh logtest did not become ready"
+          exit 1

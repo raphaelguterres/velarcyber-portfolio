@@ -1,0 +1,13 @@
+<group name="velar,caddy,web_availability,">
+  <rule id="111300" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="logger" type="pcre2">^http\.log\.access\.velar_access$</field>
+    <description>VELAR sanitized Caddy access event.</description>
+  </rule>
+
+  <rule id="111301" level="7">
+    <if_sid>111300</if_sid>
+    <field name="http_status" type="pcre2">^5[0-9]{2}$</field>
+    <description>VELAR reverse proxy returned an HTTP 5xx.</description>
+  </rule>
+</group>
