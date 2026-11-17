@@ -28,7 +28,7 @@
 - Dumps locais automáticos do PostgreSQL e snapshots consistentes do SQLite de leads.
 - Validar a restauração do PostgreSQL em banco temporário separado.
 - Em 16/11, passaram a restauração isolada de 13 tabelas PostgreSQL e a integridade do SQLite. Os 7,331 segundos medem apenas esse ensaio pequeno, não o tempo de recuperação de todo o serviço.
-- Em 17/11, passaram o upload criptografado com Restic/B2, a leitura integral dos dados remotos e a restauração isolada de arquivos, SQLite e PostgreSQL. Timers do backup local, envio remoto e retenção semanal ativos. Próximos passos: observar o primeiro ciclo automático local → B2 e ensaiar a recuperação funcional da aplicação/VPS com as credenciais dos papéis restauradas. Veja as [evidências de recuperação](RECOVERY-VALIDATION.md).
+- Em 17/11, passaram o upload criptografado com Restic/B2, a leitura integral dos dados remotos e a restauração isolada de arquivos, SQLite e PostgreSQL. Timers do backup local, envio remoto e retenção semanal ativos. O primeiro ciclo automático local → B2 foi observado às 03:29/04:16 BRT com checksums e snapshot correspondente. Próximo passo: ensaiar a recuperação funcional da aplicação/VPS com as credenciais dos papéis restauradas. Veja as [evidências de recuperação](RECOVERY-VALIDATION.md).
 
 ## Fase 06 · Segurança da aplicação e da cadeia de fornecimento — em andamento
 - STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.
@@ -48,5 +48,5 @@ Compartilhar qual risco foi tratado, qual controle foi implementado, como ele fo
 - Bucket privado e chave de aplicação restrita ao bucket configurados. Repositório Restic 0.16.4 inicializado; upload manual retornou `B2_UPLOAD_OK`.
 - `restic check --read-data`, restauração isolada e comparação de checksums passaram. A integridade do SQLite e a importação isolada do dump PostgreSQL passaram. O preflight indica `remote_upload=latest_snapshot_verified` para o backup local mais recente naquele momento.
 - Timers do backup local e envio diário habilitados. A retenção semanal do Restic (7 últimos, 14 diários, 4 semanais, 3 mensais) passou na primeira execução manual. O B2 mantém versões anteriores dos objetos por 30 dias; Object Lock está desativado.
-- No momento desta atualização, o primeiro ciclo agendado local → B2 ainda não havia ocorrido. Verificar os logs e confirmar um novo snapshot remoto correspondente. A recuperação completa da aplicação exige outro ensaio.
+- Primeiro ciclo agendado local → B2 confirmado em 17/11: backup `20261117T062916Z` íntegro, snapshot remoto `0b8c01a3`, `B2_UPLOAD_OK` e preflight `remote_upload=latest_snapshot_verified`. A recuperação completa da aplicação exige outro ensaio.
 - Guardar as chaves B2 e a senha Restic fora do GitHub e do chat; manter cópia recuperável da senha fora da VPS. Veja o [runbook](BACKUP-B2.md).
