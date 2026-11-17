@@ -60,7 +60,8 @@ preservados. Os dois deploys legados foram bloqueados antes de upload, Docker
 ou DDL; o processo novo não reaplicou migrações nem recriou o banco.
 
 A publicação privada da imagem do commit `56238b6` foi confirmada em
-16/11/2026 (BRT), pelo change `20261117T023923Z-35786c0d`. O processo independente
+16/11/2026, com verificação final às **23:45:23 BRT**, pelo change
+`20261117T023923Z-35786c0d`. O processo independente
 do SSH transitou por queued/applying/healthy em 10,52 segundos, incluindo
 aceite de autenticação, autorização, evento novo e limpeza da conta comum
 temporária. Esse intervalo descreve a aplicação e os checks, não uma medição
@@ -71,6 +72,13 @@ independente de indisponibilidade.
 | Configuração OCI | `4942212bcdc9def321488cc71528881d41c4b6f38f1572d34b143bae8f7c5b83` |
 | Manifesto canônico / ID no runtime | `fb0334dc68ddfd0e0279fae7fec734adf08666c30d225d9f5a82d7c44d5a1ee7` |
 | Arquivo de transporte | `532d545fd3aa477499d0a24b31433228a888128f379657cc4eee419b3f417a1a` |
+
+A [evidência estruturada de produção](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/evidence/production-portal-20261116.json)
+confirma o banco preservado e saudável, smoke anterior de login aprovado,
+capabilities zeradas, NoNewPrivs, raiz e mount de logs somente leitura,
+publicação apenas em loopback e guarda de rollback inativa após sucesso.
+A amostra final continha 17 eventos sanitizados e a consulta HTTPS pública
+retornou 200.
 
 O arquivo de logs contém apenas a telemetria permitida e metadados básicos do
 logger; o portal recebe uma projeção de quatro campos. Certificados, outros logs
