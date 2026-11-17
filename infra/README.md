@@ -32,6 +32,6 @@ The PR workflow runs the same test on a hosted runner without deployment
 credentials.
 
 The runnable manifest uses official image index digests from
-[Docker Hub Nginx](https://hub.docker.com/layers/library/nginx/stable-alpine3.24/images/sha256-bb8f722b4be005fcd7827816a136ab779fd40185d85b5171be915cc7fc0575c7)
+[Docker Hub Nginx](https://hub.docker.com/layers/library/nginx/1.30.6-alpine-slim/images/sha256-ad9dfc1e587169b5eaa810deae98c9c33a588fbc1482396f62eb712efed5df98)
 and [Docker Hub Caddy](https://hub.docker.com/layers/library/caddy/2-alpine/).
 Update each tag and digest together and rerun the lab to review the update.

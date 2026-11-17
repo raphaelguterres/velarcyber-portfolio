@@ -28,5 +28,7 @@ backups/
 secrets/
 evidence/raw/
 node_modules/
+__pycache__/
+*.py[cod]
 .DS_Store
 Thumbs.db

@@ -9,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
 
 jobs:
   local-stack:
@@ -19,4 +20,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Validate Compose and test HTTP through Caddy
-        run: bash infra/test-sprint01.sh
+        env:
+          GHCR_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash infra/test-sprint01.sh
