@@ -1,0 +1,26 @@
+.hero-symbol .velar-globe {
+  width: min(100%, 420px);
+}
+
+.hero-symbol .velar-globe canvas {
+  transition: none;
+}
+
+.hero-symbol .velar-globe .velar-3d-fallback {
+  animation: none;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+
+@media (max-width: 720px) {
+  .hero-symbol .velar-globe {
+    width: min(100%, 340px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-symbol .velar-globe.is-3d-ready canvas { display: block !important; }
+  .hero-symbol .velar-globe.is-3d-ready .velar-3d-fallback { opacity: 0 !important; }
+}

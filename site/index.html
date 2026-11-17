@@ -8,41 +8,61 @@
 <link rel="stylesheet" href="/style.css?v=6">
 <link rel="stylesheet" href="/responsive.css?v=1">
 <link rel="stylesheet" href="/centered.css?v=3">
-<link rel="stylesheet" href="/v7.css?v=1">
+<link rel="stylesheet" href="/v7.mobile-20261112.css">
 <script src="/assets/vendor/gsap-3.12.5.min.js" defer></script>
 <script src="/assets/vendor/ScrollTrigger-3.12.5.min.js" defer></script>
-<script src="/app.js?v=7" defer></script>
-<script src="/assets/vendor/three-r128.min.js" defer></script>
-<script src="/velar-3d.js?v=2" defer></script>
-<script src="/v7-form.js?v=2" defer></script>
+<script src="/app.mobile-20261112.js" defer></script>
+<link rel="stylesheet" href="/velar-orbit-metal.css">
+<link rel="stylesheet" href="/diagnostico.css">
+<script src="/v7-form-diagnostico.js" defer></script>
+<link rel="stylesheet" href="/continuity.css?v=1">
 </head><body>
 <a class="skip" href="#main">Pular para conteúdo</a>
 <header class="header"><div class="frame nav">
 <a href="#inicio" class="brand" aria-label="VELAR, início"><img src="/velar-original-trace-mark.svg" width="30" height="30" alt=""><img class="wordmark" src="/velar-original-trace-wordmark.svg" width="108" alt="VELAR"></a>
-<button class="menu-button" aria-controls="navlinks" aria-expanded="false" type="button"><span></span><span></span><span class="sr">Abrir menu</span></button>
-<nav class="navlinks" id="navlinks" aria-label="Navegação"><a href="#diagnostico">Diagnóstico</a><a href="#estudo">Estudo técnico</a><a href="#entregas">Entregáveis</a><a href="#contato" class="nav-contact">Contato <span>↗</span></a></nav></div></header>
+<button class="menu-button" aria-controls="navlinks" aria-expanded="false" type="button">Menu</button>
+<nav class="navlinks" id="navlinks" aria-label="Navegação"><a href="#diagnostico">Diagnóstico</a><a href="#estudo">Estudo técnico</a><a href="#entregas">Entregáveis</a><a href="#contato" class="nav-contact">Contato <span aria-hidden="true">↗</span></a></nav></div></header>
 <main id="main">
 <section class="hero" id="inicio"><div class="frame">
-<div class="hero-top reveal-in"><span>VELAR / CYBERSECURITY</span><span>SEGURANÇA DA INFORMAÇÃO</span></div>
 <div class="hero-center">
-<div class="hero-heading"><p class="micro reveal-in">ESTRATÉGIA E EXECUÇÃO TÉCNICA</p><h1><span class="line"><span>Segurança</span></span><span class="line"><span>com método<span class="period">.</span></span></span></h1><p class="hero-lead reveal-in">Entender riscos. Fortalecer sistemas. Validar detecções. Sem ruído, com evidências.</p><a href="#contato" class="primary-action reveal-in">Solicitar diagnóstico inicial <span aria-hidden="true">↗</span></a>
-<a href="#atuacao" class="quiet-link reveal-in">Conheça nossa atuação <span aria-hidden="true">↗</span></a>
+<div class="hero-heading"><h1><span class="line"><span>Saiba o que</span></span><span class="line"><span>corrigir<span class="period">.</span></span></span></h1><p class="hero-lead reveal-in">Identifique os riscos que mais afetam sua empresa e receba um plano de correção com prioridades claras.</p><a href="#contato" class="primary-action reveal-in">Solicitar diagnóstico inicial <span aria-hidden="true">↗</span></a>
+<a href="#atuacao" class="quiet-link reveal-in">Veja como trabalhamos <span aria-hidden="true">↗</span></a>
 <p class="proof-line reveal-in">Escopo autorizado · Análise técnica · Relatório com prioridades</p></div>
-<div class="hero-symbol reveal-in"><div class="velar-3d" role="img" aria-label="Símbolo V da VELAR em três dimensões, girando lentamente"><canvas id="velar-3d-canvas" aria-hidden="true"></canvas><img class="velar-3d-fallback" src="/velar-original-trace-mark.svg" alt="" aria-hidden="true"></div><span>VELAR / IDENTITY</span></div></div>
-<div class="hero-end"><span>APPSEC&nbsp;&nbsp; / &nbsp;&nbsp;SECURITY ASSESSMENT&nbsp;&nbsp; / &nbsp;&nbsp;DETECTION ENGINEERING</span><a href="#atuacao">↓</a></div>
+<div class="hero-symbol reveal-in">
+<div class="velar-orbit" role="img" aria-label="Marca VELAR com um pulso em órbita">
+<div class="velar-orbit-track" aria-hidden="true"><span class="velar-orbit-pulse"></span></div>
+<div class="velar-orbit-brand" aria-hidden="true"><img src="/velar-original-trace-mark.svg" alt=""><img src="/velar-original-trace-mark.svg" alt=""><span class="velar-orbit-face"></span></div>
+<div class="velar-orbit-track velar-orbit-track--front" aria-hidden="true"><span class="velar-orbit-pulse"></span></div>
+</div>
+</div></div>
 </div></section>
+<section class="diagnostic-sample paper" aria-labelledby="diagnostic-sample-title">
+  <div class="frame diagnostic-sample-grid">
+    <div>
+      <p class="overline">AMOSTRA DO RELATÓRIO · EXEMPLO FICTÍCIO</p>
+      <h2 id="diagnostic-sample-title">Cabeçalhos de segurança ausentes</h2>
+      <a href="/exemplo-relatorio.html#achado" class="diagnostic-sample-link">Ver relatório demonstrativo</a>
+    </div>
+    <dl>
+      <dt>Impacto potencial</dt>
+      <dd>A ausência desses controles pode aumentar a exposição da aplicação a ataques no navegador.</dd>
+      <dt>Primeira ação</dt>
+      <dd>Revisar os cabeçalhos de segurança e testar os ajustes em homologação.</dd>
+    </dl>
+  </div>
+</section>
 <section class="offer" id="diagnostico"><div class="frame offer-grid">
-<div class="enter"><p class="overline">AVALIAÇÃO INICIAL / VELAR</p><h2>Você conhece os pontos de exposição do seu ambiente?</h2>
-<p class="offer-intro">O diagnóstico inicial ajuda sua empresa a identificar por onde começar. O escopo é combinado antes de qualquer atividade técnica.</p>
+<div class="enter"><p class="overline">AVALIAÇÃO INICIAL / VELAR</p><h2>Quais riscos merecem atenção primeiro?</h2>
+<p class="offer-intro">Se você tem uma aplicação crítica, uma infraestrutura exposta ou pouca visibilidade de incidentes, a avaliação começa pelo que pode causar mais impacto no negócio.</p>
 <div class="offer-steps"><div><b>01 / Conversa</b><p>Entendemos o cenário e os objetivos.</p></div><div><b>02 / Escopo</b><p>Definimos ativos, autorizações e condições.</p></div><div><b>03 / Entrega</b><p>Achados, evidências e recomendações.</p></div></div></div>
-<aside class="offer-side enter"><h3>Diagnóstico Inicial de Segurança</h3><p>Avaliação de entrada com objetivos e limites bem definidos. Prazo e investimento apresentados em proposta, conforme o escopo.</p><a href="#contato">Conversar sobre uma avaliação <span aria-hidden="true">↗</span></a></aside>
+<aside class="offer-side enter"><h3>Diagnóstico Inicial de Segurança</h3><p>Você recebe um relatório com achados, evidências e ações priorizadas. Antes da avaliação, combinamos o escopo e apresentamos prazo e investimento.</p><a href="#contato">Conversar sobre uma avaliação <span aria-hidden="true">↗</span></a></aside>
 </div></section>
 <section class="services section paper" id="atuacao"><div class="frame">
 <div class="section-intro enter"><p class="overline">01 / ATUAÇÃO</p><div><h2>O que fazemos.</h2><p>Serviços com escopo claro e resultados que podem ser compreendidos e utilizados.</p></div></div>
 <div class="service-stack">
-<article class="service enter"><span class="service-id">01</span><h3>Segurança de aplicações</h3><p>Avaliamos aplicações e controles para identificar vulnerabilidades e apoiar correções.</p><span class="service-tag">APPSEC</span></article>
-<article class="service enter"><span class="service-id">02</span><h3>Avaliação de segurança</h3><p>Analisamos riscos e configurações em ativos autorizados, com prioridades definidas.</p><span class="service-tag">ASSESSMENT</span></article>
-<article class="service enter"><span class="service-id">03</span><h3>Engenharia de detecção</h3><p>Estruturamos regras, testes e evidências para melhorar a visibilidade de eventos.</p><span class="service-tag">BLUE TEAM</span></article>
+<article class="service enter"><span class="service-id">01</span><h3>Segurança de aplicações</h3><div class="service-details"><p>Avaliamos aplicações e controles para identificar vulnerabilidades e apoiar correções.</p><a class="service-shortcut" href="#contato" data-lead-service="appsec">Proteger uma aplicação</a></div><span class="service-tag">APPSEC</span></article>
+<article class="service enter"><span class="service-id">02</span><h3>Avaliação de segurança</h3><div class="service-details"><p>Analisamos riscos e configurações em ativos autorizados, com prioridades definidas.</p><a class="service-shortcut" href="#contato" data-lead-service="assessment">Revisar a infraestrutura</a></div><span class="service-tag">ASSESSMENT</span></article>
+<article class="service enter"><span class="service-id">03</span><h3>Engenharia de detecção</h3><div class="service-details"><p>Estruturamos regras, testes e evidências para melhorar a visibilidade de eventos.</p><a class="service-shortcut" href="#contato" data-lead-service="detection">Melhorar a detecção</a></div><span class="service-tag">BLUE TEAM</span></article>
 </div></div></section>
 <section class="lab section" id="estudo"><div class="frame">
 <div class="section-intro enter"><p class="overline">02 / ESTUDO TÉCNICO</p><div><h2>Da atividade<br>à evidência.</h2><p>Uma visão objetiva de como testamos mecanismos de detecção em laboratório.</p></div></div>
@@ -59,15 +79,23 @@
 <aside class="lab-aside enter"><span class="micro">RESULTADO DOCUMENTADO / 02 NOV 2026</span><div class="metric">6<span>/6</span></div><p>Correspondências verificadas entre a exportação do Manager e documentos do Indexer em uma rodada controlada.</p><div class="small-rule"><span>Plataforma</span><strong>Wazuh</strong></div><div class="small-rule"><span>Tipo</span><strong>Laboratório</strong></div><div class="small-rule"><span>Escopo</span><strong>Validação pontual</strong></div></aside>
 </div><p class="disclosure enter">Demonstração técnica interna. Não corresponde a um ambiente de cliente, auditoria independente ou serviço de SOC em produção. Nenhuma informação sensível do laboratório é publicada.</p></div></section>
 <section class="deliverables section paper" id="entregas"><div class="frame">
-<div class="section-intro enter"><p class="overline">03 / ENTREGÁVEIS</p><div><h2>O resultado precisa<br>ser útil.</h2><p>Não basta encontrar problemas. O trabalho deve ajudar a decidir o que corrigir primeiro.</p></div></div>
+<div class="section-intro enter"><p class="overline">03 / ENTREGÁVEIS</p><div><h2>Veja o que<br>você recebe.</h2><p>Confira como documentamos cada achado e transformamos evidências em ações para sua equipe.</p></div></div>
 <div class="deliverable-composition">
-<div class="deliverable-text enter"><div class="deliverable-point"><span>01</span><div><h3>Contexto</h3><p>O que foi avaliado, com quais limites e por quê.</p></div></div><div class="deliverable-point"><span>02</span><div><h3>Evidência</h3><p>Descrição técnica, impacto e condições observadas.</p></div></div><div class="deliverable-point"><span>03</span><div><h3>Recomendação</h3><p>Ações priorizadas para reduzir exposição e validar correções.</p></div></div><a class="dark-link" target="_blank" rel="noopener noreferrer" href="/exemplo-relatorio.html">Abrir relatório demonstrativo <span>↗</span></a><p class="fineprint">Exemplo com dados fictícios, sem resultados ou informações de clientes.</p></div>
+<div class="deliverable-text enter"><div class="deliverable-point"><span>01</span><div><h3>Contexto</h3><p>O que foi avaliado, com quais limites e por quê.</p></div></div><div class="deliverable-point"><span>02</span><div><h3>Evidência</h3><p>Descrição técnica, impacto e condições observadas.</p></div></div><div class="deliverable-point"><span>03</span><div><h3>Recomendação</h3><p>Ações priorizadas para reduzir exposição e validar correções.</p></div></div><a class="dark-link" target="_blank" rel="noopener noreferrer" href="/exemplo-relatorio.html">Abrir relatório demonstrativo <span aria-hidden="true">↗</span></a><p class="fineprint">Exemplo com dados fictícios, sem resultados ou informações de clientes.</p></div>
 <div class="report-preview enter"><div class="report-head"><img src="/velar-original-trace-wordmark.svg" alt="VELAR"><span>DOCUMENTO / DEMONSTRAÇÃO</span></div><p class="report-kind">AVALIAÇÃO DE SEGURANÇA</p><h3>Resumo<br>técnico</h3><p class="report-caption">Estrutura ilustrativa de entregável</p><div class="report-matrix"><div><span>01</span><b>Escopo</b><small>Ativos e objetivos</small></div><div><span>02</span><b>Achados</b><small>Risco e impacto</small></div><div><span>03</span><b>Ações</b><small>Prioridades</small></div></div><span class="report-watermark">MODELO PÚBLICO • DADOS FICTÍCIOS</span></div>
 </div></div></section>
 <section class="method section" id="metodo"><div class="frame"><div class="section-intro enter"><p class="overline">04 / PROCESSO</p><div><h2>Sem atalhos.</h2><p>Escopo acordado, execução autorizada, evidências documentadas e recomendações objetivas.</p></div></div><div class="method-list"><div class="enter"><span>01</span><strong>Definir</strong><p>Ativos, objetivos e limites.</p></div><div class="enter"><span>02</span><strong>Executar</strong><p>Testes e análises autorizados.</p></div><div class="enter"><span>03</span><strong>Entregar</strong><p>Relatório e plano de ação.</p></div></div></div></section>
+<section class="continuity section paper" id="continuidade" aria-labelledby="continuity-title"><div class="frame">
+<div class="section-intro enter"><p class="overline">05 / CONTINUIDADE</p><div><h2 id="continuity-title">Segurança protege.<br>Recuperação mantém o negócio.</h2><p>Uma aplicação precisa resistir a falhas e voltar a operar quando algo acontece. Controles de segurança, cópias recentes e testes de restauração trabalham juntos.</p></div></div>
+<div class="continuity-grid">
+<article class="continuity-item enter"><span>01 / REDUZIR EXPOSIÇÃO</span><h3>Corrigir antes do incidente.</h3><p>Revisões de acesso, configuração e aplicação ajudam a fechar caminhos de ataque e priorizar o que importa.</p></article>
+<article class="continuity-item enter"><span>02 / PRESERVAR DADOS</span><h3>Manter cópias protegidas.</h3><p>Backups automáticos, criptografados e fora do servidor diminuem a dependência de uma única máquina.</p></article>
+<article class="continuity-item enter"><span>03 / TESTAR A VOLTA</span><h3>Comprovar a restauração.</h3><p>Verificar integridade e recuperar dados e serviços em ambiente isolado revela falhas antes de uma emergência.</p></article>
+</div><p class="continuity-note enter">Na infraestrutura da VELAR, validamos um ciclo automático de backup externo e ensaiamos a restauração isolada dos dados e do portal. A reconstrução completa do servidor ainda é uma etapa em andamento. Cada ambiente exige escopo e plano próprios.</p>
+</div></section>
 <section class="contact section lead-contact" id="contato"><div class="frame contact-layout">
-<div class="enter"><p class="overline">SOLICITAR AVALIAÇÃO</p><h2>Começamos com uma conversa.</h2>
-<p class="contact-sub">Descreva brevemente o que sua empresa precisa proteger. A proposta é definida somente após entendimento e aprovação do escopo.</p>
+<div class="enter"><p class="overline">SOLICITAR AVALIAÇÃO</p><h2>Conte o que você precisa proteger.</h2>
+<p class="contact-sub">Conte em poucas linhas qual é a sua prioridade. Vamos usar esse contexto para orientar a conversa inicial e definir com você o escopo da avaliação.</p>
 <p class="contact-note">Não envie senhas, credenciais, documentos pessoais, endereços internos ou informações confidenciais neste formulário. Nenhum teste é executado automaticamente.</p>
 </div><form id="lead-form" class="lead-form enter" >
 <div class="two-fields"><div class="field"><label for="lead-name">Nome <span class="required">*</span></label><input id="lead-name" name="name" autocomplete="name" maxlength="100" minlength="2" required></div>
@@ -80,7 +108,7 @@
 <label class="consent"><input type="checkbox" name="consent" required><span>Autorizo a VELAR a utilizar os dados informados para responder ao meu pedido. Li o <a href="/privacidade.html" target="_blank" rel="noopener noreferrer">aviso de privacidade</a>. <span class="required">*</span></span></label>
 <button type="submit" class="submit-lead"><span>Enviar solicitação</span><span aria-hidden="true">↗</span></button><p id="lead-status" class="form-status" aria-live="polite"></p>
 </form></div>
-<div class="frame contact-footer"><span>VELAR / CONTATO COMERCIAL</span><a href="#inicio">Voltar ao início ↑</a></div>
+<div class="frame contact-footer"><span>VELAR / CONTATO COMERCIAL</span><a href="#inicio">Voltar ao início <span aria-hidden="true">↑</span></a></div>
 </section>
 </main><footer><div class="frame footer"><a href="#inicio" class="footer-logo">VELAR.</a><span>SEGURANÇA DA INFORMAÇÃO</span><span>© <span id="year">2026</span></span></div></footer>
 </body></html>

@@ -15,6 +15,7 @@
 
 - [Diário de engenharia e caso para portfólio](docs/SECURITY-ENGINEERING-JOURNAL.md)
 - [Telemetria, detecção e resposta](docs/OBSERVABILITY.md)
+- [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)
 
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
@@ -24,9 +25,14 @@ Current validation is recorded through **2026-11-17 (BRT)** in the
 production changes and external blockers. The [Caddy case](docs/VELAR-SEC-001.md)
 follows triage, private CI distribution, TLS/rollback rehearsal and the verified
 production fix. The [recovery record](docs/RECOVERY-VALIDATION.md) documents
-local and B2 isolated restores, with the first scheduled upload and full
-application recovery still pending. These are scoped
+local and B2 isolated restores, the first scheduled upload and synthetic
+portal login against a restored database. A full VPS rebuild remains pending. These are scoped
 engineering records, not proof of complete security.
+
+The current production static source, including the mobile presentation and
+diagnostic section, was reconciled into this branch before the continuity copy
+was added. The public page explains these controls without exposing private
+telemetry or promising complete disaster recovery.
 
 ## Local preview
 ```bash

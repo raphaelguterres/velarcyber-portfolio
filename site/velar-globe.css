@@ -1,0 +1,6 @@
+.hero-symbol .velar-globe canvas{transition:none}
+@media (prefers-reduced-motion:reduce){
+  .hero-symbol .velar-globe.is-3d-ready canvas{display:block!important}
+  .hero-symbol .velar-globe.is-3d-ready .velar-3d-fallback{opacity:0!important}
+}
+.hero-symbol .velar-globe .velar-3d-fallback{animation:none;width:auto;height:76%;max-width:88%}

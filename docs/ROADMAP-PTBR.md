@@ -41,6 +41,10 @@
 - Hospedar o NetBox em servidor separado e dimensionado, preservando a VPS de produção de 2 GiB. Manter acesso privado. O aceite exige inventário utilizável e revisado e recuperação testada.
 - Executar após o primeiro ciclo automático do B2, a verificação da origem/borda na Cloudflare e as prioridades do portal. O NetBox melhora a gestão de ativos; a telemetria Wazuh e os controles de backup continuam com suas próprias etapas.
 
+## Comunicação de segurança e continuidade
+- A página institucional explica prevenção, cópias externas e restauração testada com limites explícitos. [Fundamentação e evidência](SEGURANCA-E-BACKUP.md).
+- Próximo marco operacional: reconstruir em outro host com credenciais operacionais, arquivos, TLS/DNS e serviços auxiliares; medir tempo e perda de dados observados.
+
 ## Estratégia de evidências públicas
 Compartilhar qual risco foi tratado, qual controle foi implementado, como ele foi testado e o que ainda falta. Não publicar garantias de segurança, IPs, dados de clientes nem telemetria privada do SOC.
 

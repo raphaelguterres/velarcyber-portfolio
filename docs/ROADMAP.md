@@ -43,6 +43,10 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 - Keep NetBox on a separate adequately sized host from the existing 2 GiB production VPS. Do not make the inventory service public by default. The acceptance gate is a usable, reviewed inventory and tested recovery, not installation alone.
 - Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
 
+## Security and continuity communication
+- The institutional page explains prevention, offsite backups and tested restoration with explicit limits. [Business rationale and evidence (PT-BR)](SEGURANCA-E-BACKUP.md).
+- Next operational gate: rebuild on another host with operational credentials, files, TLS/DNS and auxiliary services; measure observed recovery time and data gap.
+
 ## Public evidence strategy
 Share *what risk was addressed, what control was implemented, how it was tested, what remains*, without making security guarantees or exposing IP addresses, customer data or private SOC telemetry.
 
