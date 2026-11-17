@@ -1,0 +1,52 @@
+# VELAR — Trajetória de engenharia de segurança
+
+[English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências.
+
+## Fase 01 · Presença segura — implementada
+- Registrar o domínio da empresa e encaminhar o tráfego pela Cloudflare.
+- Configurar HTTPS até a origem e retirar previews e hostnames legados.
+- Recusar solicitações diretas ao hostname oficial na origem.
+
+## Fase 02 · Base defensiva da VPS — implementada
+- Criar administrador SSH dedicado com autenticação por chave pública.
+- Desativar login SSH de root e autenticação por senha.
+- Implantar filtro nftables com rollback e inicialização pelo systemd.
+- Implantar Fail2ban para SSH, com bloqueios temporários e evidências observadas.
+
+## Fase 03 · Endurecimento dos containers — em andamento
+- Substituir o Nginx estático por container sem root, com sistema de arquivos somente leitura e sem capabilities.
+- Limitar os processos de Caddy e do portal de clientes em Next.js.
+- Raiz somente leitura, tmpfs e limites de memória/processos do portal aplicados e testados em produção em 16/11. O PostgreSQL não publica porta; a rede interna contém apenas portal e banco.
+- Imagem corrigida do Caddy fixada no CI privado e aplicada após ensaio real de TLS e rollback. Próximo passo: ampliar o isolamento do Caddy e manter as imagens atualizadas.
+
+## Fase 04 · Monitoramento e detecção — em andamento
+- Manter painel privado de saúde do SOC, histórico de métricas e ciclo de vida dos incidentes.
+- Adicionar verificações HTTP da aplicação e do Fail2ban.
+- Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS. Próximos passos: alertas externos e central Wazuh permanente e independente do PC.
+
+## Fase 05 · Backup e recuperação — em andamento
+- Dumps locais automáticos do PostgreSQL e snapshots consistentes do SQLite de leads.
+- Validar a restauração do PostgreSQL em banco temporário separado.
+- Em 16/11, passaram a restauração isolada de 13 tabelas PostgreSQL e a integridade do SQLite. Os 7,331 segundos medem apenas esse ensaio pequeno, não o tempo de recuperação de todo o serviço.
+- Em 17/11, passaram o upload criptografado com Restic/B2, a leitura integral dos dados remotos e a restauração isolada de arquivos, SQLite e PostgreSQL. Timers do backup local, envio remoto e retenção semanal ativos. Próximos passos: observar o primeiro ciclo automático local → B2 e ensaiar a recuperação funcional da aplicação/VPS com as credenciais dos papéis restauradas. Veja as [evidências de recuperação](RECOVERY-VALIDATION.md).
+
+## Fase 06 · Segurança da aplicação e da cadeia de fornecimento — em andamento
+- STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.
+- Revisar CSP, abuso da API, regras WAF da Cloudflare e Authenticated Origin Pulls.
+- Gitleaks, Semgrep, Trivy com imagem fixada e gate de implantação/configuração passaram e foram integrados. A proteção obrigatória da branch principal do repositório privado ainda depende de um plano GitHub elegível.
+
+## Fase 07 · Inventário de ativos com NetBox — planejada após recuperação e borda
+- Modelar a VPS de produção, containers/serviços, redes privadas, faixas de IP autorizadas e VMs do laboratório (Kali e Windows Server) como inventário e fonte de referência IPAM. Registrar responsável, ambiente e cobertura de backup/monitoramento. Não armazenar senhas, chaves privadas nem dados de clientes no NetBox.
+- Começar com 30–60 minutos para desenhar o inventário; depois fazer prova de conceito privada de 4–6 horas. Estimar mais 6–10 horas para implantar em host separado com acesso autenticado, backup, atualizações e teste de restauração isolada. Esforço adicional total aproximado: 10–16 horas, conforme escopo e disponibilidade do host.
+- Hospedar o NetBox em servidor separado e dimensionado, preservando a VPS de produção de 2 GiB. Manter acesso privado. O aceite exige inventário utilizável e revisado e recuperação testada.
+- Executar após o primeiro ciclo automático do B2, a verificação da origem/borda na Cloudflare e as prioridades do portal. O NetBox melhora a gestão de ativos; a telemetria Wazuh e os controles de backup continuam com suas próprias etapas.
+
+## Estratégia de evidências públicas
+Compartilhar qual risco foi tratado, qual controle foi implementado, como ele foi testado e o que ainda falta. Não publicar garantias de segurança, IPs, dados de clientes nem telemetria privada do SOC.
+
+## Estado do backup externo B2 — 17/11/2026
+- Bucket privado e chave de aplicação restrita ao bucket configurados. Repositório Restic 0.16.4 inicializado; upload manual retornou `B2_UPLOAD_OK`.
+- `restic check --read-data`, restauração isolada e comparação de checksums passaram. A integridade do SQLite e a importação isolada do dump PostgreSQL passaram. O preflight indica `remote_upload=latest_snapshot_verified` para o backup local mais recente naquele momento.
+- Timers do backup local e envio diário habilitados. A retenção semanal do Restic (7 últimos, 14 diários, 4 semanais, 3 mensais) passou na primeira execução manual. O B2 mantém versões anteriores dos objetos por 30 dias; Object Lock está desativado.
+- No momento desta atualização, o primeiro ciclo agendado local → B2 ainda não havia ocorrido. Verificar os logs e confirmar um novo snapshot remoto correspondente. A recuperação completa da aplicação exige outro ensaio.
+- Guardar as chaves B2 e a senha Restic fora do GitHub e do chat; manter cópia recuperável da senha fora da VPS. Veja o [runbook](BACKUP-B2.md).
