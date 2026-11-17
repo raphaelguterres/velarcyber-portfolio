@@ -1,5 +1,7 @@
 # VELAR — Security Engineering Trajectory
 
+[Versão em português brasileiro](ROADMAP-PTBR.md)
+
 Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências.
 
 ## Phase 01 · Secure presence — implemented
@@ -22,7 +24,7 @@ Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) par
 ## Phase 04 · Monitoring and detection — in progress
 - Private SOC health dashboard, metrics history and incident lifecycle.
 - Add application HTTP checks and Fail2ban checks.
-- Caddy/SSH detection, rotation and admin authorization validated in the lab. Next: permanent sanitized production logs, private portal deployment, external alerts and independent Wazuh central infrastructure.
+- Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS. Next: external alerts and independent permanent Wazuh infrastructure.
 
 ## Phase 05 · Backup and recovery — in progress
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
