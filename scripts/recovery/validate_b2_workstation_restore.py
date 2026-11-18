@@ -12,9 +12,12 @@ import re
 import shutil
 import subprocess
 import sys
+import tarfile
 from tempfile import TemporaryDirectory
+from threading import Timer
 from time import monotonic
 
+from validate_site_restore import extract_public_components, require_site_images, validate_site
 from validate_workstation_restore import check_docker_prerequisites
 
 
@@ -88,6 +91,16 @@ def run_restic(restic, repository, arguments, env, timeout, stage):
         raise RuntimeError(f"Restic {stage} failed (exit {result.returncode}). {restic_error_hint(result.stderr)}")
 
 
+def manifest_hash(manifest, name):
+    expected = [
+        match[1] for line in manifest
+        if (match := re.fullmatch(r"([a-fA-F0-9]{64}) [ *]" + re.escape(name), line))
+    ]
+    if len(expected) != 1:
+        raise RuntimeError(f"Expected exactly one SHA-256 entry for {name}.")
+    return expected[0].lower()
+
+
 def restore_databases(restic, repository, snapshot, snapshot_dir, target, env):
     arguments = ["restore", f"{snapshot}:{snapshot_dir}", "--target", str(target)]
     for name in (*PAYLOADS, MANIFEST):
@@ -102,14 +115,31 @@ def restore_databases(restic, repository, snapshot, snapshot_dir, target, env):
 
     manifest = entries[MANIFEST].read_text(encoding="ascii").splitlines()
     for name in PAYLOADS:
-        expected = [
-            match[1] for line in manifest
-            if (match := re.fullmatch(r"([a-fA-F0-9]{64}) [ *]" + re.escape(name), line))
-        ]
         with entries[name].open("rb") as payload:
             actual = hashlib.file_digest(payload, "sha256").hexdigest()
-        if len(expected) != 1 or expected[0].lower() != actual:
+        if manifest_hash(manifest, name) != actual:
             raise RuntimeError(f"SHA-256 verification failed for {name}.")
+
+
+def restore_public_components(restic, repository, snapshot, snapshot_dir, target, work, env):
+    expected = manifest_hash((target / MANIFEST).read_text(encoding="ascii").splitlines(), "files.tar.gz")
+    command = [restic, "--repo", repository, "--no-lock", "--no-cache", "dump", snapshot,
+               f"{snapshot_dir}/files.tar.gz"]
+    with subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL,
+                          stdout=subprocess.PIPE, stderr=subprocess.DEVNULL) as process:
+        timer = Timer(RESTORE_TIMEOUT_SECONDS, process.kill)
+        timer.start()
+        try:
+            files = extract_public_components(process.stdout, work, expected)
+            if process.wait() != 0:
+                raise RuntimeError("Restic could not complete the service archive stream.")
+        except tarfile.TarError:
+            raise RuntimeError("The service archive stream was incomplete or invalid.") from None
+        finally:
+            timer.cancel()
+            if process.poll() is None:
+                process.kill()
+    print(f"B2_PUBLIC_COMPONENTS_RESTORE_OK files={files} archive_sha256=ok", flush=True)
 
 
 def main():
@@ -118,6 +148,7 @@ def main():
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--backup-stamp", required=True)
     parser.add_argument("--restic", default="restic")
+    parser.add_argument("--with-site", action="store_true", help="Also rehearse the restored site and lead service over local TLS")
     args = parser.parse_args()
 
     if sys.platform != "win32" or not sys.stdin.isatty() or not sys.stderr.isatty():
@@ -134,6 +165,8 @@ def main():
     if restic is None:
         parser.error("Restic is missing. Install it or pass the executable path with --restic.")
     check_docker_prerequisites()
+    if args.with_site:
+        require_site_images()
 
     # The B2 check and Restic use the credentials. The Docker validator uses the original environment.
     env = {
@@ -154,12 +187,19 @@ def main():
     started = monotonic()
     with TemporaryDirectory(prefix="velar-b2-recovery-") as scratch:
         target = Path(scratch)
+        snapshot_dir = f"/var/backups/velar/{args.backup_stamp}"
         print(f"Reading snapshot {args.snapshot} from B2...", flush=True)
-        restore_databases(restic, args.repository, args.snapshot,
-                          f"/var/backups/velar/{args.backup_stamp}", target, env)
-        del env
+        restore_databases(restic, args.repository, args.snapshot, snapshot_dir, target, env)
         print(f"B2_DATABASE_RESTORE_OK snapshot={args.snapshot} sha256=ok elapsed_s={monotonic() - started:.2f}", flush=True)
+        if args.with_site:
+            work = target / "public-services"
+            work.mkdir()
+            print("Streaming the service archive and selecting website and lead code files...", flush=True)
+            restore_public_components(restic, args.repository, args.snapshot, snapshot_dir, target, work, env)
+        del env
         subprocess.run([sys.executable, str(VALIDATOR), "--backup-dir", str(target)], check=True)
+        if args.with_site:
+            validate_site(work, target / "leads.sqlite3")
 
 
 if __name__ == "__main__":

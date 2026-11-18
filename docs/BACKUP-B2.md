@@ -1,6 +1,6 @@
 # Backblaze B2 + Restic: offsite recovery runbook
 
-**Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. At 20:31, the authorized PC restored the databases directly from B2 and passed the isolated portal check. The full VPS rebuild remains open. [Recovery evidence](RECOVERY-VALIDATION.md#recuperação-de-bancos-diretamente-do-b2-em-18112026)
+**Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. At 20:31, the PC restored the databases directly from B2 and passed the isolated portal check. At 20:44, the extended rehearsal restored the website and lead service and completed a test HTTPS submission. The full VPS rebuild remains open. [Recovery evidence](RECOVERY-VALIDATION.md#reconstrução-isolada-do-site-e-leads-em-18112026)
 
 ## Current VPS preparation
 - Restic 0.16.4 installed.
@@ -75,7 +75,13 @@ sudo /usr/local/sbin/velar-b2-preflight
 python scripts/recovery/validate_b2_workstation_restore.py --repository $repo --snapshot c013cfa5 --backup-stamp 20261118T062216Z
 ```
 
-After `B2_KEY_SCOPE_OK`, the script checks that Restic can open the repository over S3, with a 30-second limit. It then has five minutes to download the PostgreSQL dump, leads SQLite database and SHA-256 manifest to a temporary directory. It checks both hashes, imports and checks the databases, and verifies portal HTTP 200 and the anonymous redirect on an isolated Docker network. Record `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` and the snapshot ID on success. The reported download and verification time covers those selected files. A complete rebuild still requires the remaining files, operational credentials, lead service, and TLS/DNS.
+After `B2_KEY_SCOPE_OK`, the script checks that Restic can open the repository over S3, with a 30-second limit. It then has five minutes to download the PostgreSQL dump, leads SQLite database and SHA-256 manifest to a temporary directory. It checks both hashes, imports and checks the databases, and verifies portal HTTP 200 and the anonymous redirect on an isolated Docker network. Record `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` and the snapshot ID on success. The reported download and verification time covers those selected files.
+
+### Website, lead service and local HTTPS
+
+Add `--with-site` to include the site rehearsal. The [site validator](../scripts/recovery/validate_site_restore.py) requires the listed Nginx, Caddy and Python images to be available in Docker Desktop. The script streams `files.tar.gz` from B2, verifies SHA-256 and stages only the public website and the lead service's Python source. The archive also contains private keys and production configuration. Those entries stay out of the staging directory.
+
+Caddy issues a test certificate for `velar-recovery.test` in an internal Docker network. The client checks the certificate chain and name, the restored index hash, lead API health and an HTTPS submission saved to a disposable SQLite copy. Record `B2_PUBLIC_COMPONENTS_RESTORE_OK` and `SITE_RESTORE_OK` in addition to the database markers. The network, containers and temporary files are removed at the end. Public DNS, certificate renewal and the operational credentials require their own recovery checks.
 
 ## Security and operational cautions
 - Restic encryption is only recoverable while the password survives; preserve a second independent protected copy.

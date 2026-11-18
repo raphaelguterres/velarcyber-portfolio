@@ -150,7 +150,15 @@ No Windows, o [validador de recuperação direta](../scripts/recovery/validate_b
 
 Na primeira tentativa com o diagnóstico, a consulta ao B2 recebeu HTTP 401 antes da etapa de senha Restic. Com um novo par de leitura, o ensaio do snapshot real `c013cfa5` terminou em **18/11/2026 às 20:31:23 BRT**, com `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` e código `0`. O PC obteve o dump PostgreSQL, o banco SQLite e o manifesto diretamente do B2. O validador conferiu SHA-256 e integridade, importou o dump no PostgreSQL temporário e confirmou HTTP 200 e redirecionamento de visitante sem sessão no portal isolado. A checagem após o teste encontrou zero containers, redes Docker e diretórios temporários do ensaio.
 
-O ensaio confirmou acesso ao snapshot e restauração dos dois bancos sem depender da VPS. A reconstrução completa ainda precisa abranger os demais arquivos, credenciais operacionais, serviço de leads e DNS/TLS. [Procedimento do ensaio direto](BACKUP-B2.md#database-recovery-drill-directly-from-b2-on-windows)
+O ensaio confirmou acesso ao snapshot e restauração dos dois bancos sem depender da VPS. [Procedimento do ensaio direto](BACKUP-B2.md#database-recovery-drill-directly-from-b2-on-windows)
+
+### Reconstrução isolada do site e leads em 18/11/2026
+
+O ensaio ampliado do mesmo snapshot `c013cfa5` terminou às **20:44:17 BRT** e retornou código `0` com `B2_DATABASE_RESTORE_OK`, `B2_PUBLIC_COMPONENTS_RESTORE_OK`, `OFFHOST_RESTORE_OK` e `SITE_RESTORE_OK`. O validador transmitiu o arquivo `files.tar.gz` do B2, conferiu SHA-256 e extraiu o site e o código da API de leads. As credenciais e chaves privadas do arquivo ficaram fora do diretório temporário.
+
+O cliente verificou o nome `velar-recovery.test` e a cadeia do certificado de laboratório do Caddy. O Nginx serviu o índice com SHA-256 igual ao do site extraído. A API de leads retornou HTTP 200 no health e gravou um envio fictício via HTTPS na cópia descartável do SQLite. Na sequência da validação dos bancos, o portal também retornou HTTP 200 e redirecionou visitante sem sessão. Nenhum serviço do ensaio publicou porta no host. A checagem final confirmou zero containers, redes Docker e diretórios temporários do ensaio.
+
+O passo seguinte é reconstruir em um host limpo com provisionamento dos artefatos, recuperar ou recriar as credenciais operacionais e testar a troca e a reversão de DNS/TLS público numa origem separada. O ensaio acima usou imagens já presentes no PC, credenciais sintéticas do portal e uma autoridade certificadora de laboratório. [Procedimento do site](BACKUP-B2.md#website-lead-service-and-local-https)
 
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 
