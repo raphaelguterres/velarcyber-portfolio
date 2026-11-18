@@ -1,6 +1,6 @@
 # Backblaze B2 + Restic: offsite recovery runbook
 
-**Status 2026-11-17 (BRT):** private Backblaze B2 repository is configured; the first encrypted upload, full repository data check, isolated file restore, checksum comparison, SQLite integrity check and isolated PostgreSQL SQL import passed. The upload and weekly retention timers are enabled. The first automatic local-to-B2 cycle passed on 17 November at 03:29/04:16 BRT. Synthetic portal login against the restored dump passed in an isolated internal Docker network. Full VPS reconstruction with operational credentials, files and TLS remains untested.
+**Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. The preflight returned `checksum_integrity=ok` and `remote_upload=latest_snapshot_verified`. The earlier isolated restore and synthetic portal login remain recorded below. Testing recovery with credentials obtained independently of the production VPS remains open.
 
 ## Current VPS preparation
 - Restic 0.16.4 installed.
@@ -64,6 +64,18 @@ sudo systemctl list-timers velar-backup-local.timer velar-b2-upload.timer velar-
 sudo journalctl -u velar-backup-local.service -u velar-b2-upload.service --since '2026-11-17 03:00:00' -n 40 --no-pager
 sudo /usr/local/sbin/velar-b2-preflight
 ```
+
+## Database recovery drill directly from B2 on Windows
+
+1. Retrieve the Restic repository password from its copy outside the VPS. In Backblaze, use a [Read Only application key](https://www.backblaze.com/docs/en/cloud-storage-application-keys) restricted to the backup bucket and the `velar-production/` prefix. Keep the key ID and secret in the password manager. Use the region and bucket shown in the Backblaze console.
+2. Open an interactive PowerShell terminal in the private repository clone. Start Docker Desktop with the Linux context and ensure `postgres:17` and `velar-portal:release-56238b6` are available locally. Use Python 3.11 or later and [Restic](https://github.com/restic/restic/releases). The script accepts `--restic PATH` for a verified portable binary.
+3. Set `$repo` to the B2 repository URL in the form `s3:https://s3.REGION.backblazeb2.com/BUCKET_NAME/velar-production`. Run the command below for the 18 November snapshot. Enter the three credentials only in the hidden local prompts.
+
+```powershell
+python scripts/recovery/validate_b2_workstation_restore.py --repository $repo --snapshot c013cfa5 --backup-stamp 20261118T062216Z
+```
+
+The script downloads the PostgreSQL dump, leads SQLite database and SHA-256 manifest to a temporary directory. It checks both hashes, imports and checks the databases, and verifies portal HTTP 200 and the anonymous redirect on an isolated Docker network. Record `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` and the snapshot ID on success. The reported download and verification time covers those selected files. A complete rebuild still requires the remaining files, operational credentials, lead service, and TLS/DNS.
 
 ## Security and operational cautions
 - Restic encryption is only recoverable while the password survives; preserve a second independent protected copy.

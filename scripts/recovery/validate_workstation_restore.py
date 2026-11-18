@@ -1,6 +1,7 @@
 """Isolated workstation restore rehearsal. Never connects to production databases."""
 import gzip
 import argparse
+from contextlib import closing
 from pathlib import Path
 import platform
 import secrets
@@ -32,16 +33,23 @@ def cleanup(env):
     env.unlink(missing_ok=True)
 
 
+def check_docker_prerequisites():
+    if platform.system() != "Windows":
+        raise RuntimeError("Run the rehearsal on the authorized Windows PC.")
+    if docker("context", "show").stdout.strip() != b"desktop-linux":
+        raise RuntimeError("Select the Docker Desktop Linux context before running the rehearsal.")
+    images = docker("image", "inspect", "postgres:17", "velar-portal:release-56238b6", check=False)
+    if images.returncode:
+        raise RuntimeError("Start Docker Desktop and verify both rehearsal images are available locally.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Isolated Docker Desktop rehearsal from a staged VELAR backup")
     parser.add_argument("--backup-dir", type=Path, required=True)
     opts = parser.parse_args()
     here = opts.backup_dir.resolve(strict=True)
     env = here / "portal.synthetic.env"
-    if platform.system() != "Windows":
-        raise RuntimeError("Workstation drill only; refusing execution on a Linux production host")
-    if docker("context", "show").stdout.strip() != b"desktop-linux":
-        raise RuntimeError("Docker context must be desktop-linux")
+    check_docker_prerequisites()
     for name in (DB, PORTAL):
         if docker("container", "inspect", name, check=False).returncode == 0:
             raise RuntimeError(f"Existing container {name}; refusing to replace it")
@@ -52,14 +60,12 @@ def main():
     sqlite = here / "leads.sqlite3"
     if not dump.is_file() or not sqlite.is_file():
         raise RuntimeError("Missing staged backup components")
-    with sqlite3.connect(f"file:{sqlite.as_posix()}?mode=ro", uri=True) as connection:
+    with closing(sqlite3.connect(f"{sqlite.as_uri()}?mode=ro", uri=True)) as connection:
         integrity = connection.execute("PRAGMA integrity_check").fetchone()[0]
         if integrity != "ok":
             raise RuntimeError("SQLite integrity check failed")
         count = connection.execute("SELECT count(*) FROM sqlite_master WHERE type='table'").fetchone()[0]
 
-    docker("image", "inspect", "postgres:17")
-    docker("image", "inspect", "velar-portal:release-56238b6")
     docker("network", "create", "--driver", "bridge", "--internal", NETWORK)
     try:
         docker("run", "-d", "--pull", "never", "--name", DB,

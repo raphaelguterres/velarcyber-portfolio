@@ -142,6 +142,14 @@ foi incluído neste registro.
 
 ## Limites e critérios de encerramento
 
+### Preparação do acesso independente ao B2 em 18/11/2026
+
+O backup `20261118T062216Z` concluiu às 03:22:32 BRT. O envio marcou `B2_UPLOAD_OK` às 04:13:00 BRT com o snapshot `c013cfa5`. A consulta de metadados a partir da VPS confirmou que o snapshot contém o dump PostgreSQL, a base SQLite e o manifesto SHA-256. O preflight encontrou o snapshot correspondente e aprovou os checksums locais.
+
+No Windows, o [validador de recuperação direta](../scripts/recovery/validate_b2_workstation_restore.py) foi ensaiado com um repositório Restic local, dados sintéticos e as migrações do portal. A extração trouxe somente os três arquivos selecionados, conferiu os hashes e rejeitou um dump alterado. O portal retornou HTTP 200 e redirecionou visitante sem sessão, com PostgreSQL restaurado, SQLite íntegro e zero portas publicadas. Os recursos temporários do ensaio foram removidos.
+
+O passo pendente é repetir com `c013cfa5` diretamente do B2 no PC, usando a chave de leitura do bucket e a senha Restic guardada fora da VPS. Depois, o ensaio de reconstrução completa ainda precisa abranger credenciais operacionais, serviço de leads e DNS/TLS. [Procedimento do ensaio direto](BACKUP-B2.md#database-recovery-drill-directly-from-b2-on-windows)
+
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 
 Os arquivos `postgres-all.sql.gz` e `leads.sqlite3` do snapshot `20261117T062916Z` foram copiados da VPS ao PC autorizado. Os SHA-256 no PC corresponderam aos arquivos de origem; o mesmo snapshot já havia sido comparado byte a byte com a restauração B2. No Docker Desktop do PC, o [validador reproduzível](../scripts/recovery/validate_workstation_restore.py) iniciou PostgreSQL 17 em tmpfs, importou o dump com `ON_ERROR_STOP=1`, iniciou a imagem local `velar-portal:release-56238b6` com credenciais sintéticas e rede Docker interna, e conferiu HTTP 200 da página de login e redirecionamento do visitante sem sessão. O SQLite passou `PRAGMA integrity_check=ok`. A saída final foi `OFFHOST_RESTORE_OK tables=12 sqlite_tables=2 sqlite_integrity=ok portal_http=200 guest_redirect=ok host_ports=0`; a contagem SQLite inclui objetos internos e não representa registros de clientes. Nenhuma porta foi publicada no host, e containers, rede e segredo sintético foram removidos pelo validador. A execução reproduzida pela versão registrada do script terminou com exit code 0 em 6,08 s. Esse intervalo mede apenas o ensaio parcial e não é RTO.
