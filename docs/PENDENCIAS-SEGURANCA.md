@@ -30,6 +30,8 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 **SEC-03, ensaio adicional em 17/11:** o mesmo dump e SQLite foram copiados com SHA-256 conferido para um PC autorizado. O portal iniciou sobre PostgreSQL 17 restaurado em rede Docker interna, retornou HTTP 200 e redirecionou visitante sem sessão; o SQLite passou integridade. Os recursos temporários foram removidos. Como a transferência ainda dependeu da VPS e não incluiu credenciais operacionais, leads e TLS/DNS, o critério permanece **parcial**. [Método e limites](RECOVERY-VALIDATION.md).
 
+**SEC-03, recuperação direta em 18/11:** o PC restaurou PostgreSQL e SQLite do snapshot B2 `c013cfa5` com SHA-256 aprovado, HTTP 200 do portal e redirecionamento de visitante. A reconstrução completa da VPS permanece **parcial**, com os demais arquivos, credenciais operacionais, serviço de leads e DNS/TLS por testar. [Evidência](RECOVERY-VALIDATION.md#recuperação-de-bancos-diretamente-do-b2-em-18112026)
+
 - **Recuperação completa:** B2 privado, chave restrita, upload e restauração isolada passaram. O primeiro envio automático passou em 17/11. Aplicação e autenticação sintética passaram em ambiente isolado; faltam credenciais operacionais reais e reconstrução da VPS. O Object Lock segue desabilitado.
 - **GitHub:** plano elegível para proteção obrigatória de branch privada.
 - **Wazuh:** host permanente com capacidade adequada e administração privada.

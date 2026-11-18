@@ -1,6 +1,6 @@
 # Backblaze B2 + Restic: offsite recovery runbook
 
-**Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. The preflight returned `checksum_integrity=ok` and `remote_upload=latest_snapshot_verified`. The earlier isolated restore and synthetic portal login remain recorded below. Testing recovery with credentials obtained independently of the production VPS remains open.
+**Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. At 20:31, the authorized PC restored the databases directly from B2 and passed the isolated portal check. The full VPS rebuild remains open. [Recovery evidence](RECOVERY-VALIDATION.md#recuperação-de-bancos-diretamente-do-b2-em-18112026)
 
 ## Current VPS preparation
 - Restic 0.16.4 installed.

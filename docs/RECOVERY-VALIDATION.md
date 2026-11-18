@@ -142,15 +142,15 @@ foi incluído neste registro.
 
 ## Limites e critérios de encerramento
 
-### Preparação do acesso independente ao B2 em 18/11/2026
+### Recuperação de bancos diretamente do B2 em 18/11/2026
 
 O backup `20261118T062216Z` concluiu às 03:22:32 BRT. O envio marcou `B2_UPLOAD_OK` às 04:13:00 BRT com o snapshot `c013cfa5`. A consulta de metadados a partir da VPS confirmou que o snapshot contém o dump PostgreSQL, a base SQLite e o manifesto SHA-256. O preflight encontrou o snapshot correspondente e aprovou os checksums locais.
 
 No Windows, o [validador de recuperação direta](../scripts/recovery/validate_b2_workstation_restore.py) foi ensaiado com um repositório Restic local, dados sintéticos e as migrações do portal. A extração trouxe somente os três arquivos selecionados, conferiu os hashes e rejeitou um dump alterado. O portal retornou HTTP 200 e redirecionou visitante sem sessão, com PostgreSQL restaurado, SQLite íntegro e zero portas publicadas. Os recursos temporários do ensaio foram removidos.
 
-O passo pendente é repetir com `c013cfa5` diretamente do B2 no PC, usando a chave de leitura do bucket e a senha Restic guardada fora da VPS. Depois, o ensaio de reconstrução completa ainda precisa abranger credenciais operacionais, serviço de leads e DNS/TLS. [Procedimento do ensaio direto](BACKUP-B2.md#database-recovery-drill-directly-from-b2-on-windows)
+Na primeira tentativa com o diagnóstico, a consulta ao B2 recebeu HTTP 401 antes da etapa de senha Restic. Com um novo par de leitura, o ensaio do snapshot real `c013cfa5` terminou em **18/11/2026 às 20:31:23 BRT**, com `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` e código `0`. O PC obteve o dump PostgreSQL, o banco SQLite e o manifesto diretamente do B2. O validador conferiu SHA-256 e integridade, importou o dump no PostgreSQL temporário e confirmou HTTP 200 e redirecionamento de visitante sem sessão no portal isolado. A checagem após o teste encontrou zero containers, redes Docker e diretórios temporários do ensaio.
 
-Na tentativa noturna em 18/11, a consulta ao B2 a partir do PC recebeu HTTP 401 antes da etapa de senha Restic. As tentativas anteriores haviam atingido o limite sem baixar arquivos. O validador agora mostra separadamente a verificação da chave, a abertura do repositório e a restauração. O ensaio direto com o snapshot real continua pendente até repetir com um par de credenciais B2 válido.
+O ensaio confirmou acesso ao snapshot e restauração dos dois bancos sem depender da VPS. A reconstrução completa ainda precisa abranger os demais arquivos, credenciais operacionais, serviço de leads e DNS/TLS. [Procedimento do ensaio direto](BACKUP-B2.md#database-recovery-drill-directly-from-b2-on-windows)
 
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 
