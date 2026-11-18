@@ -69,13 +69,13 @@ sudo /usr/local/sbin/velar-b2-preflight
 
 1. Retrieve the Restic repository password from its copy outside the VPS. In Backblaze, use a [Read Only application key](https://www.backblaze.com/docs/en/cloud-storage-application-keys) restricted to the backup bucket and the `velar-production/` prefix. Keep the key ID and secret in the password manager. Use the region and bucket shown in the Backblaze console.
 2. Open an interactive PowerShell terminal in the private repository clone. Start Docker Desktop with the Linux context and ensure `postgres:17` and `velar-portal:release-56238b6` are available locally. Use Python 3.11 or later and [Restic](https://github.com/restic/restic/releases). The script accepts `--restic PATH` for a verified portable binary.
-3. Set `$repo` to the B2 repository URL in the form `s3:https://s3.REGION.backblazeb2.com/BUCKET_NAME/velar-production`. Run the command below for the 18 November snapshot. Enter the three credentials only in the hidden local prompts.
+3. Set `$repo` to the B2 repository URL in the form `s3:https://s3.REGION.backblazeb2.com/BUCKET_NAME/velar-production`. Run the command below for the 18 November snapshot. Enter the B2 Key ID and Application Key from the same credential record in the hidden local prompts. The script verifies the pair and its access scope with Backblaze before asking for the Restic password. An HTTP 401 at this stage means Backblaze rejected the B2 credential pair. Verify the saved pair or create a dedicated read-only key for the same bucket and prefix.
 
 ```powershell
 python scripts/recovery/validate_b2_workstation_restore.py --repository $repo --snapshot c013cfa5 --backup-stamp 20261118T062216Z
 ```
 
-The script downloads the PostgreSQL dump, leads SQLite database and SHA-256 manifest to a temporary directory. It checks both hashes, imports and checks the databases, and verifies portal HTTP 200 and the anonymous redirect on an isolated Docker network. Record `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` and the snapshot ID on success. The reported download and verification time covers those selected files. A complete rebuild still requires the remaining files, operational credentials, lead service, and TLS/DNS.
+After `B2_KEY_SCOPE_OK`, the script checks that Restic can open the repository over S3, with a 30-second limit. It then has five minutes to download the PostgreSQL dump, leads SQLite database and SHA-256 manifest to a temporary directory. It checks both hashes, imports and checks the databases, and verifies portal HTTP 200 and the anonymous redirect on an isolated Docker network. Record `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` and the snapshot ID on success. The reported download and verification time covers those selected files. A complete rebuild still requires the remaining files, operational credentials, lead service, and TLS/DNS.
 
 ## Security and operational cautions
 - Restic encryption is only recoverable while the password survives; preserve a second independent protected copy.
