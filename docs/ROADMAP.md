@@ -69,6 +69,13 @@ Share *what risk was addressed, what control was implemented, how it was tested,
 
 - [x] Create a separate private B2 lab bucket, `velar-object-lock-lab-20261119-a7f2`. The Backblaze console confirmed one-day default retention on 19 November 2026. Production Object Lock was shown as disabled during the inspection.
 - [x] Rehearse locally with Restic 0.16.4 and two synthetic snapshots. `forget`, `prune`, data integrity checks and both byte-for-byte restores passed.
-- [ ] Resume the live test from a workstation with Restic 0.16.4. In Backblaze, confirm the lab bucket and its one-day default retention. Create a fresh two-hour read/write application key restricted to that exact bucket if the previous key has expired. Use the lab key only, enter it through a local hidden prompt and create a new synthetic repository under a unique prefix in the lab bucket.
+- [ ] Run the [isolated Object Lock test script](../infra/test_b2_object_lock.py) from the repository root on a workstation with Python 3.9 or later and Restic 0.16.4. Confirm the lab bucket's one-day default retention in the Backblaze console. Create a fresh two-hour read/write key restricted to that exact bucket if the previous key has expired. Leave the key's filename prefix blank so the script can create a fresh test prefix. Enter the key ID and secret at the hidden terminal prompts.
+
+```powershell
+python infra/test_b2_object_lock.py velar-object-lock-lab-20261119-a7f2 --console-retention-confirmed
+```
+
+If Restic is outside `PATH`, add `--restic` followed by the path to the Restic 0.16.4 executable. Keep the checkboxes below open until the live run passes.
+
 - [ ] Back up two generations of synthetic data. Confirm that Restic removes its active locks and that B2 records hide markers. Run `forget --keep-last 1`, then `prune --max-unused 0`. Run `check --read-data` and verify a restore of the retained snapshot byte for byte.
 - [ ] Confirm that the forgotten snapshot and at least one pruned data pack are hidden and that their uploaded versions remain protected. Retrieve the required historical versions by ID, reconstruct the pre-prune repository in a separate local directory, and use Restic to verify and restore the old snapshot byte for byte. Record the live results before deciding whether to revisit production Object Lock.
