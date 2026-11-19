@@ -2,7 +2,7 @@
 
 [Versão em português brasileiro](ROADMAP-PTBR.md)
 
-Consulte o [dashboard de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências.
+See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers and evidence, and the [changelog](../CHANGELOG.md) for the delivery timeline.
 
 ## Phase 01 · Secure presence — implemented
 - Register the company domain, route traffic through Cloudflare.

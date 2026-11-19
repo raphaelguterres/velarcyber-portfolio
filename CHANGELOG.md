@@ -1,0 +1,37 @@
+# Histórico técnico da VELAR
+
+As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi observado e aponta para o registro do ensaio ou da mudança.
+
+## 18/11/2026
+
+| Área | Atualização e resultado | Evidência |
+| --- | --- | --- |
+| Backup agendado | Backup local `20261118T062216Z` com integridade confirmada. O envio automático entregou o snapshot B2 `c013cfa5` e o preflight verificou a correspondência. | [Runbook B2](docs/BACKUP-B2.md) |
+| Credenciais de recuperação | O Backblaze retornou HTTP 401 para o primeiro par. O validador passou a checar a chave e seu escopo antes de pedir a senha Restic. Um par dedicado de leitura passou e abriu o repositório S3. | [Diagnóstico e resultado](docs/RECOVERY-VALIDATION.md#recuperação-de-bancos-diretamente-do-b2-em-18112026) |
+| Restauração direta do B2 | Às 20:31, o PC validou SHA-256, importou PostgreSQL, verificou a integridade do SQLite e iniciou o portal em rede isolada. Às 20:44, o ensaio ampliado restaurou o site e a API de leads e registrou um lead fictício por HTTPS de laboratório. | [Bancos](docs/RECOVERY-VALIDATION.md#recuperação-de-bancos-diretamente-do-b2-em-18112026) · [Site e API](docs/RECOVERY-VALIDATION.md#reconstrução-isolada-do-site-e-leads-em-18112026) |
+| Ubuntu limpo | Imagem Ubuntu verificada e importada, Docker provisionado do zero e imagem do portal recuperada de um artefato com SHA-256 e revisão conferidos. O ensaio real passou às 21:39, com senha recriada para `velar_auth` via SCRAM, senha errada rejeitada, site por HTTPS interno e lead fictício gravado. O ajuste de permissões foi testado com um SQLite `0600`. A limpeza do ensaio foi confirmada. | [Registro do Ubuntu limpo](docs/RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo) · [Commit](https://github.com/raphaelguterres/velarcyber-website/commit/6a430a7) |
+| Verificação em produção | Site público HTTP 200, release estática `44138016819-1` ativa, baseline e Nginx correspondentes e backup mais recente confirmado no B2. | [Release](docs/STATIC-RELEASE-20261117.md) · [Verificações operacionais](docs/OPERATIONS.md#read-only-health-checks) |
+
+## 17/11/2026
+
+| Área | Atualização e resultado | Evidência |
+| --- | --- | --- |
+| Backup externo | Primeiro ciclo agendado local e B2 confirmado com `20261117T062916Z` e snapshot `0b8c01a3`. A leitura integral do repositório passou. O backup restaurado coincidiu com a cópia local e passou nas verificações de integridade. | [Runbook B2](docs/BACKUP-B2.md) · [Recuperação](docs/RECOVERY-VALIDATION.md) |
+| Portal restaurado | O banco descartável e a imagem do portal passaram em login sintético, página protegida, recusa de senha errada e logout. Também houve um ensaio no PC com os bancos transferidos a partir da VPS. | [Recuperação](docs/RECOVERY-VALIDATION.md) |
+| Continuidade e deploy | O site recebeu a seção de segurança e continuidade. A publicação inicial foi manual. Depois, o GitHub Actions publicou a release estática `44138016819-1` com conta dedicada e manifest de rollback. | [Release e rollback](docs/STATIC-RELEASE-20261117.md) · [Workflow manual](deploy/README.md) |
+| SSHole | A VPS Ubuntu 24.04 foi classificada fora do escopo da CVE-2026-123158. As checagens observaram glibc, PAM, acesso por chave e ausência de `sshd` nos containers em execução. | [Triagem e limites](docs/SSHOLE-CVE-2026-123158.md) |
+
+## 16/11/2026 e base anterior
+
+| Área | Atualização e resultado | Evidência |
+| --- | --- | --- |
+| Proxy e supply chain | Gate de código, segredos, imagens e configuração. Imagem corrigida do Caddy testada com TLS e rollback em homologação e promovida à VPS. | [DevSecOps](docs/DEVSECOPS.md) · [Caso VELAR-SEC-001](docs/VELAR-SEC-001.md) |
+| Portal privado | Fluxos implantados reconciliados com as 11 migrações. A imagem `56238b6` incorporou a correção do npm e passou na aceitação de acesso administrativo e dos logs sanitizados na VPS. O portal e o PostgreSQL mantiveram a exposição restrita. | [Registro do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/PRODUCTION-SECURITY-LOGS.md) · [Painel de segurança](docs/PENDENCIAS-SEGURANCA.md) |
+| Telemetria | Eventos HTTP sanitizados e detecção de 5xx testados. Os registros de staging documentam ingestão e latência. A operação contínua com o PC desligado depende de central independente. | [Observabilidade](docs/OBSERVABILITY.md) · [Plano Wazuh](docs/CONTINUOUS-MONITORING.md) |
+| Recuperação local | Restauração isolada de PostgreSQL confirmada, com 13 tabelas verificadas naquele ensaio e integridade do SQLite. | [Registro de recuperação](docs/RECOVERY-VALIDATION.md) |
+
+## Pendências ativas
+
+- Recuperar credenciais operacionais de produção e ensaiar troca e reversão de DNS/TLS público numa origem separada. Os 99,8 segundos do Ubuntu medem o ensaio com o guest já provisionado, incluindo a digitação das credenciais de backup.
+- Conferir as políticas da zona Cloudflare em sessão autenticada, validar alertas externos e testar o Wazuh com o PC desligado.
+- Resolver o enforcement da branch privada. A última consulta documentada recebeu HTTP 403 por elegibilidade do plano. SEC-03, SEC-05, SEC-06 e SEC-10 continuam abertos nos respectivos escopos. [Painel de pendências](docs/PENDENCIAS-SEGURANCA.md)

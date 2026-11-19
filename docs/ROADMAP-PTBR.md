@@ -1,6 +1,6 @@
 # VELAR — Trajetória de engenharia de segurança
 
-[English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências.
+[English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências. O [histórico técnico](../CHANGELOG.md) reúne as entregas por data.
 
 ## Fase 01 · Presença segura — implementada
 - Registrar o domínio da empresa e encaminhar o tráfego pela Cloudflare.

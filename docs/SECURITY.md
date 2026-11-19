@@ -1,6 +1,6 @@
 # Blue Team Security Baseline
 
-## Current review - 2026-11-16 (BRT)
+## Current review - 2026-11-18 (BRT)
 
 - Corrected Caddy passed the private CI gate and was applied after verified
   TLS/rollback rehearsal. Cloudflare HTTPS 200 and direct-origin HTTPS 403.
@@ -9,15 +9,12 @@
   non-root identity and private bindings preserved. PostgreSQL remained in the
   same healthy container without published ports. Synthetic authentication passed.
   [Production evidence](https://github.com/raphaelguterres/velar-security-portal/blob/f236425/docs/PORTAL-HARDENING.md).
-- Local PostgreSQL/SQLite restoration passed; offsite B2 remains unconfigured
-  and its timer disabled. [Recovery evidence](RECOVERY-VALIDATION.md).
-- Admin log authorization and negative authentication tests passed in the lab;
-  the new logs panel is not yet deployed to the VPS.
-- Wazuh still depends on Kali. Cloudflare account policies require authenticated
-  review. GitHub mandatory branch protection is blocked by plan eligibility.
+- Scheduled encrypted B2 delivery is active. PostgreSQL, SQLite, the institutional site and the lead API were restored from B2 in the clean Ubuntu lab. The portal passed with a recreated password for its restricted PostgreSQL role. The public DNS/TLS cutover and production credential recovery remain open. [Recovery evidence](RECOVERY-VALIDATION.md)
+- The admin logs panel runs on the VPS with private SSH access. Acceptance covered authorization for visitors, customers and the operator, receipt of a sanitized event and logout. [Production acceptance](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/PRODUCTION-SECURITY-LOGS.md)
+- The SSHole review found the observed Ubuntu SSH package outside the scope of CVE-2026-123158. SSH password authentication is disabled and an administrative connection by key passed. [SSHole evidence](SSHOLE-CVE-2026-123158.md)
+- The Wazuh destination still depends on Kali. Cloudflare account policies require an authenticated review. The last branch rule request was blocked by plan eligibility. [Open checks](PENDENCIAS-SEGURANCA.md)
 
-The [current dashboard](PENDENCIAS-SEGURANCA.md) tracks remaining work. The dated
-record below preserves the earlier baseline and the gaps observed at that time.
+The current dashboard tracks remaining work. The historical baseline below was observed on 12 November. [Dashboard](PENDENCIAS-SEGURANCA.md) · [Technical history](../CHANGELOG.md)
 
 Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or security certification.**
 

@@ -1,6 +1,6 @@
 # VELAR Cyber — Production Architecture
 
-Status observed on 2026-11-12. Sensitive operational data intentionally excluded.
+Production topology observed on 12 November, with deployment and recovery updates through 18 November 2026 (BRT).
 
 ```text
 Internet -> Cloudflare DNS / TLS / reverse proxy
@@ -23,6 +23,12 @@ Internet -> Cloudflare DNS / TLS / reverse proxy
 - The hardened static Nginx runs as UID 101, with a read-only filesystem, dropped capabilities, no privilege escalation and resource limits.
 - Portal and PostgreSQL remain separate from this repository and aren't directly exposed to public interfaces.
 - Local SOC dashboard is not publicly routed. Wazuh Agent depends on the lab tunnel for central event delivery.
+
+## Deployment and recovery boundaries
+
+- GitHub Actions publishes static files only through a manual workflow on the private `main` branch. The production deployment account can invoke the dedicated helper, which validates the archive and maintains rollback state. [Deploy runbook](../deploy/README.md)
+- Scheduled snapshots of the local backup go to a private B2 bucket through Restic. The Ubuntu rehearsal opened that repository using a separate read key and restored the databases, website and lead service in a guest with internal Docker networking. The client portal image came from a SHA-256 verified release artifact. [Recovery evidence](RECOVERY-VALIDATION.md)
+- Public DNS/TLS cutover and rollback on a separate origin, production credential recovery and a monitoring destination independent of Kali remain open. [Roadmap](ROADMAP-PTBR.md)
 
 ## Paths on the VPS (documentation only)
 - Site files: `/srv/velar-v2/`

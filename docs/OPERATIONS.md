@@ -13,7 +13,9 @@
 ```bash
 sudo docker ps --format '{{.Names}} {{.Status}}'
 sudo systemctl is-active ssh docker velar-firewall fail2ban wazuh-agent
-sudo systemctl is-active velar-health.timer velar-incidents.timer velar-backup-local.timer
+sudo systemctl is-active velar-health.timer velar-incidents.timer velar-backup-local.timer velar-b2-upload.timer
+sudo /usr/local/sbin/velar-b2-preflight
+sudo /usr/local/sbin/velar-site-deploy status
 sudo nft list table inet velar_host_guard
 sudo cat /var/lib/velar-monitor/status.json
 curl -I --resolve velarcyber.com:443:127.0.0.1 https://velarcyber.com
@@ -31,7 +33,7 @@ This disables the dedicated firewall unit and removes its table. Do not use duri
 
 ## Static continuity release — 17 November 2026
 
-The production site received only `index.html` and `continuity.css`, with a checked prior index and HTTP hash smoke. The root-only rollback copy is under `/var/backups/velar/site-deploy/20261117-continuity/`. The GitHub Actions helper was not installed for this release. See [release evidence](STATIC-RELEASE-20261117.md) before any rollback or further static change.
+The initial continuity update replaced `index.html` and added `continuity.css` after checking the prior index hash. Later on 17 November, the manually triggered workflow published static release `44138016819-1` with its own rollback manifest. A read-only check on 18 November confirmed the release was active and Nginx matched its baseline. Use the workflow runbook for the active release and the historical record for the initial manual update. [Deploy and rollback](../deploy/README.md) · [Release evidence](STATIC-RELEASE-20261117.md)
 
 ## Backup limitations
-Local `/var/backups/velar/` data does not survive total VPS loss. Restic/B2 encryption, retention, checksum verification and an isolated database restore directly from B2 on a separate PC have passed. The full rebuild still needs operational credentials, public DNS/TLS and alert delivery checks. [Recovery evidence](RECOVERY-VALIDATION.md)
+The external Restic/B2 copy is the recovery source if the VPS is lost. The rehearsal restored PostgreSQL, SQLite, the portal, the site and leads directly from B2 in a clean Ubuntu guest and verified local HTTPS. Production credential recovery, public DNS/TLS cutover and rollback on a separate origin, and external alert delivery remain open. [Recovery procedure](BACKUP-B2.md) · [Recovery evidence](RECOVERY-VALIDATION.md)

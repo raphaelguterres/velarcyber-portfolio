@@ -18,6 +18,10 @@ O backup local automático passou nos checksums e gerou a cópia `20261117T06291
 
 O dump PostgreSQL dessa cópia foi importado em um banco descartável. A imagem atual do portal iniciou numa rede interna sem porta publicada. Uma conta sintética validou login, página protegida, recusa de senha incorreta e logout. Os recursos de teste foram removidos; produção permaneceu ativa.
 
-**Limite:** ainda não foi ensaiada a reconstrução de outra VPS com credenciais operacionais, arquivos, TLS, DNS e serviços auxiliares. O dump omite hashes de senha dos papéis. A chave de escrita do B2 pode afetar cópias remotas, pois Object Lock não está ativo.
+## Recuperação sem depender da VPS - 18/11/2026
+
+Um Ubuntu limpo, com Docker provisionado do zero, restaurou os bancos, o site e a API de leads diretamente do snapshot B2 `c013cfa5`. O portal se conectou ao banco com uma senha recriada para seu papel restrito. Um lead fictício enviado por HTTPS de laboratório foi gravado numa cópia descartável do SQLite. Os 99,8 segundos do ensaio incluem a digitação das credenciais e começam com o guest já provisionado.
+
+Ainda faltam a recuperação das credenciais operacionais de produção e a troca e reversão de DNS/TLS público em outra origem. O dump omite hashes de senha dos papéis. A chave de escrita do B2 pode afetar cópias remotas, pois Object Lock segue desativado.
 
 Veja [registro do ensaio](RECOVERY-VALIDATION.md), [runbook B2](BACKUP-B2.md) e [roadmap PT-BR](ROADMAP-PTBR.md). Não publique dados de clientes, segredos ou o conteúdo dos backups como evidência.
