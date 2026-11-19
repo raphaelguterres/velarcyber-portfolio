@@ -15,6 +15,7 @@
 
 - [Histórico consolidado de atualizações](CHANGELOG.md)
 - [Restauração do backup e ensaio em Ubuntu limpo](docs/RECOVERY-VALIDATION.md)
+- [Ensaio de DNS/TLS e plano de recuperação de credenciais](docs/DNS-TLS-RECOVERY.md)
 - [Diário de engenharia e caso para portfólio](docs/SECURITY-ENGINEERING-JOURNAL.md)
 - [Telemetria, detecção e resposta](docs/OBSERVABILITY.md)
 - [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)

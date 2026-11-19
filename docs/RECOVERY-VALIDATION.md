@@ -158,7 +158,7 @@ O ensaio ampliado do mesmo snapshot `c013cfa5` terminou às **20:44:17 BRT** e r
 
 O cliente verificou o nome `velar-recovery.test` e a cadeia do certificado de laboratório do Caddy. O Nginx serviu o índice com SHA-256 igual ao do site extraído. A API de leads retornou HTTP 200 no health e gravou um envio fictício via HTTPS na cópia descartável do SQLite. Na sequência da validação dos bancos, o portal também retornou HTTP 200 e redirecionou visitante sem sessão. Nenhum serviço do ensaio publicou porta no host. A checagem final confirmou zero containers, redes Docker e diretórios temporários do ensaio.
 
-O passo seguinte é reconstruir em um host limpo com provisionamento dos artefatos, recuperar ou recriar as credenciais operacionais e testar a troca e a reversão de DNS/TLS público numa origem separada. O ensaio acima usou imagens já presentes no PC, credenciais sintéticas do portal e uma autoridade certificadora de laboratório. [Procedimento do site](BACKUP-B2.md#website-lead-service-and-local-https)
+O ensaio acima usou imagens já presentes no PC, credenciais sintéticas do portal e uma autoridade certificadora de laboratório. O provisionamento em Ubuntu limpo está registrado abaixo. [Procedimento do site](BACKUP-B2.md#website-lead-service-and-local-https)
 
 ### Provisionamento e teste sintético no Ubuntu limpo
 
@@ -169,6 +169,10 @@ O teste com dados sintéticos e as onze migrações do portal passou com `CLEAN_
 Na primeira execução com `c013cfa5` no guest, o ensaio terminou às 21:35:14 BRT com falha na checagem HTTPS. A cópia do SQLite no backup tem modo `0600`. Reproduzi a recusa de leitura desse modo com o UID Linux do serviço. O validador passou a entregar uma cópia descartável legível somente por esse UID, montada como somente leitura no container. A API copia esses bytes para tmpfs antes de iniciar. Um novo teste completo com SQLite de modo `0600` passou e confirmou que o arquivo restaurado manteve seu modo original.
 
 Na repetição com o snapshot real `c013cfa5`, o guest concluiu às **21:39:09 BRT de 18/11**, com código `0`, `OFFHOST_RESTORE_OK` e `SITE_RESTORE_OK`. O resultado cobre a validação SHA-256 do snapshot, a importação de PostgreSQL, integridade do SQLite, senha recriada para `velar_auth` via SCRAM, rejeição de senha incorreta, portal HTTP 200, site por HTTPS de laboratório e lead fictício gravado em tmpfs. A checagem posterior encontrou zero containers, redes e diretórios temporários do ensaio. A execução durou 99,8 segundos incluindo a entrada das credenciais de backup. Esse tempo mede o ensaio com o guest já provisionado. Ainda faltam uma origem pública separada, a recuperação de credenciais operacionais de produção e a validação da troca e reversão de DNS/TLS público.
+
+### Ensaio de troca e reversão de DNS/TLS em laboratório
+
+Em 18/11, dois servidores sintéticos no mesmo guest responderam para um único hostname de teste. A troca do registro DNS levou à origem de recuperação por TLS validado. Uma falha HTTP 503 na saúde acionou a reversão e a origem inicial voltou a responder HTTP 200. O ensaio descartou os processos e a CA temporária. [Evidência, script e critérios para a origem pública](DNS-TLS-RECOVERY.md)
 
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 

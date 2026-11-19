@@ -35,7 +35,9 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 - On 17 November, a separate authorized PC imported a dump copied from the VPS and started the portal using private Docker networking and no published ports. SQLite integrity passed.
 - On 18 November, the second scheduled cycle uploaded `20261118T062216Z` as B2 snapshot `c013cfa5`. At 20:31 BRT, the PC restored the databases and checked the isolated portal. At 20:44 BRT, it also recovered the site and lead service. At 21:39 BRT, the restore passed in the clean Ubuntu guest with a newly provisioned Docker engine, a recreated `velar_auth` password, laboratory HTTPS and a synthetic lead saved in tmpfs. Production credential recovery and a public DNS/TLS cutover and rollback on a separate origin remain open. [Recovery evidence](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
 
-## Phase 06 · Application / supply-chain security — in progress
+- Later on 18 November, the local DNS/TLS cutover and rollback passed across two synthetic servers. Rollback restored HTTP 200 after the candidate health check returned 503. The next public rehearsal requires a test hostname in Cloudflare, a separate origin and operational credential checks. [Evidence and runbook](DNS-TLS-RECOVERY.md)
+
+## Phase 06 · Application / supply-chain security - in progress
 - STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.
 - CSP review, API abuse cases, Cloudflare WAF rules and authenticated origin pulls.
 - Gitleaks, Semgrep, pinned-image Trivy and deployment/configuration gate passed and integrated. Mandatory branch protection still requires an eligible GitHub plan for this private repository.

@@ -39,6 +39,8 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 ## Limites e próximos registros
 
+- O SEC-03 passou no ensaio local de troca de DNS e reversão após HTTP 503 com validação de nome TLS. A troca pública e as credenciais operacionais seguem pendentes. [Ensaio e critérios](DNS-TLS-RECOVERY.md)
+
 O restore local de 16/11 levou 7,331 s, sem medir recuperação da VPS inteira.
 O snapshot tinha aproximadamente 18 h 33 min naquele ensaio. Em 17/11, upload e restore externos passaram. O primeiro ciclo automático
 local → B2 também passou às 03:29/04:16 BRT, com snapshot remoto correspondente. Cada encerramento exige commit ou

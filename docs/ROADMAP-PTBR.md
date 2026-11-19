@@ -33,7 +33,9 @@
 - Em 17/11, um PC separado importou o dump copiado da VPS e iniciou o portal em rede isolada, com SQLite íntegro e nenhuma porta publicada.
 - Em 18/11, o segundo ciclo agendado entregou o backup `20261118T062216Z` ao B2 como `c013cfa5`. Às 20:31 BRT, o PC restaurou os bancos e validou o portal isolado. Às 20:44 BRT, recuperou também o site e a API de leads. Às 21:39 BRT, a restauração passou no Ubuntu limpo com Docker provisionado do zero, senha recriada para `velar_auth`, HTTPS de laboratório e um lead fictício gravado em tmpfs. Faltam a recuperação de credenciais de produção e a troca e reversão de DNS/TLS público numa origem separada. [Evidências](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
 
-## Fase 06 · Segurança da aplicação e da cadeia de fornecimento — em andamento
+- Ainda em 18/11, a troca e a reversão de DNS/TLS passaram em laboratório com dois servidores sintéticos. A reversão recuperou HTTP 200 após uma falha 503 na saúde do destino. Próxima prova: repetir em subdomínio da Cloudflare com outra origem e validar as credenciais operacionais. [Ensaio e runbook](DNS-TLS-RECOVERY.md)
+
+## Fase 06 · Segurança da aplicação e da cadeia de fornecimento - em andamento
 - STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.
 - Revisar CSP, abuso da API, regras WAF da Cloudflare e Authenticated Origin Pulls.
 - Gitleaks, Semgrep, Trivy com imagem fixada e gate de implantação/configuração passaram e foram integrados. A proteção obrigatória da branch principal do repositório privado ainda depende de um plano GitHub elegível.
