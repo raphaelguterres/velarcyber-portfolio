@@ -1,6 +1,7 @@
 """Extract selected public services from a recovery archive and rehearse them locally."""
 
 from hashlib import sha256
+import os
 from pathlib import Path, PurePosixPath
 import re
 import shutil
@@ -101,6 +102,12 @@ def validate_site(work, sqlite_path):
     config.write_text(CADDY_CONFIG, encoding="ascii")
     ca = work / "trust"
     ca.mkdir()
+    seed = work / "leads-seed.sqlite3"
+    shutil.copyfile(sqlite_path, seed)
+    if os.name == "posix":
+        # Restic preserves the root-owned 0600 source. Only the lead UID reads this disposable copy.
+        seed.chmod(0o400)
+        os.chown(seed, 101, 101)
     hardening = ("--pull", "never", "--read-only", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                  "--memory", "128m", "--pids-limit", "80", "--user", "101:101")
     docker("network", "create", "--internal", network)
@@ -118,7 +125,7 @@ def validate_site(work, sqlite_path):
         # The lead service is designed to listen on loopback. Share only the proxy's isolated namespace.
         docker("run", "-d", "--name", leads, *hardening, "--network", f"container:{caddy}",
                "--mount", mount(work / "api.py", "/app/api.py"), "--mount", mount(ca, "/trust"),
-               "--mount", mount(sqlite_path, "/seed/leads.sqlite3"), "-e", "VELAR_LEADS_DB=/lead-db/leads.sqlite3",
+               "--mount", mount(seed, "/seed/leads.sqlite3"), "-e", "VELAR_LEADS_DB=/lead-db/leads.sqlite3",
                "--tmpfs", "/lead-db:rw,noexec,nosuid,nodev,size=32m,uid=101,gid=101,mode=0700",
                PYTHON, "python", "-B", "-c",
                "import runpy, shutil; shutil.copyfile('/seed/leads.sqlite3', '/lead-db/leads.sqlite3'); "
@@ -144,6 +151,8 @@ with urllib.request.urlopen(base + '/', context=tls, timeout=3) as response:
 """, check=False)
             if probe.returncode == 0:
                 break
+            if docker("inspect", "-f", "{{.State.Running}}", leads).stdout.strip() == b"false":
+                raise RuntimeError("The isolated lead service exited before the HTTPS health check.")
             sleep(1)
         else:
             raise RuntimeError("Website or lead health did not respond over verified laboratory TLS.")
