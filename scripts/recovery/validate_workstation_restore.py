@@ -2,6 +2,7 @@
 import gzip
 import argparse
 from contextlib import closing
+import os
 from pathlib import Path
 import platform
 import secrets
@@ -26,29 +27,43 @@ def docker(*args, **kwargs):
     return call("docker", *args, **kwargs)
 
 
-def cleanup(env):
+def cleanup(*env_files):
     for name in (PORTAL, DB):
         docker("rm", "-f", name, check=False)
     docker("network", "rm", NETWORK, check=False)
-    env.unlink(missing_ok=True)
+    for env in env_files:
+        env.unlink(missing_ok=True)
 
 
 def check_docker_prerequisites():
-    if platform.system() != "Windows":
-        raise RuntimeError("Run the rehearsal on the authorized Windows PC.")
-    if docker("context", "show").stdout.strip() != b"desktop-linux":
-        raise RuntimeError("Select the Docker Desktop Linux context before running the rehearsal.")
+    if platform.system() == "Windows":
+        if docker("context", "show").stdout.strip() != b"desktop-linux":
+            raise RuntimeError("Select the Docker Desktop Linux context before running the rehearsal.")
+    elif platform.system() == "Linux":
+        marker = Path("/etc/velar-recovery-lab")
+        if ("microsoft" not in platform.release().lower() or not marker.is_file() or
+                marker.read_text().strip() != "velar-recovery-lab"):
+            raise RuntimeError("Run the Linux rehearsal inside the dedicated recovery WSL distribution.")
+        if os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
+            raise RuntimeError("Remove Docker endpoint overrides for the recovery rehearsal.")
+        endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}").stdout.strip()
+        if (endpoint != b"unix:///var/run/docker.sock" or
+                docker("info", "--format", "{{.DockerRootDir}}").stdout.strip() != b"/var/lib/velar-recovery-docker"):
+            raise RuntimeError("The dedicated local recovery Docker engine is required.")
+    else:
+        raise RuntimeError("Run the rehearsal in the dedicated WSL lab or authorized Windows PC.")
     images = docker("image", "inspect", "postgres:17", "velar-portal:release-56238b6", check=False)
     if images.returncode:
-        raise RuntimeError("Start Docker Desktop and verify both rehearsal images are available locally.")
+        raise RuntimeError("Start the lab Docker engine and verify both rehearsal images are available locally.")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Isolated Docker Desktop rehearsal from a staged VELAR backup")
+    parser = argparse.ArgumentParser(description="Isolated Docker rehearsal from a staged VELAR backup")
     parser.add_argument("--backup-dir", type=Path, required=True)
     opts = parser.parse_args()
     here = opts.backup_dir.resolve(strict=True)
     env = here / "portal.synthetic.env"
+    db_env = here / "postgres.synthetic.env"
     check_docker_prerequisites()
     for name in (DB, PORTAL):
         if docker("container", "inspect", name, check=False).returncode == 0:
@@ -68,12 +83,15 @@ def main():
 
     docker("network", "create", "--driver", "bridge", "--internal", NETWORK)
     try:
+        db_env.write_text(f"POSTGRES_PASSWORD={secrets.token_hex(32)}\n", encoding="ascii")
         docker("run", "-d", "--pull", "never", "--name", DB,
                "--network", NETWORK, "--network-alias", "db",
                "--memory", "512m", "--pids-limit", "128",
                "--tmpfs", "/var/lib/postgresql/data:rw,size=256m",
                "--tmpfs", "/var/run/postgresql:rw,size=16m",
-               "-e", "POSTGRES_HOST_AUTH_METHOD=trust", "-e", "POSTGRES_USER=velar_restore_bootstrap",
+               "--env-file", str(db_env), "-e", "POSTGRES_HOST_AUTH_METHOD=scram-sha-256",
+               "-e", "POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256 --auth-local=trust",
+               "-e", "POSTGRES_USER=velar_restore_bootstrap",
                "-e", "POSTGRES_DB=restore_control",
                "postgres:17")
         for _ in range(60):
@@ -101,10 +119,25 @@ def main():
                         "-c", "SELECT count(*) FROM information_schema.tables WHERE table_schema IN ('portal','portal_auth') AND table_type='BASE TABLE';").stdout.strip()
         if not counts.isdigit() or int(counts) < 10:
             raise RuntimeError("Restored application tables below expected minimum")
-        # All credentials here are disposable synthetic values for this drill.
+        role = docker("exec", DB, "psql", "-X", "-qAt", "-U", "velar_restore_bootstrap", "-d", "velar", "-c",
+                      "SELECT rolcanlogin AND NOT (rolsuper OR rolcreatedb OR rolcreaterole OR rolbypassrls) "
+                      "FROM pg_roles WHERE rolname = 'velar_auth';").stdout.strip()
+        if role != b"t":
+            raise RuntimeError("The restored portal database role is missing or has unexpected privileges.")
+        password = secrets.token_hex(32)
+        docker("exec", "-i", DB, "psql", "-X", "-q", "-v", "ON_ERROR_STOP=1",
+               "-U", "velar_restore_bootstrap", "-d", "velar",
+               input=f"ALTER ROLE velar_auth PASSWORD '{password}';\n".encode("ascii"))
+        auth_probe = 'IFS= read -r PGPASSWORD; export PGPASSWORD; exec psql -XqAt -h 127.0.0.1 -U velar_auth -d velar -c "SELECT current_user"'
+        accepted = docker("exec", "-i", DB, "sh", "-c", auth_probe, input=f"{password}\n".encode("ascii"))
+        rejected = docker("exec", "-i", DB, "sh", "-c", auth_probe,
+                          input=b"discarded-incorrect-password\n", check=False)
+        if (accepted.stdout.strip() != b"velar_auth" or not rejected.returncode or
+                b"password authentication failed" not in rejected.stderr):
+            raise RuntimeError("Password authentication for the restored portal role did not behave as expected.")
         env.write_text("BETTER_AUTH_URL=http://localhost:3000\n"
                        f"BETTER_AUTH_SECRET={secrets.token_hex(32)}\n"
-                       "VELAR_AUTH_DATABASE_URL=postgres://postgres@db:5432/velar\n", encoding="ascii")
+                       f"VELAR_AUTH_DATABASE_URL=postgres://velar_auth:{password}@db:5432/velar\n", encoding="ascii")
         docker("run", "-d", "--pull", "never", "--name", PORTAL,
                "--network", NETWORK, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
@@ -128,9 +161,10 @@ def main():
             ports = docker("inspect", "-f", "{{len .HostConfig.PortBindings}}", name).stdout.strip()
             if ports != b"0":
                 raise RuntimeError("Unexpected published host port")
-        print(f"OFFHOST_RESTORE_OK tables={counts.decode()} sqlite_tables={count} sqlite_integrity={integrity} portal_http=200 guest_redirect=ok host_ports=0")
+        print(f"OFFHOST_RESTORE_OK tables={counts.decode()} sqlite_tables={count} sqlite_integrity={integrity} "
+              "portal_db_role=velar_auth db_password=ok wrong_password=rejected portal_http=200 guest_redirect=ok host_ports=0")
     finally:
-        cleanup(env)
+        cleanup(env, db_env)
 
 
 if __name__ == "__main__":

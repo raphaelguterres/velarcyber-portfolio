@@ -59,7 +59,7 @@ def verify_b2_key(key_id, application_key, endpoint, bucket):
         if not {"listFiles", "readFiles"} <= capabilities or not "velar-production/".startswith(prefix):
             raise RuntimeError("The B2 key cannot list and read the velar-production/ backup prefix.")
     except (OSError, HTTPException):
-        raise RuntimeError("The Windows PC could not complete the short B2 key verification request.") from None
+        raise RuntimeError("The recovery host could not complete the short B2 key verification request.") from None
     except (ValueError, KeyError, TypeError):
         raise RuntimeError("B2 returned an unexpected key verification response.") from None
     finally:
@@ -143,7 +143,7 @@ def restore_public_components(restic, repository, snapshot, snapshot_dir, target
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Rehearse recovery directly from Backblaze B2 on Windows")
+    parser = argparse.ArgumentParser(description="Rehearse recovery directly from Backblaze B2 in the dedicated lab")
     parser.add_argument("--repository", required=True)
     parser.add_argument("--snapshot", required=True)
     parser.add_argument("--backup-stamp", required=True)
@@ -151,8 +151,8 @@ def main():
     parser.add_argument("--with-site", action="store_true", help="Also rehearse the restored site and lead service over local TLS")
     args = parser.parse_args()
 
-    if sys.platform != "win32" or not sys.stdin.isatty() or not sys.stderr.isatty():
-        parser.error("Run this command in an interactive terminal on the authorized Windows PC.")
+    if not sys.stdin.isatty() or not sys.stderr.isatty():
+        parser.error("Run this command in the interactive recovery terminal.")
     repository = re.fullmatch(B2_REPOSITORY, args.repository)
     if not repository:
         parser.error("Use the HTTPS Backblaze B2 S3 endpoint and the velar-production prefix.")

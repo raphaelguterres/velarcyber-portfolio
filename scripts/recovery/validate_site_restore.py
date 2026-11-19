@@ -13,8 +13,8 @@ from validate_workstation_restore import docker
 
 SITE_ROOT = PurePosixPath("srv/velar-v2")
 LEADS_ENTRY = PurePosixPath("usr/local/lib/velar-leads/api.py")
-NGINX = "sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a"
-CADDY = "sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
+NGINX = "docker.io/library/nginx@sha256:901e593c95dc85f5a729f5765516321366ef4ac401821431d408897e95287d0a"
+CADDY = "docker.io/library/caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0"
 PYTHON = "docker.io/library/python@sha256:c5ba3deef00c7758561a0f03c26f44f10589263d40e732b8748e0d1f38f6dd89"
 NGINX_CONFIG = Path(__file__).resolve().parents[2] / "infra" / "nginx.conf.example"
 CADDY_CONFIG = """{
