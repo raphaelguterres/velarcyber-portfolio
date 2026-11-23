@@ -62,3 +62,9 @@ Compartilhar qual risco foi tratado, qual controle foi implementado, como ele fo
 - Timers do backup local e envio diário habilitados. A retenção semanal do Restic (7 últimos, 14 diários, 4 semanais, 3 mensais) passou na primeira execução manual. O B2 mantém versões anteriores dos objetos por 30 dias; Object Lock está desativado.
 - Primeiro ciclo agendado local → B2 confirmado em 17/11: backup `20261117T062916Z` íntegro, snapshot remoto `0b8c01a3`, `B2_UPLOAD_OK` e preflight `remote_upload=latest_snapshot_verified`. O login sintético do portal com esse dump passou; recuperação completa da VPS exige outro ensaio.
 - Guardar as chaves B2 e a senha Restic fora do GitHub e do chat; manter cópia recuperável da senha fora da VPS. Veja o [runbook](BACKUP-B2.md).
+
+### Teste de Object Lock no laboratório
+
+- [x] Preparar um bucket B2 privado de laboratório com retenção padrão de um dia e ensaiar `forget`, `prune` e restauração byte a byte com dados fictícios no Restic 0.16.4.
+- [ ] Retomar o [teste automatizado no B2](../infra/test_b2_object_lock.py) com uma chave temporária de leitura e gravação exclusiva do bucket de laboratório. Confirmar a retenção de um dia no painel antes da execução. Digitar as credenciais somente nos prompts ocultos do terminal.
+- [ ] Confirmar a limpeza dos locks, `forget`, `prune`, integridade e recuperação por ID das versões protegidas e ocultadas. O ensaio local passou e a execução no B2 segue sem resultado confirmado. Veja o [comando e os critérios de aceite](ROADMAP.md#object-lock-drill-checkpoint).
