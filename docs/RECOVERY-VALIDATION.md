@@ -208,8 +208,11 @@ uma VPS nova neste ensaio.
 
 Para encerrar SEC-03 ainda é necessário:
 
-- Recuperar credenciais operacionais dos papéis por processo seguro e medir
-  recuperação completa em outro host, incluindo arquivos, TLS, serviço e configuração.
+- Validar o par B2 de recuperação de longo prazo e disponibilizar o artefato
+  exato do portal fora da VPS.
+- Recuperar credenciais operacionais por processo seguro, reconstruir os serviços
+  em outra origem e medir o tempo e a perda de dados ponta a ponta. O
+  [ensaio público de DNS/TLS](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste) comprovou a troca e o rollback de homologação.
 - Repetir periodicamente a restauração isolada e monitorar falhas dos timers.
   A chave de escrita ainda pode apagar backups, pois Object Lock está desativado.
 

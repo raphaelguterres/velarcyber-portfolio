@@ -9,12 +9,18 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 - [x] **Security checklist 8/8.** The private Git audit covered 96 files on `main`, 307 distinct file versions and 165 commits reachable from the reviewed refs. The review identified no customer records, and Gitleaks reported zero findings. The eight checks reflect the scope and dates recorded in the checklist. [Audit result and scope](SECURITY.md#security-validation-checklist)
 - [x] **VPS routine confirmed.** Weekly Restic retention finished successfully at 06:00 BRT on 22 November. The B2 upload finished at 04:13 BRT on 23 November. The Wazuh agent had a fresh ACK from Kali at 15:10 BRT on 23 November following recovery and confirmation of a new event in the Indexer. [Backup checks](SECURITY.md#security-validation-checklist) · [Wazuh recovery](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
 
+- [x] **B2 laboratory restore.** Snapshot `8bc5fdf3` passed all six checksum checks, the database restore and the portal, site and lead API tests. The rehearsal took 71.03 s on the pre-provisioned Ubuntu guest. [Evidence](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
+- [x] **Public DNS/TLS cutover and rollback in staging.** Two synthetic services responded after cutover and rollback in 64.3 s and 28.4 s. Windows observed the induced HTTP 503. The automated check for the same 503 across both resolvers timed out. The test DNS record and tunnels were removed. [Evidence](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+- [x] **Public availability sampled on 23 November.** The website root and lead API health endpoint returned HTTP 200 with valid TLS.
+
+The [security dashboard](PENDENCIAS-SEGURANCA.md) has 6 of its 10 criteria complete within the recorded scope. SEC-03, SEC-05, SEC-06 and SEC-10 remain open.
+
 ### Remaining operational work
 
-1. **Full VPS recovery — in progress.** The isolated B2 restore verified snapshot `8bc5fdf3`, all six manifest hashes, and the operation of PostgreSQL, SQLite, the portal, the site and the lead API in the lab. Public DNS/TLS cutover and rollback passed in staging. Validation of the long-term B2 credential pair, the rebuild with operational credentials and end-to-end recovery measurements remain open. [Restore evidence](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026) · [DNS/TLS](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+1. **Full VPS recovery.** Validate the long-term B2 key pair in the vault and make the exact portal release artifact available off the VPS. Rebuild services on another origin with operational credentials and measure end-to-end recovery time and data loss. [Runbook](DNS-TLS-RECOVERY.md#credenciais-para-uma-recuperação-de-produção)
 2. **Zabbix continuity.** Validate an isolated restore of its dedicated database and configuration, and define and test startup after reboot. On 23 November, the three containers were running with `restart=no`. Confirm both ntfy problem and recovery notifications on the operator's phone, and correct the alert and gauge associated with the default `Zabbix server` host. [Checklist and evidence](SECURITY.md#security-validation-checklist)
 3. **Cloudflare edge.** Review Full (strict), WAF rules, DNSSEC and Authenticated Origin Pulls in an authenticated session. Record what is verified and rehearse changes before applying them. [Edge review](EDGE-REVIEW.md)
-4. **Portal readiness for a real pilot.** Require MFA for the VELAR team, review account recovery and session revocation, validate private evidence handling, and complete the return-for-correction and new retest flow on the VPS using synthetic customers. [Private portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
+4. **Portal readiness for a real pilot.** Require MFA for the VELAR team, review account recovery and session revocation, validate private evidence handling, and complete the return-for-correction and new retest flow on the VPS using synthetic customers. [Private portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#7-critérios-obrigatórios-para-produção)
 
 **Dependencies and deferrals.** Mandatory `main` protection remains pending. The security dashboard records the GitHub plan eligibility dependency. The second Wazuh VPS and production Object Lock are deferred. [Security dashboard](PENDENCIAS-SEGURANCA.md) · [Backup decision](BACKUP-B2.md#recovery-credentials-and-object-lock)
 
@@ -38,7 +44,7 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 
 ## Phase 04 · Monitoring and detection — in progress
 - Private SOC health dashboard, metrics history and incident lifecycle.
-- Add application HTTP checks and Fail2ban checks.
+- Maintain the public HTTPS and Fail2ban service checks. The 23 November Zabbix sample confirmed the service was active.
 - Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS.
 - The operator confirmed UptimeRobot outage and recovery emails on the phone in isolated tests on 19 November 2026. Zabbix received VPS metrics and backup freshness data. Zabbix delivered to the ntfy topic in a controlled test. Receipt on the phone remains pending. [Operational checkpoint](#operational-checkpoint--23-november-2026)
 
@@ -50,13 +56,13 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 
 ## Phase 05 · Backup and recovery — in progress
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
-- Validate PostgreSQL restore in separate temporary database.
+- PostgreSQL restore into an isolated temporary database verified.
 - On 16/11, isolated restoration of 13 PostgreSQL tables and SQLite integrity passed; 7.331 seconds is the observed small restore duration, not a full-service RTO.
 - On 17/11, an encrypted Restic/B2 upload, full data read and isolated restore of files, SQLite and PostgreSQL passed. Local, remote and weekly retention timers are active. The first automatic local-to-B2 cycle passed at 03:29/04:16 BRT with matching remote snapshot and checksums. The current portal image passed synthetic login against the new dump restored into isolated PostgreSQL. Next: a full rebuild on another host with operational role credentials, files and TLS. See [recovery evidence](RECOVERY-VALIDATION.md).
 - On 17 November, a separate authorized PC imported a dump copied from the VPS and started the portal using private Docker networking and no published ports. SQLite integrity passed.
-- On 18 November, the second scheduled cycle uploaded `20261118T062216Z` as B2 snapshot `c013cfa5`. At 20:31 BRT, the PC restored the databases and checked the isolated portal. At 20:44 BRT, it also recovered the site and lead service. At 21:39 BRT, the restore passed in the clean Ubuntu guest with a newly provisioned Docker engine, a recreated `velar_auth` password, laboratory HTTPS and a synthetic lead saved in tmpfs. Production credential recovery and a public DNS/TLS cutover and rollback on a separate origin remain open. [Recovery evidence](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
+- On 18 November, the second scheduled cycle uploaded `20261118T062216Z` as B2 snapshot `c013cfa5`. At 20:31 BRT, the PC restored the databases and checked the isolated portal. At 20:44 BRT, it also recovered the site and lead service. At 21:39 BRT, the restore passed in the clean Ubuntu guest with a newly provisioned Docker engine, a recreated `velar_auth` password, laboratory HTTPS and a synthetic lead saved in tmpfs. At that point, recovery of operational credentials and the public rehearsal were still pending. [Recovery evidence](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
 
-- Later on 18 November, the local DNS/TLS cutover and rollback passed across two synthetic servers. Rollback restored HTTP 200 after the candidate health check returned 503. The next public rehearsal requires a test hostname in Cloudflare, a separate origin and operational credential checks. [Evidence and runbook](DNS-TLS-RECOVERY.md)
+- Later on 18 November, the local DNS/TLS cutover and rollback passed across two synthetic servers. Rollback restored HTTP 200 after the candidate health check returned 503. The public staging rehearsal followed on 23 November and is recorded below. [Evidence and runbook](DNS-TLS-RECOVERY.md)
 
 - On 23 November, the public rehearsal observed cutover in 64.3 s and rollback in 28.4 s. Windows observed HTTP 503 from origin B. The runner timed out while trying to confirm the 503 using both resolvers. After rollback, the test CNAME and both tunnels were removed. [Evidence](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
 

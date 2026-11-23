@@ -84,7 +84,7 @@ Antes da troca de destino, registrar a configuração anterior e manter o Kali d
 | Heartbeat da sonda | Alerta por `checked_at` vencido, com janela baseada no intervalo real | Validar implantação fora do PC |
 | Conectividade do Agent | Perda de ACK ou estado `disconnected` | Retomada validada em 23/11. Operação independente pendente. |
 | Pipeline de eventos | Evento sintético periódico e idade do último resultado | Evento novo confirmado no Indexer do Kali em 23/11. Execução contínua pendente. |
-| Saúde pública | HTTPS válido, status esperado e conteúdo mínimo | GET público 200 confirmado |
+| Saúde pública | HTTPS válido, status esperado e conteúdo mínimo | Site e saúde da API em HTTP 200 na revisão de 23/11. O operador confirmou os e-mails DOWN e UP do UptimeRobot no celular no ensaio isolado de 19/11. |
 | Indexer | Saúde local/privada, capacidade e idade de ingestão | Não expor credencial de consulta ou porta pública |
 | Recursos | Memória/disco/filas e retenção | Definir limiares após medir volume |
 | Backup | Idade da última cópia e último restore comprovado | Vincular à SEC-03 |
@@ -93,6 +93,8 @@ Esses limiares são propostas operacionais, não SLOs medidos. Um 5xx inicia tri
 de disponibilidade; só passa a incidente de segurança após correlação. O canal
 de alerta deve funcionar quando o Indexer falhar e ter política de ruído e
 recuperação para evitar alertas repetidos sem contexto.
+
+O Zabbix recebeu métricas e recência do backup. O teste controlado entregou ao tópico ntfy. Faltam a confirmação de problema e recuperação no celular, o restore do banco e da configuração do Zabbix e a partida após reboot. [Pendências do Zabbix](ROADMAP-PTBR.md#próximas-pendências-operacionais)
 
 ## Aceite e bloqueio explícito
 

@@ -4,6 +4,10 @@
 (17/11/2026, 00:57 UTC). Revisão somente leitura, com GETs normais e inspeção do
 Caddyfile em execução. Não houve alteração de DNS, WAF, TLS, firewall ou rotas.
 
+## Ponto de controle em 23/11/2026
+
+O ensaio de homologação usou acesso autenticado à zona para trocar e reverter o DNS de um subdomínio descartável. A checagem desta revisão confirmou HTTP 200 com TLS válido na raiz do site e na rota de saúde da API. A revisão ainda precisa conferir Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. [Ensaio público](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+
 ## Resultado observado
 
 | Verificação | Resultado | Limite da evidência |

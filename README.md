@@ -26,7 +26,7 @@
 ## Production overview
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
 
-Validation through **2026-11-18 (BRT)** covers production and recovery. The corrected Caddy passed TLS checks in production. The latest observed scheduled backup reached B2, and the clean Ubuntu lab restored the databases, portal, site and lead API directly from snapshot `c013cfa5`. A full production recovery still requires operational credentials and a public DNS/TLS cutover and rollback rehearsal on a separate origin. [Security dashboard](docs/PENDENCIAS-SEGURANCA.md) · [Caddy case](docs/VELAR-SEC-001.md) · [Recovery record](docs/RECOVERY-VALIDATION.md)
+The 23 November 2026 BRT checkpoint records the isolated B2 restore of snapshot `8bc5fdf3` and public DNS/TLS cutover and rollback on a staging subdomain. The public website and lead API health endpoint returned HTTPS 200 in the review. The full VPS recovery still requires validation of the long-term B2 key pair, the exact release artifact and a measured rebuild with operational credentials. [Security dashboard](docs/PENDENCIAS-SEGURANCA.md) · [Caddy case](docs/VELAR-SEC-001.md) · [Recovery record](docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
 
 The current production static source, including the mobile presentation and
 diagnostic section, was reconciled with main. The continuity copy was deployed
@@ -35,7 +35,7 @@ telemetry or promising complete disaster recovery.
 
 ## Segurança e continuidade
 
-Na VELAR, acesso restrito e mudanças verificadas reduzem a chance de incidentes. Backups automáticos com cópia externa criptografada ajudam a recuperar dados e serviço. Em 18/11, o ensaio em Ubuntu limpo conferiu os hashes, restaurou PostgreSQL e SQLite, testou uma nova senha do papel restrito do portal e gravou um lead fictício por HTTPS de laboratório. O teste levou 99,8 segundos com o Ubuntu já provisionado, incluindo a digitação das credenciais de backup. [Método e limites](docs/RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
+Na VELAR, acesso restrito e mudanças verificadas reduzem a chance de incidentes. Os backups têm cópia externa criptografada. Em 23/11, o Ubuntu isolado verificou os seis hashes do snapshot B2, restaurou PostgreSQL e SQLite, iniciou o portal e gravou um lead fictício por HTTPS. O ensaio levou 71,03 segundos a partir da consulta do snapshot com o laboratório já provisionado. [Método e limites](docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
 
 O site é publicado somente por comando manual na `main`, com conta de deploy dedicada, testes, validação HTTP e cópia para rollback. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e a [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) da release `44138016819-1` passaram. Evidências, limites e próximos passos estão no [roadmap em português](docs/ROADMAP-PTBR.md) e no [painel de segurança](docs/PENDENCIAS-SEGURANCA.md).
 

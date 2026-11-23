@@ -6,6 +6,13 @@ As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi 
 
 **Uso interno da VELAR. Informação privada sobre a proteção de dados de clientes.** A rotina segue com backup diário no B2 e credenciais de recuperação no cofre fora da VPS. A VELAR adiou o Object Lock até que o atendimento a clientes dependa dos dados desses backups. [Roadmap](docs/ROADMAP-PTBR.md#object-lock-em-produção) · [Runbook](docs/BACKUP-B2.md#recovery-credentials-and-object-lock)
 
+| Área | Atualização e resultado | Evidência |
+| --- | --- | --- |
+| Auditoria do Git privado | O checklist registrou 8 de 8 verificações. A revisão de 96 arquivos da main, 307 conteúdos de arquivo e 165 commits no escopo auditado não identificou registros de clientes nem achados do Gitleaks. | [Checklist e escopo](docs/SECURITY.md#security-validation-checklist) |
+| Restauração B2 | O Ubuntu isolado confirmou os seis hashes do snapshot `8bc5fdf3` e validou bancos, portal, site e API de leads em 71,03 s. | [Ensaio](docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026) |
+| DNS/TLS público | Troca e rollback em homologação em 64,3 s e 28,4 s. O Windows observou o 503 induzido. A confirmação automática do 503 pelos dois resolvedores atingiu o tempo limite. O registro e os túneis foram removidos. | [Ensaio](docs/DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste) |
+| Wazuh | A central no Kali retomou o recebimento do agente da VPS e um novo evento SSH autorizado foi confirmado no Indexer. | [Retomada](docs/CONTINUOUS-MONITORING.md#retomada-da-central-no-kali) |
+
 ## 18/11/2026
 
 | Área | Atualização e resultado | Evidência |
@@ -37,6 +44,6 @@ As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi 
 
 ## Pendências ativas
 
-- Recuperar credenciais operacionais de produção e ensaiar troca e reversão de DNS/TLS público numa origem separada. Os 99,8 segundos do Ubuntu medem o ensaio com o guest já provisionado, incluindo a digitação das credenciais de backup.
-- Conferir as políticas da zona Cloudflare em sessão autenticada, validar alertas externos e testar o Wazuh com o PC desligado.
+- Validar o par B2 de longo prazo, disponibilizar o artefato exato e reconstruir os serviços com credenciais operacionais em outra origem. Medir recuperação e perda de dados ponta a ponta.
+- Restaurar em isolamento o banco e a configuração do Zabbix, ensaiar a partida após reboot e confirmar ntfy no celular. Revisar as políticas da Cloudflare e retomar o Wazuh independente quando a operação com o PC desligado for necessária.
 - Resolver o enforcement da branch privada. A última consulta documentada recebeu HTTP 403 por elegibilidade do plano. SEC-03, SEC-05, SEC-06 e SEC-10 continuam abertos nos respectivos escopos. [Painel de pendências](docs/PENDENCIAS-SEGURANCA.md)

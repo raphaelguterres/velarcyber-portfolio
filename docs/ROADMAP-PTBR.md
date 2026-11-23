@@ -7,12 +7,18 @@
 - [x] **Checklist de segurança 8/8.** A auditoria do Git privado cobriu 96 arquivos da `main`, 307 versões únicas e 165 commits alcançáveis pelas referências revisadas. A revisão não identificou registros de clientes, e o Gitleaks teve zero achados. Os oito itens refletem o escopo e as datas descritos no checklist. [Resultado e escopo](SECURITY.md#security-validation-checklist)
 - [x] **Rotina conferida na VPS.** A retenção semanal do Restic terminou com sucesso em 22/11 às 06h00 BRT. O envio B2 de 23/11 terminou às 04h13 BRT. O agente Wazuh no Kali teve ACK recente às 15h10 BRT de 23/11, depois da retomada e do evento confirmado no Indexer. [Backup](SECURITY.md#security-validation-checklist) · [Retomada do Wazuh](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
 
+- [x] **Restauração B2 em laboratório.** O snapshot `8bc5fdf3` passou nos seis hashes, na restauração dos bancos e nos testes do portal, do site e da API. O ensaio levou 71,03 s no Ubuntu já provisionado. [Evidência](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
+- [x] **Troca e reversão públicas de DNS/TLS em homologação.** Dois serviços fictícios responderam após a troca e o rollback em 64,3 s e 28,4 s. O Windows observou o HTTP 503 simulado. A checagem automática do 503 pelos dois resolvedores atingiu o tempo limite. O DNS e os túneis de teste foram removidos. [Evidência](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+- [x] **Disponibilidade pública na revisão de 23/11.** A raiz do site e a saúde da API de leads responderam HTTP 200 com TLS válido.
+
+O [painel de segurança](PENDENCIAS-SEGURANCA.md) tem 6 dos 10 critérios concluídos no escopo registrado. Continuam abertos SEC-03, SEC-05, SEC-06 e SEC-10.
+
 ### Próximas pendências operacionais
 
-1. **Recuperação completa da VPS — em andamento.** A restauração isolada do B2 confirmou o snapshot `8bc5fdf3`, os seis hashes do manifesto e a operação de PostgreSQL, SQLite, portal, site e API de leads no laboratório. A troca e o rollback públicos de DNS/TLS passaram em homologação. Faltam a validação do par B2 de longo prazo, a reconstrução com credenciais operacionais e a medição ponta a ponta de recuperação. [Restauração](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026) · [DNS/TLS](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+1. **Recuperação completa da VPS.** Validar o par B2 de longo prazo do cofre e disponibilizar o artefato exato do portal fora da VPS. Reconstruir os serviços em outra origem com credenciais operacionais e medir o tempo e a perda de dados ponta a ponta. [Runbook](DNS-TLS-RECOVERY.md#credenciais-para-uma-recuperação-de-produção)
 2. **Continuidade do Zabbix.** Validar backup e restauração isolada do banco dedicado e da configuração. Definir e testar a partida após reboot. Em 23/11, os três contêineres estavam em execução com `restart=no`. Confirmar o recebimento de problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Checklist e evidências](SECURITY.md#security-validation-checklist)
 3. **Borda Cloudflare.** Fazer a revisão autenticada de Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. Registrar as configurações verificadas e homologar mudanças antes de aplicá-las. [Revisão de borda](EDGE-REVIEW.md)
-4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
+4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#7-critérios-obrigatórios-para-produção)
 
 **Dependências e adiamentos.** A proteção obrigatória da `main` ainda está pendente. O painel registra a dependência de elegibilidade do plano GitHub. A segunda VPS do Wazuh e o Object Lock de produção estão adiados. [Painel de segurança](PENDENCIAS-SEGURANCA.md) · [Decisão de backup](BACKUP-B2.md#recovery-credentials-and-object-lock)
 
@@ -36,7 +42,7 @@
 
 ## Fase 04 · Monitoramento e detecção — em andamento
 - Manter painel privado de saúde do SOC, histórico de métricas e ciclo de vida dos incidentes.
-- Adicionar verificações HTTP da aplicação e do Fail2ban.
+- Manter as verificações de HTTPS público e do estado do Fail2ban. A amostra do Zabbix de 23/11 confirmou o serviço ativo.
 - Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS.
 - O operador confirmou no celular os e-mails de queda e recuperação do UptimeRobot em testes isolados de 19/11/2026. O Zabbix recebeu métricas da VPS e recência dos backups. O Zabbix entregou ao tópico ntfy no teste controlado, com o recebimento no celular pendente. [Ponto de controle](#ponto-de-controle-operacional--23112026)
 
@@ -48,13 +54,13 @@
 
 ## Fase 05 · Backup e recuperação — em andamento
 - Dumps locais automáticos do PostgreSQL e snapshots consistentes do SQLite de leads.
-- Validar a restauração do PostgreSQL em banco temporário separado.
+- Restauração do PostgreSQL em banco temporário isolado comprovada.
 - Em 16/11, passaram a restauração isolada de 13 tabelas PostgreSQL e a integridade do SQLite. Os 7,331 segundos medem apenas esse ensaio pequeno, não o tempo de recuperação de todo o serviço.
 - Em 17/11, passaram o upload criptografado com Restic/B2, a leitura integral dos dados remotos e a restauração isolada de arquivos, SQLite e PostgreSQL. Timers do backup local, envio remoto e retenção semanal ativos. O primeiro ciclo automático local → B2 foi observado às 03:29/04:16 BRT com checksums e snapshot correspondente. O portal também passou login sintético sobre o dump novo restaurado em PostgreSQL temporário e rede interna. Próximo passo: reconstrução completa em outro host com credenciais operacionais, arquivos e TLS. Veja as [evidências de recuperação](RECOVERY-VALIDATION.md).
 - Em 17/11, um PC separado importou o dump copiado da VPS e iniciou o portal em rede isolada, com SQLite íntegro e nenhuma porta publicada.
-- Em 18/11, o segundo ciclo agendado entregou o backup `20261118T062216Z` ao B2 como `c013cfa5`. Às 20:31 BRT, o PC restaurou os bancos e validou o portal isolado. Às 20:44 BRT, recuperou também o site e a API de leads. Às 21:39 BRT, a restauração passou no Ubuntu limpo com Docker provisionado do zero, senha recriada para `velar_auth`, HTTPS de laboratório e um lead fictício gravado em tmpfs. Faltam a recuperação de credenciais de produção e a troca e reversão de DNS/TLS público numa origem separada. [Evidências](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
+- Em 18/11, o segundo ciclo agendado entregou o backup `20261118T062216Z` ao B2 como `c013cfa5`. Às 20:31 BRT, o PC restaurou os bancos e validou o portal isolado. Às 20:44 BRT, recuperou também o site e a API de leads. Às 21:39 BRT, a restauração passou no Ubuntu limpo com Docker provisionado do zero, senha recriada para `velar_auth`, HTTPS de laboratório e um lead fictício gravado em tmpfs. Naquele ensaio, a recuperação de credenciais operacionais e o ensaio público ainda estavam pendentes. [Evidências](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
 
-- Ainda em 18/11, a troca e a reversão de DNS/TLS passaram em laboratório com dois servidores sintéticos. A reversão recuperou HTTP 200 após uma falha 503 na saúde do destino. Próxima prova: repetir em subdomínio da Cloudflare com outra origem e validar as credenciais operacionais. [Ensaio e runbook](DNS-TLS-RECOVERY.md)
+- Ainda em 18/11, a troca e a reversão de DNS/TLS passaram em laboratório com dois servidores sintéticos. A reversão recuperou HTTP 200 após uma falha 503 na saúde do destino. O ensaio público em homologação foi realizado em 23/11 e está registrado abaixo. [Ensaio e runbook](DNS-TLS-RECOVERY.md)
 
 - Em 23/11, o ensaio público em homologação confirmou a troca em 64,3 s e a reversão em 28,4 s. O Windows observou HTTP 503 na origem B. O runner atingiu o tempo limite ao tentar confirmar o 503 pelos dois resolvedores. Após a reversão, o CNAME e os dois túneis de teste foram removidos. [Evidências](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
 

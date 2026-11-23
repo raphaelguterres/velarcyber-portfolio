@@ -23,13 +23,13 @@ O [script](../scripts/recovery/rehearse_dns_tls_cutover.sh) requer Bash, Python 
 
 ## Baseline público em modo de leitura
 
-A zona respondeu com nameservers da Cloudflare. Cloudflare (`1.1.1.1`) e Google (`8.8.8.8`) retornaram dois registros A e dois AAAA cada. O site e `/api/lead/health` retornaram HTTP 200 por HTTPS com `ssl_verify_result=0`. O painel redirecionou ao login. O roteamento e as políticas da conta aguardam leitura autenticada. [Revisão da borda](EDGE-REVIEW.md)
+A zona respondeu com nameservers da Cloudflare. Cloudflare (`1.1.1.1`) e Google (`8.8.8.8`) retornaram dois registros A e dois AAAA cada. O site e `/api/lead/health` retornaram HTTP 200 por HTTPS com `ssl_verify_result=0`. Na checagem inicial, o painel redirecionou ao login. A revisão das políticas da zona segue aberta. [Revisão da borda](EDGE-REVIEW.md)
 
 ## Ensaio de recuperação em 23/11/2026
 
 | Etapa | Resultado |
 | --- | --- |
-| Cópia de referência | O log do upload concluído às 04h13 BRT aponta o snapshot Restic `8bc5fdf3` para o backup de 03h27min03s BRT. A leitura e a verificação do snapshot no B2 estão pendentes nesta rodada. |
+| Cópia de referência | O log do upload concluído às 04h13 BRT aponta o snapshot Restic `8bc5fdf3` para o backup de 03h27min03s BRT. A leitura direta do B2 confirmou o snapshot e os seis hashes do manifesto. |
 | Ambiente alternativo | Ubuntu WSL dedicado no PC, fora da VPS, com Docker isolado. A imagem do portal disponível no laboratório tem a mesma revisão do código-fonte da VPS e um ID de imagem diferente. A paridade exata do artefato fica pendente. |
 | Restauração B2 | O par anterior recebeu HTTP 401. O par de leitura fornecido para esta rodada passou na validação de escopo, abriu o Restic em modo de leitura e confirmou o snapshot `8bc5fdf3`. O ensaio restaurou e validou os bancos e os serviços em rede isolada. [Verificações](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026) |
 | DNS/TLS local | A origem inicial e a de recuperação responderam HTTP 200 com marcadores distintos e TLS validado. O cliente rejeitou um hostname fora do certificado. Na falha simulada, a origem de recuperação retornou HTTP 503. O rollback confirmou o marcador inicial e HTTP 200. A checagem final confirmou a remoção dos listeners de teste. |
@@ -55,7 +55,7 @@ O ensaio usou `dr-c8bc162d.velarcyber.com` e um único CNAME com proxy na Cloudf
 
 | Dependência | Como recuperar e validar na origem de recuperação | Evidência atual |
 | --- | --- | --- |
-| Backblaze B2 e Restic | Abrir o repositório com a chave de leitura dedicada e a senha guardada fora da VPS. Conferir SHA-256 e ID do snapshot no ambiente isolado. | `c013cfa5` restaurado em Ubuntu limpo. [Runbook B2](BACKUP-B2.md) |
+| Backblaze B2 e Restic | Abrir o repositório com a chave de leitura dedicada e a senha guardada fora da VPS. Conferir SHA-256 e ID do snapshot no ambiente isolado. | `c013cfa5` e `8bc5fdf3` restaurados em Ubuntu isolado. A chave de leitura usada no ensaio mais recente passou. O par de longo prazo aguarda validação. [Runbook B2](BACKUP-B2.md) |
 | PostgreSQL do portal | Após a restauração, conferir privilégios de `velar_auth`, provisionar uma senha por canal protegido e atualizar `VELAR_AUTH_DATABASE_URL` na nova origem. Validar SCRAM, senha incorreta rejeitada e login de uma conta de teste. | Senha descartável e conexão do portal testadas em laboratório. Operacional pendente. |
 | Sessão do portal | Provisionar `BETTER_AUTH_SECRET` e `BETTER_AUTH_URL` na nova origem. Se usar segredo novo, prever nova autenticação dos usuários. Validar login, página protegida e logout de teste. | Segredo descartável usado no laboratório. Operacional pendente. [Configuração do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/portal-login.md) |
 | Cloudflare e certificado | Confirmar acesso à zona pela conta autorizada. Provisionar ou emitir certificado válido para o hostname de teste na nova origem, pelo fluxo aprovado para a zona. Verificar HTTPS público e o TLS da origem com validação de nome e cadeia. | Acesso à zona e certificado público do subdomínio de teste validados. Certificado e configuração TLS da origem reconstruída seguem pendentes. |
