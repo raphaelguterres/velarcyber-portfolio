@@ -9,7 +9,7 @@
 
 ### Próximas pendências operacionais
 
-1. **Recuperação completa da VPS — em andamento.** A troca e o rollback públicos de DNS/TLS passaram num subdomínio da Cloudflare com origens fictícias fora da VPS. O B2 retornou HTTP 401 no reteste do par anterior. A repetição já está pronta para uma chave temporária e restrita de leitura. Faltam a restauração do snapshot atual, a reconstrução dos serviços com credenciais operacionais e a medição ponta a ponta de tempo de recuperação e perda de dados. [Resultado e retomada](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
+1. **Recuperação completa da VPS — em andamento.** O novo par de leitura autenticou no B2 e abriu o Restic. O snapshot `8bc5fdf3` passou nos hashes dos componentes, na restauração dos bancos e nos checks do portal. O teste funcional do site a partir do snapshot aguarda a repetição corrigida. A troca e o rollback públicos de DNS/TLS passaram em homologação. Faltam a validação do par B2 de longo prazo, a reconstrução com credenciais operacionais e a medição ponta a ponta de recuperação. [Restauração](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026) · [DNS/TLS](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
 2. **Continuidade do Zabbix.** Validar backup e restauração isolada do banco dedicado e da configuração. Definir e testar a partida após reboot. Em 23/11, os três contêineres estavam em execução com `restart=no`. Confirmar o recebimento de problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Checklist e evidências](SECURITY.md#security-validation-checklist)
 3. **Borda Cloudflare.** Fazer a revisão autenticada de Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. Registrar as configurações verificadas e homologar mudanças antes de aplicá-las. [Revisão de borda](EDGE-REVIEW.md)
 4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
@@ -57,6 +57,8 @@
 - Ainda em 18/11, a troca e a reversão de DNS/TLS passaram em laboratório com dois servidores sintéticos. A reversão recuperou HTTP 200 após uma falha 503 na saúde do destino. Próxima prova: repetir em subdomínio da Cloudflare com outra origem e validar as credenciais operacionais. [Ensaio e runbook](DNS-TLS-RECOVERY.md)
 
 - Em 23/11, o ensaio público em homologação confirmou a troca em 64,3 s e a reversão em 28,4 s. O Windows observou HTTP 503 na origem B. O runner atingiu o tempo limite ao tentar confirmar o 503 pelos dois resolvedores. Após a reversão, o CNAME e os dois túneis de teste foram removidos. [Evidências](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
+
+- Em 23/11, o ensaio do B2 passou na autenticação, nos checksums, na restauração dos bancos e nos checks do portal. O teste de site com dados fictícios passou após corrigir a configuração do Nginx. A execução com o snapshot completo segue pendente. [Validação](RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
 
 ## Fase 06 · Segurança da aplicação e da cadeia de fornecimento - em andamento
 - STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.

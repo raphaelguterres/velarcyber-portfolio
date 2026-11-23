@@ -174,6 +174,20 @@ Na repetição com o snapshot real `c013cfa5`, o guest concluiu às **21:39:09 B
 
 Em 18/11, dois servidores sintéticos no mesmo guest responderam para um único hostname de teste. A troca do registro DNS levou à origem de recuperação por TLS validado. Uma falha HTTP 503 na saúde acionou a reversão e a origem inicial voltou a responder HTTP 200. O ensaio descartou os processos e a CA temporária. [Evidência, script e critérios para a origem pública](DNS-TLS-RECOVERY.md)
 
+### Restauração isolada do B2 em 23/11/2026
+
+O Ubuntu WSL dedicado, em outro host, abriu o Restic diretamente no B2. O Backblaze aceitou o par fornecido para o ensaio. O validador verificou acesso de somente leitura ao bucket de backup e ao prefixo `velar-production/`. A restauração usou `--no-lock` e confirmou o vínculo entre o snapshot `8bc5fdf3` e a cópia `20261123T062703Z`. A validação do par de longo prazo que recebeu HTTP 401 segue pendente.
+
+| Verificação | Evidência |
+| --- | --- |
+| Integridade | Os SHA-256 do dump PostgreSQL, da base SQLite, do arquivo de serviços e dos três arquivos adicionais corresponderam ao manifesto. O teste verificou o arquivo de serviços completo em fluxo e preparou 37 arquivos permitidos para executar o site e a API. |
+| PostgreSQL e portal | A importação em PostgreSQL 17 validou 12 tabelas. O papel restrito do portal autenticou por SCRAM com a senha de laboratório e rejeitou senha incorreta. A página do portal respondeu HTTP 200 e a rota protegida redirecionou o visitante sem sessão. |
+| SQLite | `PRAGMA integrity_check` retornou `ok` na base restaurada. |
+| Site e leads | O teste do snapshot chegou ao Docker, mas parou no início do Nginx. Após incluir a configuração do Nginx e corrigir as permissões dos arquivos montados, um teste com dados fictícios confirmou HTTPS, saúde da API e gravação de lead em SQLite descartável. O ensaio funcional com os dados do snapshot aguarda repetição. |
+| Recursos e tempo | A etapa de obtenção e validação inicial dos arquivos dos bancos terminou em 17,91 s. A execução completa parou com código 1 na etapa do site. A checagem confirmou a limpeza dos contêineres, redes e diretórios temporários da tentativa. |
+
+A cópia de trabalho do laboratório precisava de `infra/nginx.conf.example` e de ajustar a leitura dos arquivos montados pelo Nginx, Caddy e API, que rodam como UID 101. Com a máscara `077` do terminal, um teste fictício reproduziu a saída do Caddy e o erro Docker 125 na criação da API. O ajuste local preservou a pasta externa do snapshot restrita ao root e liberou somente os caminhos montados para o UID do contêiner. O teste fictício passou com a mesma máscara. A reconstrução da VPS segue pendente com artefato exato, credenciais operacionais e medição ponta a ponta.
+
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 
 Os arquivos `postgres-all.sql.gz` e `leads.sqlite3` do snapshot `20261117T062916Z` foram copiados da VPS ao PC autorizado. Os SHA-256 no PC corresponderam aos arquivos de origem; o mesmo snapshot já havia sido comparado byte a byte com a restauração B2. No Docker Desktop do PC, o [validador reproduzível](../scripts/recovery/validate_workstation_restore.py) iniciou PostgreSQL 17 em tmpfs, importou o dump com `ON_ERROR_STOP=1`, iniciou a imagem local `velar-portal:release-56238b6` com credenciais sintéticas e rede Docker interna, e conferiu HTTP 200 da página de login e redirecionamento do visitante sem sessão. O SQLite passou `PRAGMA integrity_check=ok`. A saída final foi `OFFHOST_RESTORE_OK tables=12 sqlite_tables=2 sqlite_integrity=ok portal_http=200 guest_redirect=ok host_ports=0`; a contagem SQLite inclui objetos internos e não representa registros de clientes. Nenhuma porta foi publicada no host, e containers, rede e segredo sintético foram removidos pelo validador. A execução reproduzida pela versão registrada do script terminou com exit code 0 em 6,08 s. Esse intervalo mede apenas o ensaio parcial e não é RTO.
