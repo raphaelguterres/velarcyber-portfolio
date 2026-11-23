@@ -33,7 +33,7 @@ A VPS registrou confirmação da central às **14h28min55s BRT**, e o Manager re
 
 ## Cotação da segunda VPS
 
-Preços públicos consultados em **23/11/2026**, em reais, para a central Wazuh autogerenciada. A seleção do provedor e a contratação aguardam aprovação.
+Preços públicos consultados em **23/11/2026**, em reais, para a central Wazuh autogerenciada. A segunda VPS foi adiada na mesma data. As cotações servem de referência para uma retomada.
 
 | Plano | Recursos anunciados | Preço anunciado e condições |
 | --- | --- | --- |
@@ -58,7 +58,7 @@ flowchart TD
   M --> C
 ```
 
-A opção planejada é uma VPS dedicada à central com Ubuntu 24.04 LTS e os recursos de referência acima. O host terá capacidade, atualizações e backup próprios. Manager, Indexer e Dashboard terão acesso privado. A API administrativa, o Indexer e o
+Para uma retomada, a opção avaliada é uma VPS dedicada à central com Ubuntu 24.04 LTS e os recursos de referência acima. O host terá capacidade, atualizações e backup próprios. Manager, Indexer e Dashboard terão acesso privado. A API administrativa, o Indexer e o
 Dashboard não devem publicar portas para a internet. O transporte de eventos deve
 ser permitido somente entre os hosts autorizados. A escolha entre rede privada
 do provedor e VPN precisa considerar também o acesso do operador pelo celular.
@@ -96,7 +96,7 @@ recuperação para evitar alertas repetidos sem contexto.
 
 ## Aceite e bloqueio explícito
 
-SEC-06 encerra quando a central e a sonda funcionarem fora do PC, com acesso privado, ingestão e alertas comprovados com Kali e PC desligados e restauração do backup da central testada. Em 23/11, a operação foi retomada no Kali. A implantação independente aguarda seleção e aprovação da segunda VPS.
+SEC-06 encerra quando a central e a sonda funcionarem fora do PC, com acesso privado, ingestão e alertas comprovados com Kali e PC desligados e restauração do backup da central testada. A operação foi retomada no Kali em 23/11. A implantação independente foi adiada até se tornar necessária.
 
 Referências internas: [modelo de ameaças](THREAT-MODEL.md),
 [runbook de backup](BACKUP-B2.md),
