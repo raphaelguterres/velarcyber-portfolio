@@ -50,16 +50,23 @@ Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or secu
 9. **Medium — Supply chain**: Pinned image digests, dependency scans, secret scanning and CI gates pending.
 
 ## Security validation checklist
-```text
-[ ] Secrets and customer data absent from repository
-[ ] Changes reviewed, tests repeatable and rollback ready
-[ ] HTML/CSS/JS and lead API return expected responses
-[ ] Cloudflare traffic succeeds and origin bypass is refused
-[ ] SSH access and independent recovery route available
-[ ] Database, portal and SOC ports not exposed publicly
-[ ] Latest B2 upload within the expected interval and isolated restore evidence reviewed
-[ ] Fail2ban, Wazuh and incident monitoring healthy
-```
+
+Evidence reviewed on 23 November 2026 (BRT). Checked items refer to the dated observation or release. Repeat time-sensitive checks before relying on them for a new release.
+
+- [ ] Secrets and customer data absent from the repository.
+  - [x] Private site checks passed on 23 November for known secret patterns and prohibited key and database files. Gitleaks passed on 17 November for the static release PR. [Private site checks](https://github.com/raphaelguterres/velarcyber-website/actions/runs/45218383305) · [Gitleaks](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44126045645)
+  - [ ] Confirm absence of customer records beyond the automated checks.
+- [x] Changes reviewed, tests repeatable and rollback ready for the 17 November static release. The merged PRs passed CI, 27 deploy-helper tests passed, and a rollback rehearsal in isolation and a production rollback manifest were recorded. [Release record](STATIC-RELEASE-20261117.md) · [Deploy checklist](../deploy/README.md#6-go--no-go)
+- [x] HTML, CSS and JavaScript matched the deployed files in the 17 November Nginx smoke tests. The public website and lead API health endpoint returned HTTP 200. An isolated HTTPS submission with synthetic data passed on 18 November. [Release record](STATIC-RELEASE-20261117.md) · [Deployed smoke checks](https://github.com/raphaelguterres/velarcyber-website/blob/d2952788d484d312fe69b764a5ea3d87793f13a4/deploy/velar_site_deploy.py#L226-L229) · [Isolated recovery test](RECOVERY-VALIDATION.md#reconstrução-isolada-do-site-e-leads-em-18112026)
+- [x] Cloudflare returned HTTP 200 and an external connection directly to the origin using the official hostname returned HTTP 403 on 16 November. [Caddy acceptance](VELAR-SEC-001.md#mudança-recuperação-e-resultado)
+- [x] An authorized PC authenticated administratively over SSH by key on 17 November. The operator confirmed independent access through the VPS console on 12 November, when firewall rollback was tested. [SSH verification](SSHOLE-CVE-2026-123158.md#evidência-do-ambiente) · [Console recovery procedure](OPERATIONS.md#emergency-firewall-recovery)
+- [x] Direct database, portal and SOC ports were private in the 16–18 November production checks. PostgreSQL had no published host port, the portal listened on loopback and SOC access used private SSH. [Architecture](ARCHITECTURE.md#protection-boundaries) · [Portal hardening](https://github.com/raphaelguterres/velar-security-portal/blob/f236425/docs/PORTAL-HARDENING.md)
+- [ ] Latest B2 upload within the expected interval and isolated restore evidence reviewed.
+  - [x] The 18 November scheduled upload reached B2. A separate Ubuntu environment restored the PostgreSQL and SQLite data, site and lead service from B2 and passed integrity and functional checks. [Recovery evidence](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
+  - [ ] Check the current age of the last successful B2 upload in Zabbix against the configured limit. [Recovery runbook](BACKUP-B2.md)
+- [ ] Fail2ban, Wazuh and incident monitoring healthy end to end.
+  - [x] Fail2ban's SSH jail responded on 17 November. The 16 November Wazuh test matched five SSH events between the VPS, Manager and Indexer. The private incident dashboard passed its recorded production access checks. [Fail2ban](SSHOLE-CVE-2026-123158.md#evidência-do-ambiente) · [Wazuh event flow](OBSERVABILITY.md#validação-do-journald-da-vps---16112026) · [Dashboard acceptance](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/PRODUCTION-SECURITY-LOGS.md)
+  - [ ] Reconfirm current Wazuh Manager and Indexer health and event arrival. Central Wazuh monitoring depends on the Kali lab. [Monitoring status](CONTINUOUS-MONITORING.md#decisão-baseada-no-inventário)
 
 Public writing and screenshots must be sanitized: no credentials, raw logs, personal information or customer identifiers.
 
