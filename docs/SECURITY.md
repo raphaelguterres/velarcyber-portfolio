@@ -1,6 +1,8 @@
 # Blue Team Security Baseline
 
-## Current review - 2026-11-18 (BRT)
+**VELAR internal use only. Private security documentation about protecting customer data.**
+
+## Production review - 2026-11-18 (BRT)
 
 - Corrected Caddy passed the private CI gate and was applied after verified
   TLS/rollback rehearsal. Cloudflare HTTPS 200 and direct-origin HTTPS 403.
@@ -9,10 +11,15 @@
   non-root identity and private bindings preserved. PostgreSQL remained in the
   same healthy container without published ports. Synthetic authentication passed.
   [Production evidence](https://github.com/raphaelguterres/velar-security-portal/blob/f236425/docs/PORTAL-HARDENING.md).
-- Scheduled encrypted B2 delivery is active. PostgreSQL, SQLite, the institutional site and the lead API were restored from B2 in the clean Ubuntu lab. The portal passed with a recreated password for its restricted PostgreSQL role. The public DNS/TLS cutover and production credential recovery remain open. [Recovery evidence](RECOVERY-VALIDATION.md)
+- Scheduled encrypted B2 delivery is active. PostgreSQL, SQLite, the institutional site and the lead API were restored from B2 in the clean Ubuntu lab. The portal passed with a recreated password for its restricted PostgreSQL role. Recovery of production service credentials and a public DNS/TLS cutover and rollback on a separate origin remain open. [Recovery evidence](RECOVERY-VALIDATION.md)
 - The admin logs panel runs on the VPS with private SSH access. Acceptance covered authorization for visitors, customers and the operator, receipt of a sanitized event and logout. [Production acceptance](https://github.com/raphaelguterres/velar-security-portal/blob/main/docs/PRODUCTION-SECURITY-LOGS.md)
 - The SSHole review found the observed Ubuntu SSH package outside the scope of CVE-2026-123158. SSH password authentication is disabled and an administrative connection by key passed. [SSHole evidence](SSHOLE-CVE-2026-123158.md)
 - The Wazuh destination still depends on Kali. Cloudflare account policies require an authenticated review. The last branch rule request was blocked by plan eligibility. [Open checks](PENDENCIAS-SEGURANCA.md)
+
+## Backup and recovery policy - 2026-11-23 (BRT)
+
+- Keep daily encrypted Restic backups in Backblaze B2. Monitor the time since the last successful upload and repeat isolated restore tests. Keep the Restic password and the dedicated read-only B2 recovery key in an access-controlled vault outside the VPS. [Recovery runbook](BACKUP-B2.md#recovery-credentials-and-object-lock)
+- Object Lock is deferred. Reassess it when serving customers depends on the data in these backups. Compliance mode protects locked versions against deletion until retention expires, even when a user has deletion permissions. [Roadmap decision](ROADMAP-PTBR.md#object-lock-em-produção)
 
 The current dashboard tracks remaining work. The historical baseline below was observed on 12 November. [Dashboard](PENDENCIAS-SEGURANCA.md) · [Technical history](../CHANGELOG.md)
 
@@ -32,7 +39,7 @@ Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or secu
 - 12-check health monitoring and private incident dashboard running on VPS.
 
 ## Historical prioritized gaps - 2026-11-12
-1. **High — Offsite backup**: Restic + Backblaze B2 prepared but not configured with credentials; disaster recovery still depends on VPS-local backup.
+1. **High — Offsite backup**: On 12 November the VPS-local backup was the recovery source. Encrypted offsite backups and an isolated restore were subsequently verified. [Recovery evidence](RECOVERY-VALIDATION.md)
 2. **High — Origin authentication**: Cloudflare Authenticated Origin Pulls not enabled; IP restrictions alone are not mTLS.
 3. **High — SOC independence**: Wazuh central Manager still depends on SSH forwarding to a separate/lab environment.
 4. **Medium — Authentication client IP**: Better Auth logged a client-IP fallback; trusted-proxy configuration and controlled test pending.
@@ -50,7 +57,7 @@ Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or secu
 [ ] Cloudflare traffic succeeds and origin bypass is refused
 [ ] SSH access and independent recovery route available
 [ ] Database, portal and SOC ports not exposed publicly
-[ ] Backups recent and offsite restore tested
+[ ] Latest B2 upload within the expected interval and isolated restore evidence reviewed
 [ ] Fail2ban, Wazuh and incident monitoring healthy
 ```
 
