@@ -63,6 +63,11 @@ Compartilhar qual risco foi tratado, qual controle foi implementado, como ele fo
 - Primeiro ciclo agendado local → B2 confirmado em 17/11: backup `20261117T062916Z` íntegro, snapshot remoto `0b8c01a3`, `B2_UPLOAD_OK` e preflight `remote_upload=latest_snapshot_verified`. O login sintético do portal com esse dump passou; recuperação completa da VPS exige outro ensaio.
 - Guardar as chaves B2 e a senha Restic fora do GitHub e do chat; manter cópia recuperável da senha fora da VPS. Veja o [runbook](BACKUP-B2.md).
 
+### Object Lock em produção
+
+- [ ] Definir o bucket de produção, o modo e o prazo de retenção. Em 23/11/2026, o responsável definiu a proteção dos backups de produção como objetivo. A ativação no bucket existente é permanente. A retenção padrão vale para novos uploads e cópias, e as versões existentes exigem tratamento próprio. [Object Lock do Backblaze](https://www.backblaze.com/docs/cloud-storage-object-lock)
+- [ ] Antes da ativação, validar a recuperação e verificar o efeito da retenção sobre a remoção de locks e o `forget` e `prune` do Restic em um repositório com o mesmo backend. A execução completa no B2 segue pendente.
+
 ### Teste de Object Lock no laboratório
 
 - [x] Preparar um bucket B2 privado de laboratório com retenção padrão de um dia e ensaiar `forget`, `prune` e restauração byte a byte com dados fictícios no Restic 0.16.4.
