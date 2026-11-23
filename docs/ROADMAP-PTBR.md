@@ -9,7 +9,7 @@
 
 ### Próximas pendências operacionais
 
-1. **Recuperação completa da VPS — em andamento.** A troca e o rollback de DNS/TLS passaram no laboratório em 23/11. A restauração do snapshot selecionado aguarda a entrada das credenciais do cofre. O teste público aguarda autenticação na Cloudflare. Ainda faltam a reconstrução com credenciais operacionais, o teste público e as medidas de tempo e perda de dados. [Resultado e retomada](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
+1. **Recuperação completa da VPS — em andamento.** A troca e o rollback de DNS/TLS passaram no laboratório em 23/11. O Backblaze rejeitou a chave de recuperação com HTTP 401 no reteste. O login na zona Cloudflare foi confirmado. A troca pública segue pendente e as duas origens HTTPS fictícias passaram na checagem local. Ainda faltam a reconstrução com credenciais operacionais, o teste público e as medidas de tempo e perda de dados. [Resultado e retomada](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
 2. **Continuidade do Zabbix.** Validar backup e restauração isolada do banco dedicado e da configuração. Definir e testar a partida após reboot. Em 23/11, os três contêineres estavam em execução com `restart=no`. Confirmar o recebimento de problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Checklist e evidências](SECURITY.md#security-validation-checklist)
 3. **Borda Cloudflare.** Fazer a revisão autenticada de Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. Registrar as configurações verificadas e homologar mudanças antes de aplicá-las. [Revisão de borda](EDGE-REVIEW.md)
 4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
@@ -56,7 +56,7 @@
 
 - Ainda em 18/11, a troca e a reversão de DNS/TLS passaram em laboratório com dois servidores sintéticos. A reversão recuperou HTTP 200 após uma falha 503 na saúde do destino. Próxima prova: repetir em subdomínio da Cloudflare com outra origem e validar as credenciais operacionais. [Ensaio e runbook](DNS-TLS-RECOVERY.md)
 
-- Em 23/11, o Ubuntu isolado fora da VPS repetiu a troca de DNS/TLS e o rollback após HTTP 503. O snapshot mais recente foi identificado no log de upload. A restauração da rodada e o ensaio público seguem pendentes. [Resultado e retomada](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
+- Em 23/11, o Ubuntu isolado fora da VPS repetiu a troca de DNS/TLS e o rollback após HTTP 503. O snapshot mais recente foi identificado no log de upload. O reteste do B2 parou na autenticação com HTTP 401. A rodada pública passou na preparação das origens HTTPS e continua pendente na Cloudflare. [Resultado e retomada](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
 
 ## Fase 06 · Segurança da aplicação e da cadeia de fornecimento - em andamento
 - STRIDE e testes negativos de autenticação, autorização e limite de requisições documentados. IP confiável do cliente, MFA, recuperação de acesso e trilhas de auditoria ainda exigem trabalho separado.
