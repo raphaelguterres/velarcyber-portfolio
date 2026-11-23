@@ -11,7 +11,7 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 
 ### Remaining operational work
 
-1. **Full VPS recovery — in progress.** Laboratory DNS/TLS cutover and rollback passed on 23 November. Backblaze rejected the recovery key with HTTP 401 on the retest. Cloudflare sign-in was confirmed. The two synthetic HTTPS origins passed local preflight, and the public cutover remains open. The rebuild with operational credentials, public test and recovery-time and data-loss measurements remain open. [Results and resumption](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
+1. **Full VPS recovery — in progress.** Public DNS/TLS cutover and rollback passed on a Cloudflare test subdomain using synthetic origins outside the VPS. B2 returned HTTP 401 on the recovery key retest. The current snapshot restore, the service rebuild with operational credentials and end-to-end recovery-time and data-loss measurements remain open. [Results and resumption](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
 2. **Zabbix continuity.** Validate an isolated restore of its dedicated database and configuration, and define and test startup after reboot. On 23 November, the three containers were running with `restart=no`. Confirm both ntfy problem and recovery notifications on the operator's phone, and correct the alert and gauge associated with the default `Zabbix server` host. [Checklist and evidence](SECURITY.md#security-validation-checklist)
 3. **Cloudflare edge.** Review Full (strict), WAF rules, DNSSEC and Authenticated Origin Pulls in an authenticated session. Record what is verified and rehearse changes before applying them. [Edge review](EDGE-REVIEW.md)
 4. **Portal readiness for a real pilot.** Require MFA for the VELAR team, review account recovery and session revocation, validate private evidence handling, and complete the return-for-correction and new retest flow on the VPS using synthetic customers. [Private portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
@@ -58,7 +58,7 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 
 - Later on 18 November, the local DNS/TLS cutover and rollback passed across two synthetic servers. Rollback restored HTTP 200 after the candidate health check returned 503. The next public rehearsal requires a test hostname in Cloudflare, a separate origin and operational credential checks. [Evidence and runbook](DNS-TLS-RECOVERY.md)
 
-- On 23 November, the isolated Ubuntu guest outside the VPS repeated DNS/TLS cutover and rolled back after an HTTP 503. The upload log identified the latest snapshot. The B2 retest stopped at authentication with HTTP 401. The public rehearsal passed HTTPS origin preflight and remains open at Cloudflare. [Results and resumption](DNS-TLS-RECOVERY.md#ensaio-de-recuperação-em-23112026)
+- On 23 November, the public rehearsal observed cutover in 64.3 s and rollback in 28.4 s. Windows observed HTTP 503 from origin B. The runner timed out while trying to confirm the 503 using both resolvers. After rollback, the test CNAME and both tunnels were removed. [Evidence](DNS-TLS-RECOVERY.md#troca-pública-e-rollback-no-subdomínio-de-teste)
 
 ## Phase 06 · Application / supply-chain security - in progress
 - STRIDE and negative authentication/authorization/rate-limiting tests documented; trusted client IP, MFA, recovery and audit trails remain separate work.
