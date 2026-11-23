@@ -2,6 +2,20 @@
 
 [English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências. O [histórico técnico](../CHANGELOG.md) reúne as entregas por data.
 
+## Ponto de controle operacional — 23/11/2026
+
+- [x] **Checklist de segurança 8/8.** A auditoria do Git privado cobriu 96 arquivos da `main`, 307 versões únicas e 165 commits alcançáveis pelas referências revisadas. A revisão não identificou registros de clientes, e o Gitleaks teve zero achados. Os oito itens refletem o escopo e as datas descritos no checklist. [Resultado e escopo](SECURITY.md#security-validation-checklist)
+- [x] **Rotina conferida na VPS.** A retenção semanal do Restic terminou com sucesso em 22/11 às 06h00 BRT. O envio B2 de 23/11 terminou às 04h13 BRT. O agente Wazuh no Kali teve ACK recente às 15h10 BRT de 23/11, depois da retomada e do evento confirmado no Indexer. [Backup](SECURITY.md#security-validation-checklist) · [Retomada do Wazuh](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
+
+### Próximas pendências operacionais
+
+1. **Recuperação completa da VPS.** Ensaiar a reconstrução em outra origem a partir do B2 com as credenciais operacionais dos serviços. Testar a troca e a reversão públicas de DNS/TLS em um subdomínio de teste e medir o tempo de recuperação e a perda de dados observada. [Runbook de recuperação](DNS-TLS-RECOVERY.md)
+2. **Continuidade do Zabbix.** Validar backup e restauração isolada do banco dedicado e da configuração. Definir e testar a partida após reboot. Em 23/11, os três contêineres estavam em execução com `restart=no`. Confirmar o recebimento de problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Checklist e evidências](SECURITY.md#security-validation-checklist)
+3. **Borda Cloudflare.** Fazer a revisão autenticada de Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. Registrar as configurações verificadas e homologar mudanças antes de aplicá-las. [Revisão de borda](EDGE-REVIEW.md)
+4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
+
+**Dependências e adiamentos.** A proteção obrigatória da `main` ainda está pendente. O painel registra a dependência de elegibilidade do plano GitHub. A segunda VPS do Wazuh e o Object Lock de produção estão adiados. [Painel de segurança](PENDENCIAS-SEGURANCA.md) · [Decisão de backup](BACKUP-B2.md#recovery-credentials-and-object-lock)
+
 ## Fase 01 · Presença segura — implementada
 - Registrar o domínio da empresa e encaminhar o tráfego pela Cloudflare.
 - Configurar HTTPS até a origem e retirar previews e hostnames legados.
@@ -23,7 +37,8 @@
 ## Fase 04 · Monitoramento e detecção — em andamento
 - Manter painel privado de saúde do SOC, histórico de métricas e ciclo de vida dos incidentes.
 - Adicionar verificações HTTP da aplicação e do Fail2ban.
-- Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS. Próximos passos: alertas externos e central Wazuh permanente e independente do PC.
+- Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS.
+- O operador confirmou no celular os e-mails de queda e recuperação do UptimeRobot em testes isolados de 19/11/2026. O Zabbix recebeu métricas da VPS e recência dos backups. O Zabbix entregou ao tópico ntfy no teste controlado, com o recebimento no celular pendente. [Ponto de controle](#ponto-de-controle-operacional--23112026)
 
 ### Wazuh · recuperação do Kali e migração 24×7
 

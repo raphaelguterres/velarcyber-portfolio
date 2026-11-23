@@ -4,6 +4,20 @@
 
 See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers and evidence, and the [changelog](../CHANGELOG.md) for the delivery timeline.
 
+## Operational checkpoint — 23 November 2026
+
+- [x] **Security checklist 8/8.** The private Git audit covered 96 files on `main`, 307 distinct file versions and 165 commits reachable from the reviewed refs. The review identified no customer records, and Gitleaks reported zero findings. The eight checks reflect the scope and dates recorded in the checklist. [Audit result and scope](SECURITY.md#security-validation-checklist)
+- [x] **VPS routine confirmed.** Weekly Restic retention finished successfully at 06:00 BRT on 22 November. The B2 upload finished at 04:13 BRT on 23 November. The Wazuh agent had a fresh ACK from Kali at 15:10 BRT on 23 November following recovery and confirmation of a new event in the Indexer. [Backup checks](SECURITY.md#security-validation-checklist) · [Wazuh recovery](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
+
+### Remaining operational work
+
+1. **Full VPS recovery.** Rehearse a rebuild from B2 on a separate origin with operational service credentials. Test public DNS/TLS cutover and rollback on a test subdomain and measure recovery time and observed data loss. [Recovery runbook](DNS-TLS-RECOVERY.md)
+2. **Zabbix continuity.** Validate an isolated restore of its dedicated database and configuration, and define and test startup after reboot. On 23 November, the three containers were running with `restart=no`. Confirm both ntfy problem and recovery notifications on the operator's phone, and correct the alert and gauge associated with the default `Zabbix server` host. [Checklist and evidence](SECURITY.md#security-validation-checklist)
+3. **Cloudflare edge.** Review Full (strict), WAF rules, DNSSEC and Authenticated Origin Pulls in an authenticated session. Record what is verified and rehearse changes before applying them. [Edge review](EDGE-REVIEW.md)
+4. **Portal readiness for a real pilot.** Require MFA for the VELAR team, review account recovery and session revocation, validate private evidence handling, and complete the return-for-correction and new retest flow on the VPS using synthetic customers. [Private portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#L142-L178)
+
+**Dependencies and deferrals.** Mandatory `main` protection remains pending. The security dashboard records the GitHub plan eligibility dependency. The second Wazuh VPS and production Object Lock are deferred. [Security dashboard](PENDENCIAS-SEGURANCA.md) · [Backup decision](BACKUP-B2.md#recovery-credentials-and-object-lock)
+
 ## Phase 01 · Secure presence — implemented
 - Register the company domain, route traffic through Cloudflare.
 - Configure HTTPS to origin, suppress preview and legacy hostnames.
@@ -25,7 +39,8 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 ## Phase 04 · Monitoring and detection — in progress
 - Private SOC health dashboard, metrics history and incident lifecycle.
 - Add application HTTP checks and Fail2ban checks.
-- Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS. Next: external alerts and independent permanent Wazuh infrastructure.
+- Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS.
+- The operator confirmed UptimeRobot outage and recovery emails on the phone in isolated tests on 19 November 2026. Zabbix received VPS metrics and backup freshness data. Zabbix delivered to the ntfy topic in a controlled test. Receipt on the phone remains pending. [Operational checkpoint](#operational-checkpoint--23-november-2026)
 
 ### Wazuh · Kali recovery and 24/7 migration
 
