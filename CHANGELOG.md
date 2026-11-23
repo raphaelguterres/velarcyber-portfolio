@@ -2,6 +2,10 @@
 
 As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi observado e aponta para o registro do ensaio ou da mudança.
 
+## 23/11/2026
+
+**Uso interno da VELAR. Informação privada sobre a proteção de dados de clientes.** A rotina segue com backup diário no B2 e credenciais de recuperação no cofre fora da VPS. A VELAR adiou o Object Lock até que o atendimento a clientes dependa dos dados desses backups. [Roadmap](docs/ROADMAP-PTBR.md#object-lock-em-produção) · [Runbook](docs/BACKUP-B2.md#recovery-credentials-and-object-lock)
+
 ## 18/11/2026
 
 | Área | Atualização e resultado | Evidência |

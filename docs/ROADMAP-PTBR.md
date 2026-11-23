@@ -65,10 +65,15 @@ Compartilhar qual risco foi tratado, qual controle foi implementado, como ele fo
 
 ### Object Lock em produção
 
-- [ ] Definir o bucket de produção, o modo e o prazo de retenção. Em 23/11/2026, o responsável definiu a proteção dos backups de produção como objetivo. A ativação no bucket existente é permanente. A retenção padrão vale para novos uploads e cópias, e as versões existentes exigem tratamento próprio. [Object Lock do Backblaze](https://www.backblaze.com/docs/cloud-storage-object-lock)
-- [ ] Antes da ativação, validar a recuperação e verificar o efeito da retenção sobre a remoção de locks e o `forget` e `prune` do Restic em um repositório com o mesmo backend. A execução completa no B2 segue pendente.
+**Uso interno da VELAR. Informação privada sobre a proteção de dados de clientes.**
+
+Em 23/11/2026, a VELAR priorizou o backup diário criptografado no B2, o monitoramento da recência e testes de restauração isolada. A senha do Restic e a chave B2 de recuperação de somente leitura ficam no cofre fora da VPS.
+
+**Object Lock adiado.** Reavaliar quando o atendimento a clientes depender dos dados desses backups. Em modo Compliance, as versões protegidas ficam bloqueadas contra exclusão durante a retenção, mesmo para quem tem permissão de excluir no bucket. Se a medida voltar ao plano, validar a recuperação e a interação da retenção com a limpeza dos locks, `forget` e `prune` em laboratório antes de qualquer mudança em produção. [Orientação de recuperação](BACKUP-B2.md#recovery-credentials-and-object-lock)
 
 ### Teste de Object Lock no laboratório
+
+Ensaio em espera. Retomar com dados fictícios quando a VELAR voltar a avaliar o Object Lock.
 
 - [x] Preparar um bucket B2 privado de laboratório com retenção padrão de um dia e ensaiar `forget`, `prune` e restauração byte a byte com dados fictícios no Restic 0.16.4.
 - [ ] Retomar o [teste automatizado no B2](../infra/test_b2_object_lock.py) com uma chave temporária de leitura e gravação exclusiva do bucket de laboratório. Confirmar a retenção de um dia no painel antes da execução. Digitar as credenciais somente nos prompts ocultos do terminal.

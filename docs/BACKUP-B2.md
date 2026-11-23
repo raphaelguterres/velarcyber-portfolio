@@ -2,6 +2,14 @@
 
 **Status 2026-11-18 (BRT).** The second scheduled backup passed. Local snapshot `20261118T062216Z` completed at 03:22:32 and the matching B2 snapshot `c013cfa5` was confirmed at 04:13:00. At 20:31, the PC restored the databases directly from B2 and passed the isolated portal check. At 20:44, the extended rehearsal restored the website and lead service and completed a test HTTPS submission. The full VPS rebuild remains open. [Recovery evidence](RECOVERY-VALIDATION.md#reconstrução-isolada-do-site-e-leads-em-18112026)
 
+## Recovery credentials and Object Lock
+
+**VELAR internal use only. Private information about protecting customer data.**
+
+- Keep the Restic repository password and the B2 read-only recovery key (ID and secret) in an access-controlled vault outside the VPS. Confirm they are accessible from a separate authorized device. Store the credential values only in the vault or the authorized environment that requires them. Keep backups and customer records out of GitHub and public materials.
+- The current priority is a daily encrypted B2 backup, monitoring for stale uploads and isolated restore tests. The 23 November 2026 decision defers Object Lock until serving customers depends on the data in these backups.
+- Compliance mode protects locked object versions from deletion until the retention period expires, even when a user has bucket deletion permissions. If VELAR revisits this control, validate version recovery, retention and Restic maintenance in an isolated environment first. [Backblaze Object Lock](https://www.backblaze.com/docs/cloud-storage-object-lock)
+
 ## Current VPS preparation
 - Restic 0.16.4 installed.
 - `/usr/local/sbin/velar-b2-upload`: validates configuration and SHA-256 checksums before uploading the latest local snapshot.
@@ -14,7 +22,7 @@
 1. Create a new **private** B2 bucket with a globally unique name; record the bucket name and its S3 endpoint, such as `s3.us-west-004.backblazeb2.com`. Use the real endpoint from the bucket dashboard.
 2. Create a **standard Application Key** restricted to this bucket; never use the master key. Grant read/write/list capabilities required by Restic. Include list-all-bucket-names if the S3 integration requires listing buckets. Avoid permissions beyond the backup's purpose.
 3. Keep the key ID, secret application key and generated Restic password in a password manager, **outside the VPS**. The secret key may be shown only once.
-4. Consider a separate read-only key for recovery and bucket versioning/Object Lock with a tested retention policy for ransomware resilience. Validate costs and restic prune behavior before enforcing immutable retention.
+4. Use a separate read-only key scoped to the production backup bucket and repository prefix for recovery. Keep it with the Restic password in the off-VPS vault. See the [recovery policy above](#recovery-credentials-and-object-lock).
 
 ## 2. VPS secrets (manual via protected SSH/console)
 Do **not** paste real credentials in chats, issue trackers, shell command lines or GitHub. Add them using a root-only local editor to:
@@ -92,7 +100,7 @@ Caddy issues a test certificate for `velar-recovery.test` in an internal Docker 
 
 ## Security and operational cautions
 - Restic encryption is only recoverable while the password survives; preserve a second independent protected copy.
-- A write-enabled key can often delete remote backups. Consider B2 Object Lock or a separate hardened repository/credential strategy for immutability.
+- A backup key with deletion permissions can delete remote backups while Object Lock is disabled. See the [reassessment criteria](#recovery-credentials-and-object-lock).
 - The offsite file/database restore passed. Synthetic application login on the restored dump passed. Recovery of operational role credentials, DNS/TLS and a VPS rebuild have not been tested; do not claim a complete disaster recovery rehearsal.
 - Local backups and remote snapshots can contain customer and authentication data; treat them as sensitive.
 - Local and remote timers are active; the first automatic upload passed. Monitor later failures and repeat isolated restores.

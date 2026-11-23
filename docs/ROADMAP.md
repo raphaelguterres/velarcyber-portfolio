@@ -65,7 +65,17 @@ Share *what risk was addressed, what control was implemented, how it was tested,
 - The first scheduled local-to-B2 cycle passed on 17 November: local backup `20261117T062916Z` with valid checksums, remote snapshot `0b8c01a3`, `B2_UPLOAD_OK` and preflight `remote_upload=latest_snapshot_verified`. Synthetic portal login against this dump passed; full VPS recovery remains a separate test.
 - Keep B2 keys and the Restic password outside GitHub and chat; maintain a recoverable password copy outside the VPS. See [runbook](BACKUP-B2.md).
 
+### Production Object Lock
+
+**VELAR internal use only. Private information about protecting customer data.**
+
+The 23 November 2026 decision prioritizes daily encrypted B2 backups, backup freshness monitoring and isolated restore tests. Keep the Restic password and the read-only B2 recovery key in a vault outside the VPS.
+
+**Object Lock is deferred.** Reassess it when serving customers depends on the data in these backups. In Compliance mode, protected object versions cannot be deleted before retention expires, even by users with bucket deletion permissions. Before any production rollout, validate recovery and how retention affects lock cleanup, `forget` and `prune` in the lab. [Recovery policy](BACKUP-B2.md#recovery-credentials-and-object-lock)
+
 ### Object Lock drill checkpoint
+
+The drill is on hold. Resume with synthetic data when VELAR reassesses Object Lock.
 
 - [x] Create a separate private B2 lab bucket, `velar-object-lock-lab-20261119-a7f2`. The Backblaze console confirmed one-day default retention on 19 November 2026. Production Object Lock was shown as disabled during the inspection.
 - [x] Rehearse locally with Restic 0.16.4 and two synthetic snapshots. `forget`, `prune`, data integrity checks and both byte-for-byte restores passed.
@@ -78,4 +88,4 @@ python infra/test_b2_object_lock.py velar-object-lock-lab-20261119-a7f2 --consol
 If Restic is outside `PATH`, add `--restic` followed by the path to the Restic 0.16.4 executable. Keep the checkboxes below open until the live run passes.
 
 - [ ] Back up two generations of synthetic data. Confirm that Restic removes its active locks and that B2 records hide markers. Run `forget --keep-last 1`, then `prune --max-unused 0`. Run `check --read-data` and verify a restore of the retained snapshot byte for byte.
-- [ ] Confirm that the forgotten snapshot and at least one pruned data pack are hidden and that their uploaded versions remain protected. Retrieve the required historical versions by ID, reconstruct the pre-prune repository in a separate local directory, and use Restic to verify and restore the old snapshot byte for byte. Record the live results before deciding whether to revisit production Object Lock.
+- [ ] Confirm that the forgotten snapshot and at least one pruned data pack are hidden and that their uploaded versions remain protected. Retrieve the required historical versions by ID, reconstruct the pre-prune repository in a separate local directory, and use Restic to verify and restore the old snapshot byte for byte. Record the live results before any production rollout.

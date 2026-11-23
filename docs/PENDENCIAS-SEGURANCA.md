@@ -32,7 +32,7 @@ significa implantação em produção. Riscos residuais continuam registrados.
 
 **SEC-03, recuperação direta em 18/11:** o PC e o Ubuntu limpo restauraram PostgreSQL, SQLite, site e API de leads do snapshot B2 `c013cfa5`, com SHA-256 aprovado, portal isolado e um lead fictício persistido por HTTPS de laboratório. No Ubuntu limpo, o portal usou uma senha recriada para `velar_auth`. A recuperação das credenciais de produção e a troca e reversão de DNS/TLS público numa origem separada seguem pendentes. [Evidência](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo)
 
-- **Recuperação completa:** o backup B2 e a restauração direta em Ubuntu limpo passaram. Permanecem abertas a recuperação das credenciais de produção e a troca e reversão de DNS/TLS público. O Object Lock segue desabilitado.
+- **Recuperação completa:** o backup B2 e a restauração direta em Ubuntu limpo passaram. Permanecem abertas a recuperação das credenciais de produção e a troca e reversão de DNS/TLS público. Em 23/11, o Object Lock foi adiado. **Uso interno da VELAR. Informação privada sobre a proteção de dados de clientes.** A rotina prioriza backup diário e restauração testada. As credenciais de recuperação B2 e Restic ficam no cofre fora da VPS. Reavaliar Object Lock quando o atendimento a clientes depender desses dados. [Orientação de recuperação](BACKUP-B2.md#recovery-credentials-and-object-lock)
 - **GitHub:** plano elegível para proteção obrigatória de branch privada.
 - **Wazuh:** host permanente com capacidade adequada e administração privada.
 - **Cloudflare:** sessão autenticada para conferir e homologar as políticas da zona. O sucesso HTTP não comprova opções do painel.

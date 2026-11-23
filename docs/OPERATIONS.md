@@ -36,4 +36,7 @@ This disables the dedicated firewall unit and removes its table. Do not use duri
 The initial continuity update replaced `index.html` and added `continuity.css` after checking the prior index hash. Later on 17 November, the manually triggered workflow published static release `44138016819-1` with its own rollback manifest. A read-only check on 18 November confirmed the release was active and Nginx matched its baseline. Use the workflow runbook for the active release and the historical record for the initial manual update. [Deploy and rollback](../deploy/README.md) · [Release evidence](STATIC-RELEASE-20261117.md)
 
 ## Backup limitations
+
+**VELAR internal use only. Private information about protecting customer data.** Review the [off-VPS credential and Object Lock policy](BACKUP-B2.md#recovery-credentials-and-object-lock) for the current backup routine and the criteria for reassessing immutability.
+
 The external Restic/B2 copy is the recovery source if the VPS is lost. The rehearsal restored PostgreSQL, SQLite, the portal, the site and leads directly from B2 in a clean Ubuntu guest and verified local HTTPS. Production credential recovery, public DNS/TLS cutover and rollback on a separate origin, and external alert delivery remain open. [Recovery procedure](BACKUP-B2.md) · [Recovery evidence](RECOVERY-VALIDATION.md)
