@@ -25,6 +25,12 @@
 - Adicionar verificações HTTP da aplicação e do Fail2ban.
 - Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS. Próximos passos: alertas externos e central Wazuh permanente e independente do PC.
 
+### Wazuh · recuperação do Kali e migração 24×7
+
+- [x] **23/11/2026:** a raiz do Kali ficou em modo somente leitura no boot e bloqueou o Docker. Após reaplicar a montagem e iniciar o runtime e os contêineres existentes, o Agent da VPS voltou a ficar ativo no Manager. Um evento novo de SSH autorizado foi localizado no Indexer pelo hash. [Retomada da central](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
+- [ ] **Central permanente:** selecionar uma segunda VPS com Ubuntu 24.04 LTS, 4 vCPU, 8 GiB de RAM e pelo menos 50 GB de disco. As opções mensais consultadas custam R$ 72,44 a R$ 102,90. Seleção do provedor e autorização de contratação pendentes. [Cotações](CONTINUOUS-MONITORING.md#cotação-da-segunda-vps)
+- [ ] Validar a central por rede privada com agente de teste, migrar o agente da VELAR com rollback preparado e comprovar ingestão, alerta no celular e restauração do backup da central. O aceite da operação 24×7 exige um ensaio com Kali e PC desligados. [Plano de migração](CONTINUOUS-MONITORING.md#plano-executável-após-disponibilizar-o-host)
+
 ## Fase 05 · Backup e recuperação — em andamento
 - Dumps locais automáticos do PostgreSQL e snapshots consistentes do SQLite de leads.
 - Validar a restauração do PostgreSQL em banco temporário separado.

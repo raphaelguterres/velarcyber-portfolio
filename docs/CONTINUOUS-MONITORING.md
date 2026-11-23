@@ -1,6 +1,6 @@
 # VELAR — Monitoramento privado independente do PC
 
-**Responsável:** Raphael Guterres. **SEC-06.** Revisão em 16/11/2026, 21:57 BRT.
+**Responsável:** Raphael Guterres. **SEC-06.** Inventário de 16/11/2026, 21h57 BRT. Atualização de 23/11/2026.
 
 ## Decisão baseada no inventário
 
@@ -25,6 +25,24 @@ não uma garantia de retenção para o volume real da VELAR. A VPS do site tem c
 de 2 GiB e já hospeda produção. Decidi não instalar a central completa nesse host.
 Não foi contratado ou provisionado recurso pago.
 
+## Retomada da central no Kali
+
+Em 23/11/2026, o túnel SSH privado voltou quando a VM do Kali foi ligada. O Docker ficou indisponível porque o `containerd` encontrou a raiz ext4 em modo somente leitura. O contador de erros do ext4 estava em zero na checagem. A configuração de montagem existente foi reaplicada e o Docker iniciou. Os contêineres existentes do Manager, do Indexer e do Dashboard voltaram a operar.
+
+A VPS registrou confirmação da central às **14h28min55s BRT**, e o Manager reportou o agente da VELAR como ativo. Uma nova autenticação SSH autorizada gerou um evento que foi localizado no Indexer pelo hash da mensagem de origem. A retomada foi comprovada nessa inicialização. A partida automática depois de outro boot do Kali segue por verificar.
+
+## Cotação da segunda VPS
+
+Preços públicos consultados em **23/11/2026**, em reais, para a central Wazuh autogerenciada. A seleção do provedor e a contratação aguardam aprovação.
+
+| Plano | Recursos anunciados | Preço anunciado e condições |
+| --- | --- | --- |
+| [Meteor Cloud VPS Xeon 8 GB](https://meteorcloud.com.br/vps) | São Paulo, 4 vCPU, 8 GB de RAM e 128 GB NVMe | **R$ 72,44/mês**, mensal sem fidelidade. Incluir o backup próprio da central no orçamento. |
+| [Hospede Aqui Cloud 8G](https://hospedeaqui.cloud/contratar/vps) | São Paulo, 8 vCPU, 8 GB de RAM e 160 GB de disco | **R$ 102,90/mês**, mensal sem fidelidade. O provedor anuncia renovação pelo mesmo valor no mesmo ciclo e backup diário no Linux mediante ativação. |
+| [Hostinger KVM 4](https://www.hostinger.com/br/servidor-vps) | Opção de região no Brasil, 4 vCPU, 16 GB de RAM e 200 GB NVMe | **R$ 1.439,76 por 24 meses**, equivalente a R$ 59,99/mês. Renovação automática anunciada de **R$ 149,99/mês** por mais 24 meses, total de R$ 3.599,76. |
+
+Antes da seleção, reconfirmar região, preço final, cobrança dos adicionais e procedimento de recuperação. Orçar backup independente da central e verificar sua restauração.
+
 ## Arquitetura proposta
 
 ```mermaid
@@ -40,8 +58,7 @@ flowchart TD
   M --> C
 ```
 
-O host permanente deve ter capacidade, atualização e backup próprios. Manager,
-Indexer e Dashboard permanecem privados. A API administrativa, o Indexer e o
+A opção planejada é uma VPS dedicada à central com Ubuntu 24.04 LTS e os recursos de referência acima. O host terá capacidade, atualizações e backup próprios. Manager, Indexer e Dashboard terão acesso privado. A API administrativa, o Indexer e o
 Dashboard não devem publicar portas para a internet. O transporte de eventos deve
 ser permitido somente entre os hosts autorizados. A escolha entre rede privada
 do provedor e VPN precisa considerar também o acesso do operador pelo celular.
@@ -51,26 +68,22 @@ do provedor e VPN precisa considerar também o acesso do operador pelo celular.
 | Etapa | Ação | Evidência esperada |
 | --- | --- | --- |
 | 1. Preparar | Inventariar SO, CPU, RAM, disco, NTP e rede privada; registrar versões e hashes | Capacidade e escuta de portas documentadas, sem segredos |
-| 2. Implantar | Fixar versões compatíveis; proteger credenciais/certificados; configurar volumes, limites e backup | Configuração reproduzível e healthchecks locais |
-| 3. Migrar | Exportar regras e configurações aprovadas; tratar chaves de agentes por canal protegido; validar Agent 006 | `connected`/Active e ACK recente no destino correto |
-| 4. Ingerir | Gerar eventos sintéticos 200/502 e serviço autorizado; testar rotação e restart | Correspondência origem/Manager/Indexer, sem dados privados |
-| 5. Alertar | Configurar canal com autenticação e testar entrega efetiva no celular | ID/horário de envio e confirmação de recebimento; nenhuma credencial na evidência |
-| 6. Independência | Desligar o Kali/PC após confirmar destino novo; observar uma janela acordada | Ingestão e alerta continuam; sonda detecta atraso real e recuperação |
-| 7. Recuperar | Parar apenas a central de teste, observar spool/sonda e restaurar | Falha visível fora da central; recuperação medida sem depender do Indexer |
+| 2. Implantar | Fixar versões compatíveis, sincronizar relógio, proteger credenciais e certificados e configurar volumes, início automático e backup | Configuração reproduzível e saúde confirmada após reinício do novo host |
+| 3. Ensaiar | Ligar um agente de teste independente pela rede privada e gerar um evento benigno | Evento correlacionado na origem, no Manager e no Indexer |
+| 4. Migrar | Preservar a configuração anterior e a chave do agente em cofre. Levar as regras e configurações aprovadas para a VELAR e trocar o destino do agente em janela controlada | Agente ativo no destino correto, ACK recente e novo evento indexado |
+| 5. Alertar | Configurar a sonda independente e testar envio e recuperação pelo canal móvel | Horário de envio e confirmação de recebimento |
+| 6. Verificar independência | Desligar o Kali e o PC após confirmar a central nova. Observar ingestão, sonda e alertas por 24 horas | Eventos e alertas chegam durante o período com o Kali e o PC desligados |
+| 7. Recuperar | Ensaiar a indisponibilidade em ambiente de teste e restaurar uma cópia do backup da central | Alerta fora da central durante a falha e restauração verificada |
 
-Antes do passo 6, registrar a configuração anterior do Agent e o endpoint de
-retorno. Em caso de falha, restaurar apenas essa configuração e confirmar ACK.
-Não remover o Manager antigo nem seus dados até passar a janela de observação e
-validar backup. Reinscrição de agente deve evitar dois agentes com a mesma chave
-ativos simultaneamente.
+Antes da troca de destino, registrar a configuração anterior e manter o Kali disponível para rollback. Em caso de falha, restaurar a configuração anterior do agente, confirmar o ACK e verificar a ingestão no Kali. Preservar os dados da central antiga até concluir a janela de observação e a restauração de teste. Usar uma identidade própria para o agente de teste.
 
 ## Sinais mínimos e limites operacionais
 
 | Sinal | Regra inicial proposta | Estado nesta rodada |
 | --- | --- | --- |
 | Heartbeat da sonda | Alerta por `checked_at` vencido, com janela baseada no intervalo real | Validar implantação fora do PC |
-| Conectividade do Agent | Perda de ACK/estado disconnected | Connected observado; continuidade pendente |
-| Pipeline de eventos | Evento sintético periódico e idade do último resultado | Ensaio pontual já realizado; execução contínua pendente |
+| Conectividade do Agent | Perda de ACK ou estado `disconnected` | Retomada validada em 23/11. Operação independente pendente. |
+| Pipeline de eventos | Evento sintético periódico e idade do último resultado | Evento novo confirmado no Indexer do Kali em 23/11. Execução contínua pendente. |
 | Saúde pública | HTTPS válido, status esperado e conteúdo mínimo | GET público 200 confirmado |
 | Indexer | Saúde local/privada, capacidade e idade de ingestão | Não expor credencial de consulta ou porta pública |
 | Recursos | Memória/disco/filas e retenção | Definir limiares após medir volume |
@@ -83,11 +96,7 @@ recuperação para evitar alertas repetidos sem contexto.
 
 ## Aceite e bloqueio explícito
 
-SEC-06 encerra quando a central e a sonda funcionarem fora do PC, com acesso
-privado, evidência de ingestão/alerta durante desligamento do Kali e restauração
-testada. Nesta revisão, faltam um host permanente com recursos adequados e sua
-conectividade privada. A preparação documental está concluída; monitoramento
-24×7 ainda não foi implementado.
+SEC-06 encerra quando a central e a sonda funcionarem fora do PC, com acesso privado, ingestão e alertas comprovados com Kali e PC desligados e restauração do backup da central testada. Em 23/11, a operação foi retomada no Kali. A implantação independente aguarda seleção e aprovação da segunda VPS.
 
 Referências internas: [modelo de ameaças](THREAT-MODEL.md),
 [runbook de backup](BACKUP-B2.md),

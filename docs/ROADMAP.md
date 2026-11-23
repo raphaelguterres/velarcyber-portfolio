@@ -27,6 +27,12 @@ See the [security dashboard](PENDENCIAS-SEGURANCA.md) for priorities, blockers a
 - Add application HTTP checks and Fail2ban checks.
 - Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS. Next: external alerts and independent permanent Wazuh infrastructure.
 
+### Wazuh · Kali recovery and 24/7 migration
+
+- [x] **23 November 2026:** Kali booted with its root filesystem read-only, which prevented Docker from starting. Reapplying the mount configuration and starting the runtime and existing containers restored the VPS agent's active connection to the Manager. A new authorized SSH event was matched by hash in the Indexer. [Recovery record](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
+- [ ] **Permanent central deployment:** select a second VPS with Ubuntu 24.04 LTS, 4 vCPUs, 8 GiB of RAM and at least 50 GB of disk. The reviewed monthly offers range from BRL 72.44 to BRL 102.90. Provider selection and purchase approval are pending. [Quotes](CONTINUOUS-MONITORING.md#cotação-da-segunda-vps)
+- [ ] Validate the private central deployment with a test agent, move the VELAR agent with rollback ready, and prove event ingestion, mobile alert delivery and restore of the central backup. Acceptance requires a rehearsal with Kali and the PC powered off. [Migration plan](CONTINUOUS-MONITORING.md#plano-executável-após-disponibilizar-o-host)
+
 ## Phase 05 · Backup and recovery — in progress
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.
 - Validate PostgreSQL restore in separate temporary database.
