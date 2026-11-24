@@ -18,7 +18,7 @@ The [security dashboard](PENDENCIAS-SEGURANCA.md) has 6 of its 10 criteria compl
 ### Remaining operational work
 
 1. **Full VPS recovery.** Validate the long-term B2 key pair in the vault and make the exact portal release artifact available off the VPS. Rebuild services on another origin with operational credentials and measure end-to-end recovery time and data loss. [Runbook](DNS-TLS-RECOVERY.md#credenciais-para-uma-recuperação-de-produção)
-2. **Zabbix continuity.** Validate an isolated restore of its dedicated database and configuration, and define and test startup after reboot. On 23 November, the three containers were running with `restart=no`. Confirm both ntfy problem and recovery notifications on the operator's phone, and correct the alert and gauge associated with the default `Zabbix server` host. [Checklist and evidence](SECURITY.md#security-validation-checklist)
+2. **Zabbix continuity.** The dedicated database passed an isolated on-demand restore on 23 November. Add it to the recurring backup and restore a retained copy with the required configuration before testing startup after reboot. Confirm both ntfy problem and recovery notifications on the operator's phone and correct the alert and gauge associated with the default `Zabbix server` host. [Checklist and evidence](OPERATIONS.md#zabbix-database-backup-and-restore)
 3. **Cloudflare edge.** Review Full (strict), WAF rules, DNSSEC and Authenticated Origin Pulls in an authenticated session. Record what is verified and rehearse changes before applying them. [Edge review](EDGE-REVIEW.md)
 4. **Portal readiness for a real pilot.** Require MFA for the VELAR team, review account recovery and session revocation, validate private evidence handling, and complete the return-for-correction and new retest flow on the VPS using synthetic customers. [Private portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#7-critérios-obrigatórios-para-produção)
 
@@ -47,6 +47,14 @@ The [security dashboard](PENDENCIAS-SEGURANCA.md) has 6 of its 10 criteria compl
 - Maintain the public HTTPS and Fail2ban service checks. The 23 November Zabbix sample confirmed the service was active.
 - Caddy/SSH detection, rotation and admin authorization validated. Sanitized production logs and the private portal were deployed and accepted on the VPS.
 - The operator confirmed UptimeRobot outage and recovery emails on the phone in isolated tests on 19 November 2026. Zabbix received VPS metrics and backup freshness data. Zabbix delivered to the ntfy topic in a controlled test. Receipt on the phone remains pending. [Operational checkpoint](#operational-checkpoint--23-november-2026)
+
+### Zabbix continuity checks
+
+- [x] On 23 November, verify SHA-256 and restore a custom-format dump of the dedicated Zabbix database into isolated PostgreSQL 17. The schema version, 230 public tables and counts for four configuration tables matched the source. The production stack stayed up, and the temporary resources were removed. [Restore procedure](OPERATIONS.md#zabbix-database-backup-and-restore)
+- [ ] Add the dedicated Zabbix database to the recurring backup and restore a retained copy with the required configuration. The latest local backup finalized at 03:27 BRT on 23 November contained neither a dedicated artifact nor the Zabbix database in the PostgreSQL cluster dump.
+- [ ] After verifying the recurring backup, define and test Zabbix startup after a host reboot.
+- [ ] Confirm receipt of both ntfy problem and recovery notifications on the operator's phone.
+- [ ] Correct the alert and gauge associated with the default `Zabbix server` host.
 
 ### Wazuh · Kali recovery and 24/7 migration
 

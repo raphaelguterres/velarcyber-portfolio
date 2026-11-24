@@ -1,0 +1,27 @@
+# MCP de Operações da VELAR
+
+| Ferramenta | Resultado |
+| --- | --- |
+| `verificar_disponibilidade_site` | Consulta a página inicial e o relatório demonstrativo em `velarcyber.com`. Registra horário UTC, código HTTP, presença do título e duração da consulta. |
+| `listar_pendencias_roadmap` | Lê as caixas `[ ]` de `docs/ROADMAP.md` com a seção e a linha de cada item. |
+
+O servidor roda localmente por `stdio`, sob demanda, com ferramentas de leitura. A consulta de disponibilidade usa HTTPS com validação de certificado e considera redirecionamento, resposta diferente de HTTP 200 e título inesperado uma falha da verificação. Problemas de rede ou tempo limite são inconclusivos sobre a disponibilidade do site.
+
+## Instalação no Codex para Windows
+
+Na raiz do projeto, com Python 3.11 ou superior:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r .\infra\requirements-mcp-operacoes.txt
+$pythonVelarMcp = (Resolve-Path .\.venv\Scripts\python.exe).Path
+$servidorVelarMcp = (Resolve-Path .\infra\velar_operacoes_mcp.py).Path
+codex mcp add velar-operacoes -- $pythonVelarMcp $servidorVelarMcp
+codex mcp get velar-operacoes
+```
+
+Em uma sessão que carregue a configuração, peça **“Verifique o site da VELAR e liste as pendências do roadmap.”**
+
+## Execução agendada
+
+A partir da raiz, execute `.\.venv\Scripts\python.exe .\infra\run_velar_operacoes.py`. O comando inicia o servidor local via `stdio`, chama as duas ferramentas e retorna JSON. O código de saída é zero quando as páginas estão saudáveis e o roadmap pôde ser lido. Em caso de falha, consulte os estados no JSON ou a saída de erro do processo.

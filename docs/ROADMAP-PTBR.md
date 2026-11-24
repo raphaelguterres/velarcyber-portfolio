@@ -16,7 +16,7 @@ O [painel de segurança](PENDENCIAS-SEGURANCA.md) tem 6 dos 10 critérios conclu
 ### Próximas pendências operacionais
 
 1. **Recuperação completa da VPS.** Validar o par B2 de longo prazo do cofre e disponibilizar o artefato exato do portal fora da VPS. Reconstruir os serviços em outra origem com credenciais operacionais e medir o tempo e a perda de dados ponta a ponta. [Runbook](DNS-TLS-RECOVERY.md#credenciais-para-uma-recuperação-de-produção)
-2. **Continuidade do Zabbix.** Validar backup e restauração isolada do banco dedicado e da configuração. Definir e testar a partida após reboot. Em 23/11, os três contêineres estavam em execução com `restart=no`. Confirmar o recebimento de problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Checklist e evidências](SECURITY.md#security-validation-checklist)
+2. **Continuidade do Zabbix.** O banco dedicado passou na restauração isolada sob demanda em 23/11. Incluir o banco no backup recorrente e restaurar uma cópia retida com a configuração necessária antes de testar a partida após reboot. Confirmar problema e recuperação do ntfy no celular e corrigir o alerta e o medidor associados ao host padrão `Zabbix server`. [Procedimento e evidência](OPERATIONS.md#zabbix-database-backup-and-restore)
 3. **Borda Cloudflare.** Fazer a revisão autenticada de Full (strict), regras WAF, DNSSEC e Authenticated Origin Pulls. Registrar as configurações verificadas e homologar mudanças antes de aplicá-las. [Revisão de borda](EDGE-REVIEW.md)
 4. **Portal antes de um piloto real.** Exigir MFA para a equipe VELAR, revisar recuperação de conta e revogação de sessões, validar evidências privadas e concluir na VPS o ciclo de devolução para correção e novo reteste com clientes fictícios. [Roadmap privado do portal](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md#7-critérios-obrigatórios-para-produção)
 
@@ -45,6 +45,14 @@ O [painel de segurança](PENDENCIAS-SEGURANCA.md) tem 6 dos 10 critérios conclu
 - Manter as verificações de HTTPS público e do estado do Fail2ban. A amostra do Zabbix de 23/11 confirmou o serviço ativo.
 - Detecção de Caddy/SSH, rotação e autorização administrativa validadas. Logs sanitizados e portal privado publicados e aceitos na VPS.
 - O operador confirmou no celular os e-mails de queda e recuperação do UptimeRobot em testes isolados de 19/11/2026. O Zabbix recebeu métricas da VPS e recência dos backups. O Zabbix entregou ao tópico ntfy no teste controlado, com o recebimento no celular pendente. [Ponto de controle](#ponto-de-controle-operacional--23112026)
+
+### Continuidade do Zabbix
+
+- [x] Em 23/11, verificar o SHA-256 e restaurar um dump do banco dedicado em PostgreSQL 17 isolado. A versão do esquema, as 230 tabelas públicas e as contagens de quatro tabelas de configuração conferiram com a origem. O ambiente de produção seguiu em execução e os recursos temporários foram removidos. [Procedimento](OPERATIONS.md#zabbix-database-backup-and-restore)
+- [ ] Incluir o banco dedicado do Zabbix na rotina e restaurar uma cópia retida com a configuração necessária. No backup local concluído às 03h27 de 23/11, o manifesto não listava um artefato do Zabbix e o dump PostgreSQL não incluía o banco dedicado.
+- [ ] Após validar o backup recorrente, definir e testar a partida do Zabbix após o reboot da VPS.
+- [ ] Confirmar no celular do operador o recebimento de problema e recuperação pelo ntfy.
+- [ ] Corrigir o alerta e o medidor associados ao host padrão `Zabbix server`.
 
 ### Wazuh · recuperação do Kali e migração 24×7
 

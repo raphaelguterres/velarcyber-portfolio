@@ -24,6 +24,14 @@ curl -I --resolve velarcyber.com:443:127.0.0.1 https://velarcyber.com
 ## Private SOC dashboard
 Bound only to `127.0.0.1:8765`. Connect through authorized SSH local port forwarding. Never publish this port.
 
+## Zabbix database backup and restore
+
+Check available memory and disk space before testing. Identify the database service in the dedicated Zabbix Compose project and create a custom-format `pg_dump` in a private temporary directory. Verify the SHA-256 checksum and restore with `pg_restore --exit-on-error --single-transaction` using the source PostgreSQL image, a temporary volume, resource limits, no network and no published ports.
+
+Compare the required and optional schema versions, the number of public tables and row counts for `hosts`, `items`, `triggers` and `users` against the source. Confirm production container IDs and start times, check the public website and remove the temporary resources.
+
+On 23 November 2026, this exercise passed. The restored database had 230 public tables and all four counts matched. The recurrent local backup finalized at 03:27 BRT contained six artifacts and no dedicated Zabbix database or schema. Add the dedicated database to the recurring backup workflow and restore a retained copy with the required configuration before testing automatic startup. The [roadmap](ROADMAP.md#zabbix-continuity-checks) tracks the outstanding work.
+
 ## Emergency firewall recovery
 From the independent authorized VPS console, if necessary:
 ```bash

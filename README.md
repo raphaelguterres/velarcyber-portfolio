@@ -39,6 +39,10 @@ Na VELAR, acesso restrito e mudanças verificadas reduzem a chance de incidentes
 
 O site é publicado somente por comando manual na `main`, com conta de deploy dedicada, testes, validação HTTP e cópia para rollback. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e a [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) da release `44138016819-1` passaram. Evidências, limites e próximos passos estão no [roadmap em português](docs/ROADMAP-PTBR.md) e no [painel de segurança](docs/PENDENCIAS-SEGURANCA.md).
 
+## MCP de operações
+
+O [MCP local](infra/MCP-OPERACOES.md) verifica o HTTPS do site e do relatório público e lista as caixas abertas do roadmap. O cliente permite chamar as duas ferramentas em uma execução agendada.
+
 ## Local preview
 ```bash
 cd site
