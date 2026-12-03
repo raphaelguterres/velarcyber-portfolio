@@ -11,7 +11,11 @@ x-hardening: &hardening
 services:
   website:
     <<: *hardening
-    image: docker.io/library/nginx:1.30.6-alpine-slim@sha256:e2355aa95529a7999dad94ddcb45a8768abf6fb0b204c93b1a3ffce477d7b893
+    image: ${VELAR_NGINX_IMAGE:-${COMPOSE_PROJECT_NAME:-velar-sprint01}-nginx:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx-patched
+    pull_policy: never
     entrypoint: ["nginx"]
     command: ["-g", "daemon off;"]
     tmpfs:
@@ -22,7 +26,11 @@ services:
 
   proxy:
     <<: *hardening
-    image: ${VELAR_CADDY_IMAGE:-ghcr.io/raphaelguterres/velar-caddy-sec001@sha256:3e4d00e6e1a764114247163b4079090ebc2d72b2fcbe40b98b20650fe0df046d}
+    image: ${VELAR_CADDY_IMAGE:-${COMPOSE_PROJECT_NAME:-velar-sprint01}-caddy:local}
+    build:
+      context: .
+      dockerfile: Dockerfile.caddy-patched
+    pull_policy: never
     command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
     depends_on:
       - website

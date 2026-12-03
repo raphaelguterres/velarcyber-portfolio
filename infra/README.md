@@ -17,8 +17,8 @@ Run from the repository root on Linux or WSL with Docker Compose v2, Bash and cu
 bash infra/test-sprint01.sh
 ```
 
-The test validates the Compose model, runs `nginx -t` and `caddy validate`
-with the pinned runtime images, then starts both containers. It checks
+The test builds the images defined in the Compose model, validates both
+server configurations, and starts the containers from those local builds. It checks
 that only Caddy publishes a host port (an ephemeral IPv4 loopback port),
 that the proxy serves the exact checked-in homepage with security headers,
 and that a missing path returns 404. The script removes its test
@@ -31,7 +31,9 @@ TLS, Cloudflare and the contact form backend are outside the lab scope.
 The PR workflow runs the same test on a hosted runner without deployment
 credentials.
 
-The runnable manifest uses official image index digests from
-[Docker Hub Nginx](https://hub.docker.com/layers/library/nginx/1.30.6-alpine-slim/images/sha256-ad9dfc1e587169b5eaa810deae98c9c33a588fbc1482396f62eb712efed5df98)
-and [Docker Hub Caddy](https://hub.docker.com/layers/library/caddy/2-alpine/).
-Update each tag and digest together and rerun the lab to review the update.
+The Sprint 01 Compose model uses local builds from `Dockerfile.nginx-patched`
+and `Dockerfile.caddy-patched`. Both Dockerfiles pin their base images by
+digest and their patched runtime packages by version. GitHub Actions builds
+the images once for the DevSecOps gate, then uses the checksummed image
+archive for the Trivy scan and the HTTP tests. The production VPS release
+uses a separate workflow.
