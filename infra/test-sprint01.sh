@@ -5,6 +5,16 @@ infra_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 compose=(docker compose --project-name "velar-sprint01-$$" --env-file /dev/null -f "$infra_dir/compose.sprint01.yml")
 
 "${compose[@]}" config --quiet
+case "$#:${1-}" in
+    0:) "${compose[@]}" build ;;
+    1:--no-build)
+        images=$("${compose[@]}" config --images)
+        while IFS= read -r image; do
+            docker image inspect "$image" >/dev/null
+        done <<< "$images"
+        ;;
+    *) printf 'Usage: %s [--no-build]\n' "$0" >&2; exit 2 ;;
+esac
 cleanup() {
     status=$?
     if (( status != 0 )); then
@@ -16,7 +26,7 @@ trap cleanup EXIT
 
 "${compose[@]}" run --rm --no-deps website -t
 "${compose[@]}" run --rm --no-deps proxy caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
-"${compose[@]}" up -d
+"${compose[@]}" up --no-build -d
 endpoint=$("${compose[@]}" port proxy 8080)
 [[ "$endpoint" == 127.0.0.1:* ]]
 [[ -z $("${compose[@]}" port website 8080 2>/dev/null || true) ]]
