@@ -75,7 +75,27 @@ jobs:
       - name: Build and verify the runtime packages
         run: |
           set -euo pipefail
-          docker compose --env-file /dev/null -f infra/compose.sprint01.yml build
+          compose=(docker compose --env-file /dev/null -f infra/compose.sprint01.yml)
+          "${compose[@]}" config --format json > "$RUNNER_TEMP/sprint01-compose.json"
+          python3 - "$RUNNER_TEMP/sprint01-compose.json" <<'PY'
+          import json
+          import re
+          import sys
+          from pathlib import Path
+
+          model = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          for service in model["services"].values():
+              build = service["build"]
+              dockerfile = Path(build["context"]) / build.get("dockerfile", "Dockerfile")
+              for line in dockerfile.read_text(encoding="utf-8").splitlines():
+                  if re.match(r"^\s*FROM\s+", line, re.IGNORECASE) and not re.match(
+                      r"^\s*FROM\s+(?:--platform=\S+\s+)?\S+@sha256:[a-f0-9]{64}(?:\s|$)",
+                      line,
+                      re.IGNORECASE,
+                  ):
+                      raise SystemExit(f"{dockerfile}: FROM must use a SHA-256 digest")
+          PY
+          "${compose[@]}" build
           output="$RUNNER_TEMP/sprint01-images"
           mkdir "$output"
           printf '### Built image IDs and runtime packages\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
