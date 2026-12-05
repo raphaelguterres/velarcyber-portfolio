@@ -1,5 +1,7 @@
 # VELAR Cyber | Diário de engenharia de segurança
 
+**Revisão documental de 05/12/2026.** Em 02/12, horário de Brasília, o PR #21 foi integrado à `main` para corrigir as imagens do CI do Sprint 01. Em 05/12, o reboot autorizado confirmou a recuperação automática do Zabbix, com uma leitura nova no Escritório em 77 s após o boot. [CI](DEVSECOPS.md) · [Case de continuidade](CASE-CONTINUIDADE-ZABBIX.md)
+
 Este diário registra decisões, testes e pendências por etapa. O site é público.
 O repositório de trabalho e os links de PR e CI são privados. A seção «Caso para
 portfólio» pode ser compartilhada como texto independente.

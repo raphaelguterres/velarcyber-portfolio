@@ -1,5 +1,7 @@
 # Sprint 03 | Telemetria, detecção e resposta
 
+**Revisão documental de 05/12/2026.** O Zabbix retomou automaticamente a coleta após o reboot autorizado de 05/12. O Grafana Cloud consulta os `429` do formulário em produção. O alerta SSH via Alloy foi validado com dados fictícios em 03/12 e a coleta contínua na VPS está pendente. A última evidência de 02/12 para a central Wazuh registrou `pending`. [Operação Zabbix](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Piloto Grafana](../infra/grafana-telemetry-pilot/README.md) · [Central Wazuh](CONTINUOUS-MONITORING.md)
+
 ## Fluxo de eventos
 
 - **Laboratório:** Caddy → arquivo JSON de acesso com permissão 0600 → leitura contínua no container. Nginx fica atrás do proxy.

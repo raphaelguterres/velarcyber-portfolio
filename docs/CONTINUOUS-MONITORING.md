@@ -1,5 +1,7 @@
 # VELAR — Monitoramento privado independente do PC
 
+**Revisão documental de 05/12/2026.** Após a retirada do Kali do PC, a checagem de 02/12 encontrou o `wazuh-agent` ativo, com conexão `pending` e sem `last_ack`. SEC-06 segue aberto até comprovar entrega ao Manager, indexação e operação independente do PC. [Roadmap](ROADMAP-PTBR.md#pendências-do-escritório)
+
 **Responsável:** Raphael Guterres. **SEC-06.** Inventário de 16/11/2026, 21h57 BRT. Atualização de 23/11/2026.
 
 ## Decisão baseada no inventário

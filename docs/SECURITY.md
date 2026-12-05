@@ -1,6 +1,79 @@
 # Blue Team Security Baseline
 
-**VELAR internal use only. Private security documentation about protecting customer data.**
+**Documentation reviewed 5 December 2026.** The Office received a fresh Zabbix reading 77 seconds after the authorized reboot. The B2 Object Lock trial passed in the lab, and PR #21 merged the Sprint 01 CI image correction. See the [security status](SECURITY-STATUS.md) for remaining acceptance criteria.
+
+Historical production evidence as of 2026-11-12; local review on 2026-11-17. **Not a pentest or security certification.**
+
+## Evidence checkpoint — 2026-11-27
+
+This documentation review reconciles dated production observations, isolated
+test results and the status of draft changes.
+
+- The 23 November B2 restore verified six SHA-256 hashes and the PostgreSQL, SQLite, portal, website and lead API checks on an isolated Ubuntu guest. SEC-03 still requires a validated long-term B2 credential pair, the exact portal artifact and a timed rebuild on a separate origin using operational credentials. [SEC-03 status](https://github.com/raphaelguterres/velarcyber-website/blob/main/docs/PENDENCIAS-SEGURANCA.md) · [Restore evidence](https://github.com/raphaelguterres/velarcyber-website/blob/main/docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
+- The 25 November Zabbix restore verified SHA-256, 230 public tables and four row counts. Draft PR #16 carries that result. Acceptance of the independent operator's retest still requires the original result and internal operator record. [Recovery procedure](../infra/MCP-ZABBIX-RECOVERY.md#reteste-por-outro-operador) · [Draft PR #16](https://github.com/raphaelguterres/velarcyber-website/pull/16)
+- In isolated staging, a Cloudflare Worker returned `429` for `POST /api/lead` before the API and SQLite. Native rate limiting in a separate Cloudflare zone and origin mTLS validation remain open. [Application evidence](M2-FLUXO-FORMULARIO-AVALIACAO.md#diagnóstico-do-1101-e-reteste-com-prontidão) · [Open controls](REVISAO-PENDENCIAS-ESCRITORIO.md)
+- Trivy and the DevSecOps gate passed on the Nginx update in draft PR #16. The pull request awaits human review. [GitHub Actions run](https://github.com/raphaelguterres/velarcyber-website/actions/runs/46004195353)
+
+See the [security status](SECURITY-STATUS.md) and [roadmap](ROADMAP.md) for evidence and remaining acceptance criteria.
+
+## Local source review - 2026-11-17
+
+See [SECURITY-STATUS.md](SECURITY-STATUS.md) for the item-by-item tracker.
+Local source review is not a fresh production audit. No VPS, Cloudflare or
+GitHub configuration was changed or certified by this review. Historical
+controls below must not be represented as newly tested.
+
+## Historically verified safeguards - 2026-11-12
+- Cloudflare path: HTTP 200; direct-origin request for official hostname: HTTP 403.
+- TLS on origin and reverse proxy; source access controlled in Caddy.
+- Dedicated SSH administrator with key, SSH root login and password authentication disabled.
+- Persistent nftables input guard active and enabled; rollback tested, independent console access confirmed by operator. A full reboot persistence test has not been performed.
+- Fail2ban SSH jail monitored, 5 attempts per 10 minutes, 60-minute bans.
+- Static website: non-root, read-only Nginx with dropped capabilities and resource constraints.
+- Caddy and client portal PID limits applied; portal already uses user node, cap-drop ALL, no-new-privileges.
+- Database is on Docker internal network; application-facing ports remain in loopback.
+- Backups: PostgreSQL logical export, consistent SQLite lead backup, website and selected configs; integrity via SHA-256.
+- Isolated PostgreSQL import verified matching 13 application tables and record counts at test time.
+- 12-check health monitoring and private incident dashboard running on VPS.
+
+### Firewall and SSH check on 2 December 2026
+
+The read-only VPS check confirmed that `velar-firewall.service` was enabled and successfully loaded the host guard after the 1 December reboot. The nftables input chain was present with explicit drop rules. Fail2ban was active and its nftables chain was present. Effective SSH settings allowed public-key authentication and disabled password authentication and direct root login. This records service startup and loaded rules. It covers the check from the host itself.
+
+## Historical prioritized gaps - 2026-11-12
+1. **High — Offsite backup**: Restic + Backblaze B2 prepared but not configured with credentials; disaster recovery still depends on VPS-local backup.
+2. **High — Origin authentication**: Cloudflare Authenticated Origin Pulls not enabled; IP restrictions alone are not mTLS.
+3. **High — SOC independence**: Wazuh central Manager still depends on SSH forwarding to a separate/lab environment.
+4. **Medium — Authentication client IP**: Better Auth logged a client-IP fallback; trusted-proxy configuration and controlled test pending.
+5. **Medium — Docker**: Caddy isolation/capabilities and PostgreSQL hardening remain under review.
+6. **Medium — External notifications**: Email dispatcher staged; provider SMTP credentials and test still pending.
+7. **Medium — Recovery**: Full VPS reboot and end-to-end recovery rehearsal not completed.
+8. **Medium — Edge controls**: WAF custom rules, DNSSEC and Full(strict) policy need confirmation in Cloudflare dashboard.
+9. **Medium — Supply chain**: Pinned image digests, dependency scans, secret scanning and CI gates pending.
+
+## Production validation checklist - pending fresh evidence
+```text
+[ ] Secrets and customer data absent from repository
+[ ] Changes reviewed, tests repeatable and rollback ready
+[ ] HTML/CSS/JS and lead API return expected responses
+[ ] Cloudflare traffic succeeds and origin bypass is refused
+[ ] SSH access and independent recovery route available
+[ ] Database, portal and SOC ports not exposed publicly
+[ ] Backups recent and offsite restore tested
+[ ] Fail2ban, Wazuh and incident monitoring healthy
+```
+
+Public writing and screenshots must be sanitized: no credentials, raw logs, personal information or customer identifiers.
+
+## Validation note — 2026-11-12 (PostgreSQL/Caddy review)
+- Applied a 128-PID limit to the production PostgreSQL 17 container with `docker update`; verified `pg_isready`, portal HTTP 200 and public site HTTP 200 without restart.
+- PostgreSQL exposes no host port and attaches to internal Docker networking, but `listen_addresses=*` within the container and `ssl=off` were observed. Evaluate authenticated east-west traffic, Docker membership and internal TLS requirements before changing these settings.
+- Caddy uses host networking and persistent certificate volumes. Capability and user changes must be rehearsed in parallel, including TLS issuance/renewal, before replacing the live proxy.
+- These changes are runtime-level where applicable. Update deployment manifests before future container recreation to avoid configuration drift.
+
+## Published production evidence from November
+
+The following observations retain their original verification dates.
 
 ## Production review - 2026-11-18 (BRT)
 
@@ -26,30 +99,6 @@ The current dashboard tracks remaining work. The historical baseline below was o
 
 Evidence-backed implementation record, as of 2026-11-12. **Not a pentest or security certification.**
 
-## Verified safeguards
-- Cloudflare path: HTTP 200; direct-origin request for official hostname: HTTP 403.
-- TLS on origin and reverse proxy; source access controlled in Caddy.
-- Dedicated SSH administrator with key, SSH root login and password authentication disabled.
-- Persistent nftables input guard active and enabled; rollback tested, independent console access confirmed by operator. A full reboot persistence test has not been performed.
-- Fail2ban SSH jail monitored, 5 attempts per 10 minutes, 60-minute bans.
-- Static website: non-root, read-only Nginx with dropped capabilities and resource constraints.
-- Caddy and client portal PID limits applied; portal already uses user node, cap-drop ALL, no-new-privileges.
-- Database is on Docker internal network; application-facing ports remain in loopback.
-- Backups: PostgreSQL logical export, consistent SQLite lead backup, website and selected configs; integrity via SHA-256.
-- Isolated PostgreSQL import verified matching 13 application tables and record counts at test time.
-- 12-check health monitoring and private incident dashboard running on VPS.
-
-## Historical prioritized gaps - 2026-11-12
-1. **High — Offsite backup**: On 12 November the VPS-local backup was the recovery source. Encrypted offsite backups and an isolated restore were subsequently verified. [Recovery evidence](RECOVERY-VALIDATION.md)
-2. **High — Origin authentication**: Cloudflare Authenticated Origin Pulls not enabled; IP restrictions alone are not mTLS.
-3. **High — SOC independence**: Wazuh central Manager still depends on SSH forwarding to a separate/lab environment.
-4. **Medium — Authentication client IP**: Better Auth logged a client-IP fallback; trusted-proxy configuration and controlled test pending.
-5. **Medium — Docker**: Caddy isolation/capabilities and PostgreSQL hardening remain under review.
-6. **Medium — External notifications**: Email dispatcher staged; provider SMTP credentials and test still pending.
-7. **Medium — Recovery**: Full VPS reboot and end-to-end recovery rehearsal not completed.
-8. **Medium — Edge controls**: WAF custom rules, DNSSEC and Full(strict) policy need confirmation in Cloudflare dashboard.
-9. **Medium — Supply chain**: Pinned image digests, dependency scans, secret scanning and CI gates pending.
-
 ## Security validation checklist
 
 Evidence reviewed on 23 November 2026 (BRT). Checked items refer to the dated observation or release. Repeat time-sensitive checks before relying on them for a new release.
@@ -71,9 +120,3 @@ Evidence reviewed on 23 November 2026 (BRT). Checked items refer to the dated ob
   - [x] The Wazuh agent reconnected to the Kali Manager on 23 November. The VPS recorded a new ACK at 14:28:55 BRT, and a new authorized SSH event from the VPS was matched by hash in the Indexer. This validates delivery through the current Kali central deployment. The independent 24/7 deployment is deferred. [Kali recovery and verification](CONTINUOUS-MONITORING.md#retomada-da-central-no-kali)
 
 Public writing and screenshots must be sanitized: no credentials, raw logs, personal information or customer identifiers.
-
-## Validation note — 2026-11-12 (PostgreSQL/Caddy review)
-- Applied a 128-PID limit to the production PostgreSQL 17 container with `docker update`; verified `pg_isready`, portal HTTP 200 and public site HTTP 200 without restart.
-- PostgreSQL exposes no host port and attaches to internal Docker networking, but `listen_addresses=*` within the container and `ssl=off` were observed. Evaluate authenticated east-west traffic, Docker membership and internal TLS requirements before changing these settings.
-- Caddy uses host networking and persistent certificate volumes. Capability and user changes must be rehearsed in parallel, including TLS issuance/renewal, before replacing the live proxy.
-- These changes are runtime-level where applicable. Update deployment manifests before future container recreation to avoid configuration drift.

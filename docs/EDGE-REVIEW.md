@@ -1,5 +1,7 @@
 # VELAR — Revisão da borda e autenticação da origem
 
+**Revisão documental de 05/12/2026.** Às 03h32 de Brasília, a home e o relatório público responderam HTTP 200. O mTLS da origem e a regra nativa de rate limiting em zona separada continuam pendentes. O Grafana consulta os `429` do formulário em modo de leitura. [Controle de segurança](SECURITY-STATUS.md) · [Roadmap](ROADMAP-PTBR.md)
+
 **Responsável:** Raphael Guterres. **SEC-10.** 16/11/2026, 21:57 BRT
 (17/11/2026, 00:57 UTC). Revisão somente leitura, com GETs normais e inspeção do
 Caddyfile em execução. Não houve alteração de DNS, WAF, TLS, firewall ou rotas.

@@ -1,5 +1,7 @@
 # SEC-02 — Homologação e troca controlada do Caddy
 
+**Revisão documental de 05/12/2026.** A promoção descrita neste runbook é a do SEC-02. A integração do PR #21 em 02/12, horário de Brasília, atualizou o build e o scan do CI do Sprint 01. [CI e escopo](DEVSECOPS.md)
+
 Responsável: Raphael Guterres, VELAR. Registro iniciado em 16/11/2026 BRT.
 O caso de vulnerabilidade permanece em [VELAR-SEC-001](VELAR-SEC-001.md).
 
@@ -18,7 +20,7 @@ permanente no proxy público é uma mudança separada.
 
 ## Ferramenta e limites
 
-[`deploy/caddy_candidate.py`](../deploy/caddy_candidate.py) roda como root na VPS.
+[`deploy/caddy_candidate.py`](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/deploy/caddy_candidate.py) roda como root na VPS.
 Ela não recebe token de registry. O operador transfere por SSH o arquivo Docker
 exportado pelo CI privado, junto aos valores de checksum, image ID e digest
 registrados pela mesma execução.

@@ -1,5 +1,7 @@
 # Por que segurança e backup precisam caminhar juntos
 
+**Revisão documental de 05/12/2026.** Em 05/12, a VELAR verificou a partida automática do Zabbix em um reboot autorizado. O restore isolado de 25/11 e o aceite da reconstrução integral possuem evidências e critérios próprios. [Case Zabbix](CASE-CONTINUIDADE-ZABBIX.md) · [Validação SEC-03](RECOVERY-VALIDATION.md)
+
 Uma aplicação sustenta atendimento, dados e decisões. Uma falha de acesso, configuração ou código pode interromper esse trabalho. Controles preventivos reduzem a chance e o alcance de um incidente; backups recuperáveis reduzem a perda de dados e ajudam a retomar a operação.
 
 ## Três perguntas para qualquer aplicação

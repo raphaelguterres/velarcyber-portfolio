@@ -1,6 +1,24 @@
 # Histórico técnico da VELAR
 
+**Revisão documental de 05/12/2026.**
+
 As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi observado e aponta para o registro do ensaio ou da mudança.
+
+## 05/12/2026
+
+| Área | Atualização e resultado | Evidência |
+| --- | --- | --- |
+| Continuidade | Em reboot autorizado, a unidade iniciou o Zabbix com os contêineres e o volume existentes. A unidade terminou em cerca de 40 s, o Escritório recebeu uma leitura em 77 s e o Agent 2 enviou amostra em 90 s. | [Manutenção](docs/OPERATIONS.md#5-december-2026-automatic-startup-result) |
+| Verificação em leitura | Home e relatório HTTP 200 às 03h32 BRT. A cópia com o banco do Zabbix, capturada às 03h26 BRT, estava dentro do limite de 36 horas. | [Roadmap](docs/ROADMAP-PTBR.md) · [MCP de recuperação](infra/MCP-ZABBIX-RECOVERY.md) |
+
+## 03/12/2026
+
+- O alerta SSH do Grafana passou em homologação com 12 eventos fictícios e voltou a Normal. A coleta contínua da VPS permanece em aberto. [Piloto Grafana](infra/grafana-telemetry-pilot/README.md#piloto-de-alerta-de-autenticação-ssh)
+
+## 02/12/2026
+
+- O PR #21 foi integrado à `main` às 23h22 BRT. A mudança atualiza o build e o scan das imagens do CI do Sprint 01. O gate DevSecOps do PR #19 passou após a integração. [PR #21](https://github.com/raphaelguterres/velarcyber-website/pull/21) · [Gate do PR #19](https://github.com/raphaelguterres/velarcyber-website/actions/runs/47019168974)
+- O ensaio de Object Lock em B2 recuperou cinco objetos protegidos no bucket de laboratório. [Runbook B2](docs/BACKUP-B2.md#object-lock-compatibility)
 
 ## 23/11/2026
 

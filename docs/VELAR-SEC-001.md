@@ -1,5 +1,7 @@
 # VELAR-SEC-001 — Correção da dependência do proxy Caddy
 
+**Revisão documental de 05/12/2026.** Este caso registra a correção de novembro. Os achados OpenSSL de dezembro e a correção do CI do Sprint 01 estão no [roadmap](ROADMAP.md#phase-06--application--supply-chain-security--pending).
+
 | Campo | Registro |
 | --- | --- |
 | Responsável | Raphael Guterres — VELAR |
@@ -114,6 +116,6 @@ plano GitHub; os PRs foram revisados e integrados respeitando os checks.
 - [Build e transporte privado](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43992573304)
 - [Gate aprovado no SHA 90fb559](https://github.com/raphaelguterres/velarcyber-website/actions/runs/43993750632)
 - [Advisory Go GO-2026-6860](https://pkg.go.dev/vuln/GO-2026-6860)
-- [Dockerfile da candidata](../infra/Dockerfile.caddy-patched)
+- [Dockerfile da candidata](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/infra/Dockerfile.caddy-patched)
 - [Identidade de imagem no containerd](https://github.com/containerd/nerdctl/blob/main/docs/command-reference.md)
 - [Dashboard de segurança](PENDENCIAS-SEGURANCA.md)
