@@ -1,0 +1,129 @@
+{
+  "execution": "local_synthetic",
+  "executed_at_utc": "2026-12-07T01:48:57+00:00",
+  "duckdb_kql_version": "1.1.4",
+  "duckdb_version": "2.0.1",
+  "query_sha256_utf8_lf": "d1a70c177dd46afd3a12f2366a3ddde6379ed192f063e0972cad6096251b9362",
+  "passed": 7,
+  "cases": [
+    {
+      "scenario": "normal",
+      "expected": {
+        "Failures": 0,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      },
+      "actual": {
+        "Failures": 0,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      }
+    },
+    {
+      "scenario": "abaixo-do-limiar",
+      "expected": {
+        "Failures": 2,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      },
+      "actual": {
+        "Failures": 2,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      }
+    },
+    {
+      "scenario": "disparo",
+      "expected": {
+        "Failures": 3,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": true,
+        "CollectorGap": false
+      },
+      "actual": {
+        "Failures": 3,
+        "Successes": 1,
+        "Heartbeats": 1,
+        "Burst": true,
+        "CollectorGap": false
+      }
+    },
+    {
+      "scenario": "recuperacao",
+      "expected": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      },
+      "actual": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      }
+    },
+    {
+      "scenario": "perda-de-sinal",
+      "expected": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 0,
+        "Burst": false,
+        "CollectorGap": true
+      },
+      "actual": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 0,
+        "Burst": false,
+        "CollectorGap": true
+      }
+    },
+    {
+      "scenario": "sinal-restaurado",
+      "expected": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      },
+      "actual": {
+        "Failures": 0,
+        "Successes": 0,
+        "Heartbeats": 1,
+        "Burst": false,
+        "CollectorGap": false
+      }
+    },
+    {
+      "scenario": "coexistencia",
+      "expected": {
+        "Failures": 3,
+        "Successes": 1,
+        "Heartbeats": 0,
+        "Burst": true,
+        "CollectorGap": true
+      },
+      "actual": {
+        "Failures": 3,
+        "Successes": 1,
+        "Heartbeats": 0,
+        "Burst": true,
+        "CollectorGap": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+title: Falha de autenticação SSH sanitizada da VELAR
+id: a25c7ed8-e8f6-4cb2-a547-3dae58bdc4ad
+status: test
+description: >-
+  Seleciona falhas de autenticação no fluxo normalizado do laboratório da VELAR.
+  Os campos job, environment e event são do evento sanitizado, com mapeamento
+  para a fonte do backend de destino.
+logsource:
+  product: linux
+  service: velar_ssh_sanitized
+detection:
+  selection:
+    job: velar-ssh-journal
+    environment: homologation
+    event: ssh_auth_failure
+  condition: selection

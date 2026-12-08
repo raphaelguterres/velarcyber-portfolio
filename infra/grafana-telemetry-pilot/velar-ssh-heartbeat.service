@@ -1,0 +1,14 @@
+[Unit]
+Description=Report that SSH is active through the journal telemetry path
+Requisite=ssh.service
+After=ssh.service
+
+[Service]
+Type=oneshot
+DynamicUser=yes
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+StandardOutput=journal
+StandardError=journal
+ExecStart=/usr/bin/printf "event=collector_heartbeat\n"

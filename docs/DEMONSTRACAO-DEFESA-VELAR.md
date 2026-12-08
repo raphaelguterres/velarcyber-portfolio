@@ -1,6 +1,6 @@
 # VELAR Cyber · Demonstração de defesa
 
-**Revisão documental de 05/12/2026.** A checagem pública das 03h32 de Brasília confirmou HTTP 200 na home e no relatório. A tabela identifica o ambiente de cada evidência.
+**Revisão documental de 08/12/2026.** Na checagem pública de 05/12 às 03h32 de Brasília, a home e o relatório responderam HTTP 200. A tabela identifica o ambiente de cada evidência. [Trajetória e evidências](ROADMAP-HISTORICO.md)
 
 ## Ver Grafana e Zabbix ao mesmo tempo
 
@@ -20,6 +20,7 @@ Nos Destaques, mantenha o post da VELAR e use um vídeo curto para mostrar o Gra
 | Alerta de SSH no Grafana | Homologação | O Alloy enviou 12 eventos fictícios. O alerta disparou com três falhas e voltou a Normal com zero cinco minutos depois. A coleta contínua de SSH segue pendente. |
 | Recuperação do Zabbix | Produção, reinício autorizado | A partida automática terminou em cerca de 40 segundos. O Escritório recebeu uma leitura nova em 77 segundos. [Case de continuidade](CASE-CONTINUIDADE-ZABBIX.md) |
 | Restauração da cópia do Zabbix | Teste isolado executado pela VELAR | Restauração concluída em 22,82 s, com SHA-256, 230 tabelas públicas e quatro contagens conferidas. [Registro do resultado](CASE-CONTINUIDADE-ZABBIX.md#resultados) |
+| Ingestão no Microsoft Sentinel | Workspace Azure isolado | Um heartbeat sintético foi consultado no Log Analytics 7min36s após o HTTP `204`, com `EventId` preservado. O disparo agendado continua em aberto. [Evidência do ensaio](ROADMAP-HISTORICO.md#sentinel-em-0812) |
 
 ## Próxima verificação de criptografia
 

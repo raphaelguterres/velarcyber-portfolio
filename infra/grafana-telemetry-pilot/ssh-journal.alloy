@@ -1,0 +1,108 @@
+// Use a dedicated Alloy instance and Loki credential for this pipeline.
+loki.relabel "velar_ssh_units" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__systemd_unit"]
+    target_label  = "source_unit"
+  }
+}
+
+loki.source.journal "velar_ssh" {
+  matches       = "_SYSTEMD_UNIT=ssh.service"
+  max_age       = "5m"
+  relabel_rules = loki.relabel.velar_ssh_units.rules
+  forward_to    = [loki.process.velar_ssh.receiver]
+}
+
+loki.source.journal "velar_sshd" {
+  matches       = "_SYSTEMD_UNIT=sshd.service"
+  max_age       = "5m"
+  relabel_rules = loki.relabel.velar_ssh_units.rules
+  forward_to    = [loki.process.velar_ssh.receiver]
+}
+
+loki.source.journal "velar_ssh_heartbeat" {
+  matches       = "_SYSTEMD_UNIT=velar-ssh-heartbeat.service"
+  max_age       = "5m"
+  relabel_rules = loki.relabel.velar_ssh_units.rules
+  forward_to    = [loki.process.velar_ssh.receiver]
+}
+
+loki.process "velar_ssh" {
+  stage.static_labels {
+    values = {
+      job         = "velar-ssh-journal",
+      environment = sys.env("VELAR_GRAFANA_SSH_ENVIRONMENT"),
+    }
+  }
+
+  stage.match {
+    selector = `{job="velar-ssh-journal",source_unit!~"ssh(d)?[.]service|velar-ssh-heartbeat[.]service"}`
+    action   = "drop"
+  }
+
+  // Apply an input allowlist before replacing the full message with a constant.
+  stage.match {
+    selector = `{source_unit=~"ssh(d)?[.]service"} !~ "^(Failed|Accepted) (publickey|password|keyboard-interactive/pam) for [^\\r\\n]+$"`
+    action   = "drop"
+  }
+
+  stage.match {
+    selector = `{source_unit=~"ssh(d)?[.]service"} |~ "^Failed "`
+
+    stage.template {
+      source   = "sanitized"
+      template = "event=ssh_auth_failure"
+    }
+
+    stage.output {
+      source = "sanitized"
+    }
+  }
+
+  stage.match {
+    selector = `{source_unit=~"ssh(d)?[.]service"} |~ "^Accepted "`
+
+    stage.template {
+      source   = "sanitized"
+      template = "event=ssh_auth_success"
+    }
+
+    stage.output {
+      source = "sanitized"
+    }
+  }
+
+  stage.match {
+    selector = `{source_unit="velar-ssh-heartbeat.service"} !~ "^event=collector_heartbeat$"`
+    action   = "drop"
+  }
+
+  stage.match {
+    selector = `{job="velar-ssh-journal"} !~ "^event=(ssh_auth_failure|ssh_auth_success|collector_heartbeat)$"`
+    action   = "drop"
+  }
+
+  stage.match {
+    selector = `{job="velar-ssh-journal",environment=""}`
+    action   = "drop"
+  }
+
+  stage.label_keep {
+    values = ["job", "environment"]
+  }
+
+  forward_to = [loki.write.velar_ssh.receiver]
+}
+
+loki.write "velar_ssh" {
+  endpoint {
+    url = sys.env("VELAR_GRAFANA_LOKI_URL")
+
+    basic_auth {
+      username      = sys.env("VELAR_GRAFANA_LOKI_INSTANCE")
+      password_file = sys.env("CREDENTIALS_DIRECTORY") + "/loki-token"
+    }
+  }
+}

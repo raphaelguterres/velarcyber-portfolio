@@ -1,10 +1,12 @@
 # VELAR — Security Engineering Trajectory
 
-**Documentation reviewed 5 December 2026.**
+**Documentation reviewed 8 December 2026.**
 
-The [Portuguese roadmap](ROADMAP-PTBR.md) summarizes the checkpoint opened on 30 November 2026, with evidence through 5 December. The phases below feed the Office and operations MCP. [Security status](SECURITY-STATUS.md) · [Operational evidence and acceptance](REVISAO-PENDENCIAS-ESCRITORIO.md)
+The [Portuguese roadmap](ROADMAP-PTBR.md) summarizes the checkpoint opened on 30 November 2026, with evidence through 8 December. The phases below feed the Office and operations MCP. [Security status](SECURITY-STATUS.md) · [Operational evidence and acceptance](REVISAO-PENDENCIAS-ESCRITORIO.md)
 
 Public case studies and operational dashboards use verifiable results from identified environments. Show unavailable data explicitly. Keep synthetic inputs in isolated tests and label the test environment and inputs when publishing measured results. Publish sanitized evidence without exposing customer data or credentials.
+
+[Project timeline from the production baseline to the Sentinel lab](ROADMAP-HISTORICO.md)
 
 ## Operational checkpoint — 30 November 2026
 
@@ -82,6 +84,15 @@ Public case studies and operational dashboards use verifiable results from ident
 - [ ] Confirm both public HTTPS test notifications from 18 November on the operator's device. The ntfy topic recorded problem and recovery. The operator had not confirmed a complete pair as of 26 November 2026. [Delivery evidence](REVISAO-PENDENCIAS-ESCRITORIO.md#detecção-e-recuperação)
 - [x] Verify detection and recovery from a controlled failure. A separate HTTPS test host recorded problem and recovery, and an isolated backup-age exercise recorded both events while production backup status remained `ok`. [Evidence and scope](REVISAO-PENDENCIAS-ESCRITORIO.md#detecção-e-recuperação).
 - Next: verify the remaining device deliveries and monitored VPS acceptance, and resume independent Wazuh infrastructure when the 24/7 requirement justifies it.
+
+- [x] Exercise SSH detection in KQL with synthetic events. On 6 December 2026, all seven local cases passed, including burst, recovery, loss of signal, and concurrent burst and loss of signal. [Lab results](../infra/grafana-telemetry-pilot/siem/README.md#ensaio-kql-de-06122026)
+- [x] Validate the Sentinel SSH exporter against a local mock API. On 7 December 2026, eleven exporter tests passed, covering connection failure, bounded retry, uncertain delivery without replay, and persistent UTC daily quotas. The full SIEM suite passed 27 tests. [HTTP test results](../infra/grafana-telemetry-pilot/siem/README.md#exportador-de-eventos-ssh)
+- [x] Carry a stable opaque `EventId` from the journal input through the exporter, DCR transformation and destination schema. On 7 December 2026, the loopback test preserved the batch on HTTP `429`, and local KQL returned zero detections for two unique failures plus a copy, one for three unique failures, and zero after a later replay. All 44 SIEM tests passed. [Integration evidence](../infra/grafana-telemetry-pilot/siem/README.md#eventid-estável-da-origem-ao-esquema)
+- [x] Run the synthetic KQL cases interactively in an isolated Sentinel workspace. On 8 December 2026, Azure for Students was active and Sentinel Logs returned the expected results for seven state scenarios and 18 burst evaluations across eight scenarios. [Interactive workspace evidence](../infra/grafana-telemetry-pilot/siem/README.md#validação-interativa-no-workspace-isolado-do-sentinel)
+- [x] Provision the isolated Analytics table and Direct data collection rule for the versioned SSH stream. On 8 December 2026, both Azure resources reached `Succeeded` in Brazil South. The Sentinel trial covered up to 10 GB/day and Azure Education showed US$0.00 for the month after provisioning. [Acceptance procedure](RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel) · [Trial coverage](https://learn.microsoft.com/en-us/azure/sentinel/billing#free-trial)
+- [x] Confirm synthetic ingestion and persistence through the versioned lab stream. On 8 December 2026, one 207-byte heartbeat received HTTP `204` at 18:13:54 UTC. The DCR reported one received row and zero drops or transformation errors. Log Analytics showed the row at 18:21:30 UTC, 7m36s after acceptance, with the original `EventId`, source timestamp `18:13:49`, ingestion timestamp `18:20:13` and `_BilledSize` of 132 bytes. The temporary DCR role assignment, credential and active Entra identity objects were removed and checked. Azure Education displayed R$0.00 for the month. [First-ingest latency](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/tutorial-logs-ingestion-code#troubleshooting)
+- [ ] Validate scheduled alert creation, recovery and replay behavior for a persisted SSH burst. On 8 December 2026, the inline KQL preview counted three unique failures. The persisted-heartbeat rule returned one matching row in its preflight and was configured with a five-minute interval and one-hour lookback. It was enabled at 18:25:29 UTC and the observation ended at 18:42:19 UTC with zero matching alerts in `SecurityAlert`. The Rule runs pane reports a 90-minute delay after a run completes. All three test rules were confirmed disabled and Azure Education displayed R$0.00 at the final check. [Acceptance procedure](RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel) · [Sentinel scheduling](https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview) · [Rule runs](https://learn.microsoft.com/en-us/azure/sentinel/monitor-optimize-analytics-rule-execution)
+- [ ] Validate continuous delivery of sanitized VPS SSH events to a dedicated production workspace after staging acceptance. Confirm fields, evaluation delay, alert ownership, budget, and rollback. [Sentinel production readiness](SENTINEL-PRODUCAO.md)
 
 ## Phase 05 · Backup and recovery — urgent
 - Local automated dumps of PostgreSQL and consistent SQLite lead snapshots.

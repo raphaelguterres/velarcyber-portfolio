@@ -91,3 +91,60 @@ A regra de homologação avalia a cada minuto e dispara a partir de três falhas
 Em 03/12/2026, o Alloy encaminhou cinco eventos de teste para um destino local e descartou duas entradas fora do formato. No Loki isolado, a consulta retornou zero com coleta ativa, três falhas na janela, zero após a recuperação e nenhuma série sem sinal. O Grafana isolado registrou `NoData`, Normal, disparo e recuperação.
 
 No Grafana Cloud, o Alloy enviou 12 eventos fictícios e encerrou com código zero. A primeira avaliação registrou `NoData` às 16h15min40s. O histórico mostrou disparo com três falhas às 16h25min40s e retorno a Normal com zero às 16h30min40s, horário de Brasília. O coletor de homologação foi encerrado ao final. A coleta contínua e o envio de eventos reais da VPS seguem pendentes. [Histórico da regra](https://<stack-privado>.grafana.net/alerting/grafana/fg66qlopj72m8f/view?tab=history)
+
+### Coleta contínua de SSH pelo journal
+
+O [coletor candidato](ssh-journal.alloy) lê os registros das unidades do SSH e do serviço de [sinal de atividade](velar-ssh-heartbeat.service). O [timer](velar-ssh-heartbeat.timer) solicita o sinal a cada minuto. O systemd exige que `ssh.service` já esteja ativo para emitir o sinal, sem iniciar ou reiniciar o SSH. Em sistemas que usam `sshd.service`, ajuste a dependência do sinal para a unidade confirmada. As leituras usam seletores exatos por unidade, com o mesmo processamento e destino Loki. O Alloy substitui a mensagem inteira por uma constante local e mantém só os rótulos `job` e `environment`. Entradas como `Invalid user` ficam fora da contagem para evitar somá-las a um `Failed password` posterior da mesma tentativa. [Leitura do journal no Alloy](https://grafana.com/docs/alloy/latest/reference/components/loki/loki.source.journal/) · [Processamento local](https://grafana.com/docs/alloy/latest/reference/components/loki/loki.process/)
+
+Para validar o candidato, use uma instância dedicada do Alloy com acesso de leitura ao journal, destino Loki controlado, credencial só de escrita fora do Git e `VELAR_GRAFANA_SSH_ENVIRONMENT=homologation`. Confira se as unidades reais do serviço correspondem aos filtros e use um diretório de estado dedicado e persistente para o cursor.
+
+A [unidade candidata do Alloy](velar-ssh-alloy.service) usa uma conta dinâmica sem login e recebe acesso de leitura pelo grupo `systemd-journal`. Esse grupo dá acesso ao journal do sistema. Os seletores do Alloy limitam quais unidades entram na coleta e os estágios de processamento limitam o que sai para o Loki. A unidade reserva a porta 12355 no loopback, desativa relatórios de uso e mantém o cursor em um diretório próprio. O arquivo `collector.env` contém o destino, a instância e o ambiente. O token fica em arquivo separado, acessível ao administrador. O systemd disponibiliza uma cópia para a conta de serviço em `CREDENTIALS_DIRECTORY`. Para ensaio fora do systemd, aponte essa variável para o diretório de teste que contém `loki-token`. [Credenciais do systemd](https://freedesktop.org/software/systemd/man/latest/systemd.exec.html#LoadCredential=) · [Autenticação do Loki](https://grafana.com/docs/alloy/latest/reference/components/loki/loki.write/#basic_auth)
+
+```logql
+sum(count_over_time({job="velar-ssh-journal", environment="homologation"} |= "event=ssh_auth_failure" [5m]))
+or
+(
+  0 * sum(count_over_time({job="velar-ssh-journal", environment="homologation"} |= "event=collector_heartbeat" [5m]))
+)
+```
+
+Além da regra de três falhas em cinco minutos, use uma regra de ausência de sinal. Ela deve avisar separadamente se não houver `collector_heartbeat` por cinco minutos, inclusive quando ainda houver alguma falha de SSH na janela.
+
+```logql
+absent_over_time({job="velar-ssh-journal", environment="homologation"} |= "event=collector_heartbeat" [5m])
+```
+
+1. Confirme zero falhas com sinal recente. Injete eventos sintéticos no journal de homologação e compare três falhas contabilizadas com uma autenticação aceita e entradas fora do formato.
+2. Confirme o disparo, a volta a zero após a janela e a ausência de dados após pausar o sinal no laboratório. Registre os horários e verifique se o Loki reteve apenas os eventos sanitizados.
+3. Antes de ativar na VPS, valide a leitura com a conta do coletor e confirme o escopo do destino. Após aprovação, confira um evento real autorizado, meça a latência até o alerta e documente a triagem. A reversão é parar o timer e a instância dedicada do Alloy.
+
+**Ensaio de 06/12/2026 às 22h10 de Brasília.** No Linux local isolado, Alloy 1.22.0 leu eventos sintéticos do journal e enviou ao Loki 3.7.0. A rodada confirmou zero com sinal ativo, três falhas, uma autenticação aceita e seis mensagens descartadas. A consulta mostrou apenas as mensagens sanitizadas e os rótulos previstos ou gerados pelo Loki. O intervalo observado entre o início da emissão das falhas e a primeira consulta com as três foi de 1,40 s.
+
+Consultas com uma janela acelerada de cinco segundos confirmaram retorno a zero, ausência de série e o sinal de perda de coleta. O ensaio mediu ingestão e consulta. A avaliação agendada desta fonte e a coleta de eventos reais da VPS permanecem em aberto. Na primeira tentativa de contagem, entradas idênticas após a sanitização e com o mesmo timestamp apareceram como uma só no Loki. O ensaio final usou amostras com horários distintos.
+
+**Pré-checagem da VPS em 06/12/2026 às 22h16 de Brasília.** `ssh.service` e `ssh.socket` estavam ativos. A conta de operação existente conectou pelo SSH, mas a consulta ao journal foi recusada por falta de permissão. O binário, o serviço e a conta do Alloy ainda não existiam na VPS. A amostra de RAM disponível foi de 980 MiB. A leitura da fonte e o consumo do coletor precisam ser validados durante um piloto autorizado.
+
+**Conta de serviço validada no laboratório às 22h21.** O systemd iniciou o Alloy sem root com a conta dinâmica, o grupo de leitura e uma credencial fictícia carregada de arquivo. A consulta confirmou três falhas e uma autenticação aceita no journal de teste. O sinal de atividade foi recebido, a contagem voltou a zero na janela acelerada e a regra de ausência distinguiu a perda do sinal. A primeira consulta que encontrou as três falhas chegou cerca de 1,42 s após o início da emissão no laboratório. A revisão da unidade passou em `systemd-analyze verify`.
+
+### Piloto temporário na VPS em 06/12/2026
+
+O piloto usou Alloy 1.22.0 com SHA-256 conferido contra a publicação oficial. A instância rodou sem root, com a conta dinâmica e a leitura do journal, e ficou limitada a 90 segundos. O primeiro ensaio na VPS confirmou um novo login autorizado no receptor privado local em 659 ms.
+
+Na rodada com o Grafana Cloud, a primeira tentativa de emitir o sinal falhou porque a conta dinâmica não conseguia consultar o barramento do systemd. A dependência foi transferida para `Requisite=ssh.service`, de modo que o próprio systemd verifica o estado da unidade SSH. O reteste confirmou os dois registros previstos, sem IP, usuário ou mensagem bruta.
+
+| Evidência | Resultado |
+| --- | --- |
+| Sinal de atividade e autenticação autorizada | 22h33min52s de Brasília no Grafana Explore, no stream `job=velar-ssh-journal`, `environment=vps-pilot` |
+| Ingestão do Grafana Cloud | HTTP 204, dois registros aceitos |
+| Tempo do login até a cópia capturada no receptor local | 932 ms para a amostra da rodada com o Grafana |
+| Recursos | Pico de aproximadamente 144 MiB de RAM no coletor |
+| Encerramento | Serviço temporário inativo, sem habilitação no boot. Token de escrita do ensaio revogado. |
+| Verificações do site | Home e relatório responderam HTTP 200 antes e depois da rodada com o Grafana. |
+
+O tempo de 932 ms mede a cópia local. A tela do Grafana confirmou a presença dos eventos, e o tempo até a avaliação agendada permanece em aberto. O piloto enviou uma autenticação bem-sucedida e um sinal. O disparo por falhas e a recuperação da nova regra devem ser ensaiados em um stream separado de homologação antes do monitoramento contínuo.
+
+O [runbook de detecção SSH](../../docs/RUNBOOK-DETECCAO-SSH.md) registra critérios de decisão, impacto, escalonamento, reversão e passagem de operação. O [laboratório SIEM](siem/README.md) reaproveita o contrato de eventos em KQL, SPL e Sigma com dados sintéticos.
+
+## Homologação no Microsoft Sentinel em 08/12
+
+O Log Analytics confirmou a primeira amostra sintética do coletor. A regra agendada continua em validação. [Resultados e limites](siem/README.md#ingestão-persistida-e-agendamento-em-08122026)

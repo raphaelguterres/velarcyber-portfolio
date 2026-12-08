@@ -5,6 +5,10 @@
 **Decisão em 2 de dezembro de 2026**  
 **Estado** — Ingestão de homologação verificada. A avaliação agendada da regra de produção para `429` passou no Grafana Cloud, inclusive após a rotação da credencial de leitura da Cloudflare. A nova credencial vence em 01/01/2027. Os avisos ficam no painel.
 
+## Estado em 08/12/2026
+
+O Zabbix cobre a VPS, os serviços e a saúde dos backups. A regra do Grafana Cloud que lê os HTTP `429` da Cloudflare tem um aceite próprio para qualquer transição. No laboratório Azure, a ingestão de um heartbeat sintético no Sentinel foi confirmada. A confirmação do disparo nativo e a coleta contínua da VPS estão em aberto. [Evidência e aceites](ROADMAP-HISTORICO.md#sentinel-em-0812) · [Plano do Sentinel](SENTINEL-PRODUCAO.md)
+
 ## Por que esta arquitetura
 
 A VPS atual roda o site e o Zabbix. Na leitura de 02/12, tinha 2 vCPU, cerca de 2 GiB de RAM total e cerca de 1 GiB disponível. Após a retirada da VM Kali, o agente Wazuh na VPS seguia ativo, com a conexão ao Manager em `pending` e sem confirmação de recebimento. A central completa em Docker pede 4 núcleos, 8 GB de RAM e 50 GB para imagens e dados. Uma proposta de segunda VPS por R$ 172/mês, informada pelo responsável, excede o teto de R$ 50/mês para esta etapa. [Plano anterior do SEC-06](CONTINUOUS-MONITORING.md) · [Requisitos do Wazuh](https://documentation.wazuh.com/current/deployment-options/docker/wazuh-container.html)

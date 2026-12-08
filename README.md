@@ -1,6 +1,6 @@
 # VELAR CYBER — Institutional Website
 
-**Documentation reviewed 5 December 2026.** Production observations and open acceptance criteria are summarized below.
+**Documentation reviewed 8 December 2026.** Production observations and open acceptance criteria are summarized below.
 
 **Private production source and defensive engineering documentation** for [velarcyber.com](https://velarcyber.com).
 
@@ -19,6 +19,14 @@ Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS
 The initial production baseline was observed on **2026-11-12**. The documentation records later observations by date and environment, including isolated restore, staging and CI evidence. On **5 December 2026**, the public homepage and report returned HTTP 200 at 03:32 BRT. The recurring Zabbix backup was within the 36-hour limit. The automatic startup test produced a fresh Office reading 77 seconds after boot. The operations checklist has four open items, and the security dashboard has six of ten controls complete. [Security status](docs/SECURITY-STATUS.md) · [Roadmap checkpoint](docs/ROADMAP-PTBR.md)
 
 Current operational references include the [technical changelog](CHANGELOG.md), the [security dashboard](docs/PENDENCIAS-SEGURANCA.md) and the separate [client portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md). The portal's published documentation records the tenant flows and the private administrative logs panel. The client area remains a demonstration.
+
+## Project timeline
+
+The [VELAR roadmap history](docs/ROADMAP-HISTORICO.md) begins with the 12 November production baseline and records the changes through the 8 December Sentinel lab.
+
+## Monitoring and detection
+
+Zabbix and the private Office cover VPS health, services and backup freshness. On 8 December, a synthetic SSH collector heartbeat was persisted in an isolated Microsoft Sentinel workspace. Log Analytics showed the original event ID and source timestamp 7m36s after API acceptance. The native scheduled alert and continuous VPS ingestion remain open. The Grafana Cloud rule for Cloudflare `429` has its own transition criteria. [Sentinel lab evidence](infra/grafana-telemetry-pilot/siem/README.md#ingestão-persistida-e-agendamento-em-08122026) · [Production readiness](docs/SENTINEL-PRODUCAO.md) · [Form telemetry proposal](docs/DECISAO-TELEMETRIA-GRAFANA.md)
 
 ## Engineering evidence
 
