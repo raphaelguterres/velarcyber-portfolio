@@ -1,0 +1,36 @@
+// Candidato para homologação com EventId opaco, estável e único por evento.
+// Configuração a validar no Sentinel: execução de 5 em 5 minutos, consulta dos
+// últimos 30 minutos e disparo quando houver pelo menos uma linha de resultado.
+// Avalie o sinal de atividade do coletor em uma regra separada.
+let evaluationEnd = bin(now(), 5m);
+let evaluationStart = evaluationEnd - 5m;
+let eventWindow = 5m;
+let maxIngestionDelay = 10m;
+let earliestEvent = evaluationStart - maxIngestionDelay - eventWindow;
+let observedFailures = VelarSshSanitized_CL
+| where TimeGenerated >= earliestEvent and TimeGenerated < evaluationEnd
+| where Job == "velar-ssh-journal" and Environment == "homologation"
+| where Event == "ssh_auth_failure" and isnotempty(EventId)
+| extend ArrivedAt = ingestion_time()
+| where ArrivedAt >= TimeGenerated and ArrivedAt <= TimeGenerated + maxIngestionDelay
+      and ArrivedAt < evaluationEnd
+| summarize FirstArrival = min(ArrivedAt), EventTime = min(TimeGenerated),
+            LastSourceTime = max(TimeGenerated) by Job, EventId
+| where EventTime == LastSourceTime
+| project Job, EventTime, FirstArrival;
+// A chegada atrasada de uma falha antiga pode completar uma janela cujo fim
+// já existia no balde anterior. Por isso todos os horários candidatos são usados.
+let anchors = observedFailures
+| where EventTime >= evaluationStart - maxIngestionDelay
+| distinct Job, EventTime
+| project Job, AnchorAt = EventTime, MatchBucket = bin(EventTime, eventWindow);
+// Uma janela de cinco minutos só intersecta o bloco do fim e o bloco anterior.
+anchors
+| union (anchors | extend MatchBucket = MatchBucket - eventWindow)
+| join kind=inner (observedFailures | extend MatchBucket = bin(EventTime, eventWindow)) on Job, MatchBucket
+| where EventTime > AnchorAt - eventWindow and EventTime <= AnchorAt
+| summarize Failures = count(), PreviousFailures = countif(FirstArrival < evaluationStart)
+            by AnchorAt
+| where Failures >= 3 and PreviousFailures < 3
+| top 1 by AnchorAt asc
+| project TimeGenerated = AnchorAt, WindowStart = AnchorAt - eventWindow, Failures, PreviousFailures
