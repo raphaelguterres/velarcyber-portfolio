@@ -2,6 +2,12 @@
 
 **12 de novembro a 8 de dezembro de 2026.** O primeiro marco verificável no GitHub é o registro da linha de base do site da VELAR em produção. A trajetória documenta como o projeto evoluiu da publicação do site para monitoramento, recuperação e detecção de segurança. Os horários abaixo são de Brasília. [Commit inicial](https://github.com/raphaelguterres/velarcyber-website/commit/5f9c841601e0374ba71fc300eea748accf23f418) · [Histórico técnico](../CHANGELOG.md)
 
+## Arquitetura de referência em 08/12
+
+![Diagrama da VPS da VELAR com o fluxo do site, o acesso privado, os backups externos e o laboratório Azure](img/velar-arquitetura-vps-2026-12-08.png)
+
+O diagrama registra a VPS da VELAR e os serviços externos em uso. A faixa Azure retrata o ensaio com dados sintéticos. [Arquitetura documentada](ARCHITECTURE.md)
+
 ## O caminho até aqui
 
 | Data | Marco e evidência |
@@ -22,6 +28,26 @@
 - **Ingestão comprovada.** A API recebeu um heartbeat sintético de 207 bytes e respondeu HTTP `204` às **15h13min54s**. A consulta encontrou a linha às **15h21min30s**, **7min36s** depois, com `EventId` e horário de origem preservados. O DCR registrou uma linha recebida, zero descartes e zero erros de transformação. [Evidência operacional](ROADMAP-PTBR.md#validação-de-detecção-no-sentinel)
 - **Disparo agendado em aberto.** A prévia KQL encontrou o heartbeat persistido. Entre **15h25min29s** e **15h42min19s**, a consulta a `SecurityAlert` encontrou zero alertas correspondentes à regra de teste. O painel informa que o histórico de execução pode aparecer 90 minutos após a conclusão de uma rodada. [Evidência do agendamento](ROADMAP-PTBR.md#validação-de-detecção-no-sentinel)
 - **Custo observado e reversão.** O Azure exibiu **R$ 0,00** na conferência final. As três regras de teste foram desabilitadas e a permissão, a credencial e a identidade temporárias foram removidas. O ensaio foi executado no Azure, sem acesso à VPS. [Registro do laboratório](ROADMAP-PTBR.md#validação-de-detecção-no-sentinel)
+
+## Operação de segurança para sites de clientes
+
+A arquitetura da VELAR serve de referência para uma operação gerenciada. O mesmo conjunto de controles vale para um site hospedado pela VELAR e para um site na VPS do cliente. Cada ambiente pode usar componentes equivalentes, com evidências dos controles no aceite.
+
+| Controle | Evidência de aceite |
+| --- | --- |
+| Borda e acesso | HTTPS verificado, serviços internos em rede privada, firewall e acesso administrativo por chave. |
+| Monitoramento | Disponibilidade do site, saúde da VPS e dos serviços, estado dos backups e dono de cada alerta. |
+| Recuperação | Cópia externa verificada e restauração isolada com tempo e integridade registrados. |
+| Segregação por cliente | Acesso, coleta e consulta limitados ao ambiente autorizado. Num host compartilhado, isolar redes, serviços, credenciais e armazenamento. Para o Sentinel, usar workspace por cliente como referência e avaliar a gestão por acesso delegado. |
+
+### Do laboratório à coleta real no Sentinel
+
+O objetivo é consultar no Azure os logs reais de todas as fontes operacionais e de segurança aprovadas para cada ambiente, com visibilidade por cliente e controle de volume.
+
+1. **Preparar o ambiente operacional da VELAR.** Confirmar a assinatura e o workspace de produção, inventariar os logs e medir o volume de cada fonte. Definir retenção, permissões e limite no coletor antes de habilitar o envio contínuo.
+2. **Validar a primeira fonte real.** Ingerir eventos sanitizados de autenticação SSH e sinais periódicos do coletor da própria VPS. Conferir a chegada em Log Analytics, o disparo agendado, a perda de sinal e a recuperação. [Critérios de produção](SENTINEL-PRODUCAO.md#aceite-antes-da-operação-contínua)
+3. **Ampliar a visibilidade por fonte.** Adicionar metadados HTTP do Caddy, eventos de systemd e Docker, backups, firewall e auditoria da aplicação. A coleta de borda da Cloudflare e as fontes de cada cliente passam por aceite próprio. Definir os campos coletados por fonte e remover na origem tokens, cookies, conteúdo de formulários e segredos.
+4. **Aplicar o padrão ao primeiro cliente.** Autorizar as fontes, definir acesso e retenção, verificar a separação entre clientes e repetir os testes de monitoramento e recuperação antes de assumir a operação. [Gestão de workspaces do Sentinel por cliente](https://learn.microsoft.com/en-us/azure/lighthouse/how-to/manage-sentinel-workspaces)
 
 ## Aceites em aberto
 

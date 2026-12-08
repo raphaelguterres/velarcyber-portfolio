@@ -14,6 +14,8 @@
 **Not included:** the client portal source, PostgreSQL/SQLite databases, API tokens, passwords, SSH keys, configuration secrets, raw SOC logs, backups or customer data. The portal lives in a separate private repository.
 
 ## Production overview
+
+![Diagrama da VPS da VELAR com o fluxo do site, o acesso privado, os backups externos e o laboratório Azure](docs/img/velar-arquitetura-vps-2026-12-08.png)
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
 
 The initial production baseline was observed on **2026-11-12**. The documentation records later observations by date and environment, including isolated restore, staging and CI evidence. On **5 December 2026**, the public homepage and report returned HTTP 200 at 03:32 BRT. The recurring Zabbix backup was within the 36-hour limit. The automatic startup test produced a fresh Office reading 77 seconds after boot. The operations checklist has four open items, and the security dashboard has six of ten controls complete. [Security status](docs/SECURITY-STATUS.md) · [Roadmap checkpoint](docs/ROADMAP-PTBR.md)
@@ -45,6 +47,10 @@ Zabbix and the private Office cover VPS health, services and backup freshness. O
 Na VELAR, acesso restrito e mudanças verificadas reduzem a chance de incidentes. Os backups têm cópia externa criptografada. Em 23/11, o Ubuntu isolado verificou os seis hashes do snapshot B2, restaurou PostgreSQL e SQLite, iniciou o portal e gravou um lead fictício por HTTPS. O ensaio levou 71,03 segundos a partir da consulta do snapshot com o laboratório já provisionado. [Método e limites](docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
 
 O site é publicado somente por comando manual na `main`, com conta de deploy dedicada, testes, validação HTTP e cópia para rollback. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e a [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) da release `44138016819-1` passaram. Evidências, limites e próximos passos estão no [roadmap em português](docs/ROADMAP-PTBR.md) e no [painel de segurança](docs/PENDENCIAS-SEGURANCA.md).
+
+## Segurança gerenciada para sites de clientes
+
+A arquitetura da VELAR é a referência para sites hospedados pela VELAR ou na VPS do cliente. A entrega inclui controles de acesso, monitoramento, backup e recuperação verificável. O objetivo é operar o Microsoft Sentinel com logs reais e acesso isolado por cliente, começando pela VPS da VELAR. [Padrão de operação e etapas de produção](docs/ROADMAP-HISTORICO.md#operação-de-segurança-para-sites-de-clientes)
 
 ## Local preview
 ```bash
