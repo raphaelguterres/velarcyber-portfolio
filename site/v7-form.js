@@ -5,12 +5,19 @@
   if (!form) return;
 
   const service = form.elements.namedItem("service");
+  const context = form.elements.namedItem("context");
+  let suggestedContext = "";
+  context.addEventListener("input", () => { suggestedContext = ""; });
+
   for (const link of document.querySelectorAll("[data-lead-service]")) {
     link.addEventListener("click", (event) => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const choice = link.dataset.leadService;
-      if (Array.from(service.options).some((option) => option.value === choice)) {
-        service.value = choice;
+      if (!Array.from(service.options).some((option) => option.value === choice)) return;
+      service.value = choice;
+      if (!context.value || context.value === suggestedContext) {
+        suggestedContext = link.dataset.leadContext || "";
+        context.value = suggestedContext;
       }
     });
   }
