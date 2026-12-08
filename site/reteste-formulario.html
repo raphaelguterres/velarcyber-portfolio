@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>VELAR | Reteste do formulário</title>
+  <link rel="stylesheet" href="/exemplo-relatorio.css">
+</head>
+<body>
+  <div class="cta"><a class="back" href="/">← Voltar ao site</a></div>
+  <article class="page">
+    <div class="top"><span class="brand">VELAR.</span><small>SEGURANÇA DA INFORMAÇÃO</small></div>
+    <span class="eyebrow">Reteste em homologação · 24/11/2026</span>
+    <h1>Limitação de envios no formulário da VELAR</h1>
+    <p>O Cloudflare Worker retornou HTTP 429 para um envio acima do limite. O envio bloqueado ficou fora do registro da API e não gerou linha no SQLite. Após 12 segundos, um novo envio foi aceito e gravado.</p>
+    <div class="meta">
+      <div><small>CONTROLE</small><strong>Rate limiting na borda</strong></div>
+      <div><small>ESCOPO</small><strong><code>POST /api/lead</code></strong></div>
+      <div><small>AMBIENTE</small><strong>Homologação isolada</strong></div>
+    </div>
+
+    <h2>Escopo e evidência</h2>
+    <p>O reteste usou um Worker temporário, uma cópia da API Python da VELAR e um banco SQLite descartável. As requisições usaram entradas de teste sem dados de clientes. Os códigos HTTP, as contagens da API e as gravações no banco foram medidos durante a execução.</p>
+
+    <h2>Correção e prontidão</h2>
+    <p>A primeira rodada foi interrompida por um erro do Worker. O diagnóstico isolou uma opção inválida na chamada de auditoria. Após corrigir a opção, o executor aguardou seis respostas consecutivas de prontidão antes de iniciar os envios do reteste.</p>
+
+    <h2>Resultado do reteste</h2>
+    <table aria-label="Códigos HTTP e contagens acumuladas no reteste">
+      <thead><tr><th scope="col">Etapa</th><th scope="col">HTTP</th><th scope="col">Chamadas à API</th><th scope="col">Linhas no SQLite</th></tr></thead>
+      <tbody>
+        <tr><td>Dois envios aceitos</td><td>201, 201</td><td>2</td><td>2</td></tr>
+        <tr><td>Envio bloqueado</td><td>429</td><td>2</td><td>2</td></tr>
+        <tr><td>Novo envio após 12 segundos</td><td>201</td><td>3</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <p>O envio bloqueado apareceu na auditoria do Worker. A API e o SQLite permaneceram em duas entradas. A verificação de integridade do SQLite retornou <code>ok</code>.</p>
+
+    <h2>Alcance da validação</h2>
+    <p>A validação cobre o controle do Worker e a persistência em homologação. A regra nativa do WAF do Cloudflare segue pendente de validação em uma zona separada.</p>
+    <p><a href="https://github.com/raphaelguterres/cloudflare-429-edge-lab/blob/0dc62ad9144971a9da30d4b246514fb74dfcbf0e/docs/evidencias.md#registro-sanitizado-da-rodada-final">Consultar o registro sanitizado da rodada final</a></p>
+
+    <div class="cta"><a class="back" href="/#contato">Solicitar Diagnóstico + Reteste</a></div>
+    <div class="foot"><span>VELAR / EVIDÊNCIA DE RETESTE</span><span>HOMOLOGAÇÃO ISOLADA</span></div>
+  </article>
+</body>
+</html>

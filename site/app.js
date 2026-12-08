@@ -1,1 +1,49 @@
-(()=>{const year=document.getElementById('year');if(year)year.textContent=new Date().getFullYear();const button=document.querySelector('.menu-button'),menu=document.getElementById('navlinks');button?.addEventListener('click',()=>{const open=menu.classList.toggle('open');button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Fechar menu':'Abrir menu')});menu?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu.classList.remove('open');button?.setAttribute('aria-expanded','false')}));if(window.matchMedia('(prefers-reduced-motion: reduce)').matches||window.matchMedia('(max-width: 720px)').matches||typeof gsap==='undefined')return;gsap.from('.hero-heading .line>span',{yPercent:107,opacity:0,stagger:.13,duration:.9,ease:'power3.out'});gsap.from('.reveal-in',{opacity:0,y:13,stagger:.09,duration:.7,delay:.16,ease:'power2.out'});if(typeof ScrollTrigger==='undefined')return;gsap.registerPlugin(ScrollTrigger);gsap.utils.toArray('.enter').forEach(el=>gsap.from(el,{scrollTrigger:{trigger:el,start:'top 95%',once:true},opacity:0,y:15,duration:.65,ease:'power2.out'}))})();
+(() => {
+  "use strict";
+
+  const year = document.getElementById("year");
+  if (year) year.textContent = new Date().getFullYear();
+
+  const button = document.querySelector(".menu-button");
+  const menu = document.getElementById("navlinks");
+  if (button && menu) {
+    const label = button.querySelector("span");
+    const setMenuOpen = (open) => {
+      menu.classList.toggle("open", open);
+      button.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? "Fechar menu" : "Menu";
+    };
+
+    button.addEventListener("click", () => setMenuOpen(!menu.classList.contains("open")));
+    button.closest(".header").addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !menu.classList.contains("open")) return;
+      setMenuOpen(false);
+      button.focus();
+    });
+
+    menu.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
+      setMenuOpen(false);
+      const target = document.getElementById(link.hash.slice(1));
+      if (!target) return;
+      target.setAttribute("tabindex", "-1");
+      target.focus({ preventScroll: true });
+    });
+
+    document.body.classList.add("has-menu");
+  }
+
+  if (!matchMedia("(min-width: 761px) and (prefers-reduced-motion: no-preference)").matches
+      || !document.getElementById("velar-3d-canvas") || !window.WebGLRenderingContext) return;
+
+  const three = document.createElement("script");
+  three.src = "/assets/vendor/three-r128.min.js";
+  three.addEventListener("load", () => {
+    const artwork = document.createElement("script");
+    artwork.src = "/velar-3d.js?v=20261208";
+    document.head.append(artwork);
+  }, { once: true });
+  document.head.append(three);
+})();
