@@ -1,5 +1,10 @@
 # VELAR — Trajetória de engenharia de segurança
 
+## Ponto de controle — 08/12/2026
+
+O laboratório isolado do Sentinel confirmou ingestão sintética. Na VPS, o SSH público foi bloqueado após validar administração e deploy pelo NetBird. A home da VELAR e o endereço oficial da Fábrica Gamer foram validados em HTTPS. [Registro técnico, evidências e pendências](SESSAO-2026-12-08.md)
+
+
 [English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências. O [histórico técnico](../CHANGELOG.md) reúne as entregas por data.
 
 ## Ponto de controle operacional — 23/11/2026
