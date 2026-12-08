@@ -49,7 +49,7 @@ h3 { font-size: clamp(1.25rem, 2.15vw, 1.9rem); font-weight: 500; }
 .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: clamp(2rem, 6vw, 6rem); padding-block: clamp(3.5rem, 7vw, 5rem); }
 .hero-grid > * { min-width: 0; }
 .hero h1 span { display: block; }
-.hero-lead { max-width: 37ch; margin-top: 1.5rem; color: var(--muted); font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
+.hero-lead { max-width: 44ch; margin-top: 1.5rem; color: var(--muted); font-size: clamp(1.05rem, 1.8vw, 1.2rem); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.25rem; margin-top: 2rem; }
 .button, .text-link { display: inline-flex; align-items: center; justify-content: space-between; gap: .65rem; min-height: 2.75rem; font-size: .9rem; font-weight: 600; }
 .button { padding: .75rem 1rem; background: var(--white); color: var(--ink); border: 1px solid transparent; text-decoration: none; transition: background .18s ease; }
@@ -82,14 +82,14 @@ h3 { font-size: clamp(1.25rem, 2.15vw, 1.9rem); font-weight: 500; }
 .process-list > li > span { padding-top: .12rem; color: var(--muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
 .process-list h3 { font-size: 1.25rem; }
 .process-list p { margin-top: .3rem; }
-.services { margin-top: clamp(2.75rem, 7vw, 5.5rem); }
-.services > h3 { margin-bottom: 1.4rem; }
-.service-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.service-list > li { padding: 1.15rem clamp(1rem, 2.5vw, 2rem) .2rem 0; }
-.service-list > li + li { border-left: 1px solid var(--line); padding-left: clamp(1rem, 2.5vw, 2rem); }
-.service-list > li:last-child { padding-right: 0; }
-.service-list h4 { margin: 0 0 .5rem; font-size: 1.08rem; line-height: 1.25; }
-.service-list a { display: inline-flex; align-items: center; min-height: 2.75rem; font-size: .88rem; font-weight: 600; }
+.services { padding-block: clamp(3.5rem, 7vw, 6rem); }
+.services h2 { margin-bottom: clamp(1.5rem, 4vw, 2.5rem); }
+.service-list { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 0; gap: 0 clamp(1.15rem, 3vw, 2.25rem); }
+.service-list > li { display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding: 1rem 0 .75rem; border-top: 1px solid var(--line); }
+.service-list h3 { font-size: clamp(1.2rem, 2vw, 1.5rem); line-height: 1.2; }
+.service-list a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: auto; font-size: .88rem; font-weight: 600; }
+.service-list a:hover { text-decoration-thickness: 2px; }
+.offer { padding-top: 0; }
 
 .report-preview { display: flex; flex-direction: column; align-items: flex-start; margin-top: .5rem; padding: clamp(1.35rem, 4vw, 2.5rem); background: var(--ink); color: var(--white); }
 .report-preview img { width: 6rem; height: auto; }
@@ -120,6 +120,10 @@ h3 { font-size: clamp(1.25rem, 2.15vw, 1.9rem); font-weight: 500; }
 .footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .5rem 1.25rem; min-height: 5rem; padding-block: .65rem; color: var(--muted); font-size: .85rem; }
 .footer .text-link { font-size: .85rem; }
 
+@media (max-width: 980px) {
+  .service-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @media (max-width: 760px) {
   html { scroll-padding-top: 5rem; }
   .nav { min-height: 4rem; flex-wrap: wrap; gap: .35rem 1rem; }
@@ -138,14 +142,16 @@ h3 { font-size: clamp(1.25rem, 2.15vw, 1.9rem); font-weight: 500; }
   .section-intro, .offer-grid, .contact-layout { grid-template-columns: minmax(0, 1fr); }
   .section-intro { gap: .8rem; }
   .stack-list > li { grid-template-columns: 1fr; gap: .35rem; padding-block: 1.15rem; }
-  .service-list { grid-template-columns: 1fr; }
-  .service-list > li, .service-list > li + li { padding: 1rem 0 .6rem; border-left: 0; border-bottom: 1px solid var(--line); }
 }
 
 @media (max-width: 410px) {
   h1 { font-size: clamp(2.6rem, 12vw, 3.25rem); }
   .two-fields { grid-template-columns: 1fr; }
   .hero-actions { gap: .45rem .85rem; }
+}
+
+@media (max-width: 520px) {
+  .service-list { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (prefers-reduced-motion: reduce) {
