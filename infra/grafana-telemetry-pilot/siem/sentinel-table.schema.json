@@ -1,0 +1,15 @@
+{
+  "properties": {
+    "plan": "Analytics",
+    "schema": {
+      "name": "VelarSshSanitized_CL",
+      "columns": [
+        { "name": "TimeGenerated", "type": "dateTime" },
+        { "name": "Job", "type": "string" },
+        { "name": "Environment", "type": "string" },
+        { "name": "Event", "type": "string" },
+        { "name": "EventId", "type": "string" }
+      ]
+    }
+  }
+}

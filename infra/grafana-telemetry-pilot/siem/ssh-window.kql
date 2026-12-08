@@ -1,0 +1,17 @@
+// Candidato para Microsoft Sentinel em homologação, limitado a uma VPS.
+// Substitua VelarSshSanitized_CL pela tabela que contém TimeGenerated (datetime
+// UTC da origem) e Job, Environment e Event (string). Não consulte logs brutos.
+// Para alertas, use uma regra para Burst e outra para CollectorGap. Dispare
+// quando a condição correspondente retornar uma linha. Trate erros no motor
+// separadamente. Verifique a frequência, o atraso de ingestão e a janela.
+let windowEnd = now();
+let windowStart = windowEnd - 5m;
+VelarSshSanitized_CL
+| where TimeGenerated >= windowStart and TimeGenerated < windowEnd
+| where Job == "velar-ssh-journal" and Environment == "homologation"
+| summarize Failures = countif(Event == "ssh_auth_failure"),
+            Successes = countif(Event == "ssh_auth_success"),
+            Heartbeats = countif(Event == "collector_heartbeat")
+| extend Burst = Failures >= 3, CollectorGap = Heartbeats == 0
+| project TimeGenerated = windowEnd, WindowStart = windowStart,
+          Failures, Successes, Heartbeats, Burst, CollectorGap

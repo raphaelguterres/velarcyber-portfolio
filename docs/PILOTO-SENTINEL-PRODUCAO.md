@@ -2,6 +2,57 @@
 
 **Decisão em 08/12/2026.** O piloto está planejado e o envio fica condicionado à confirmação de uma assinatura comercial autorizada da VELAR, do workspace dedicado e do custo efetivo. A consulta somente leitura encontrou um diretório, uma assinatura habilitada (`Azure for Students`) e um workspace de Log Analytics (`law-velar-sentinel-lab`, Brazil South). Esse workspace está reservado ao laboratório educacional. A conta consultada não mostrou uma assinatura comercial nem um workspace de produção aprovado. Nenhum recurso de produção foi criado e nenhum log da VPS foi enviado. [Oferta Azure for Students](https://azure.microsoft.com/en-us/free/students/) · [Evidência da rajada no laboratório](SESSAO-2026-12-08.md#rajada-sintética-persistida-no-sentinel)
 
+## A VELAR e os sites sob sua operação
+
+A VELAR é a operadora da infraestrutura e da segurança dos sites que administra. Seu site institucional também é um serviço público, com domínio e configuração próprios. O Fábrica Gamer mantém sua identidade e seu domínio oficial, dentro da operação que a VELAR administra.
+
+```mermaid
+flowchart TD
+    E["Proteção de borda por domínio · HTTPS e controles da borda configurada"]
+    A["Administração privada · NetBird e firewall da VPS"]
+    M["Monitoramento · Zabbix e Sentinel no escopo aprovado"]
+    E --> V["VELAR · Gestão da infraestrutura, acessos, deploy e incidentes"]
+    A --> V
+    M --> V
+    V --> I["Site institucional · velarcyber.com"]
+    V --> F["Site administrado · fabricagamer.shop"]
+    V --> O["Outros sites administrados pela VELAR"]
+```
+
+O Caddy encaminha cada domínio a seu serviço na VPS. Cada site deve ter seu próprio escopo de publicação, backup e acesso. O Zabbix acompanha a disponibilidade por serviço. O piloto do Sentinel cobre eventos sanitizados de autenticação SSH da VPS compartilhada. Dados dos visitantes, conversas comerciais e conteúdo dos sites ficam fora desse fluxo. O desenho representa a responsabilidade operacional. A titularidade de cada domínio e os direitos sobre o conteúdo seguem o registro e o contrato correspondente.
+
+## Assinatura comercial da VELAR
+
+- **Direto com a Microsoft.** Use uma conta corporativa que a VELAR controle, selecione Brasil no cadastro de cobrança e confira razão social, documento fiscal solicitado, endereço e forma de pagamento antes de confirmar. Escolha pagamento conforme o uso, sem compromisso de consumo para este piloto. Se a VELAR já tiver um Contrato de Cliente da Microsoft, o responsável pelo faturamento pode criar uma assinatura vinculada ao perfil e à seção de fatura apropriados no portal. [Opções de aquisição do Azure](https://azure.microsoft.com/pt-br/pricing/purchase-options/) · [Criar assinatura no Contrato de Cliente da Microsoft](https://learn.microsoft.com/pt-br/azure/cost-management-billing/manage/create-subscription)
+- **Por parceiro CSP.** Se a VELAR preferir faturamento pelo parceiro, peça uma cotação escrita para Azure por consumo em Brazil South. Confirme moeda, impostos, prazo, valor mínimo mensal, eventuais taxas e se a VELAR mantém controle do tenant e do workspace. [Plano Azure via parceiro](https://learn.microsoft.com/pt-br/partner-center/purchase-azure-plan)
+
+Antes de aceitar o contrato ou registrar a forma de pagamento, confira o preço efetivo e autorize o custo do piloto. O ambiente educacional continua dedicado ao laboratório. O caminho direto ou via parceiro permite confirmar as condições com a entidade responsável pela cobrança.
+
+## Preparação técnica e trava de envio
+
+O [pacote do piloto](../infra/grafana-telemetry-pilot/siem) contém o sanitizador, o exportador, o esquema da tabela Analytics, o modelo da DCR direta e as consultas agendadas. A DCR proposta aceita apenas o fluxo `vps-pilot` e IDs opacos no formato `j1_`. O renderizador cria regras desativadas, sem geração de incidentes, para a rajada e a perda de heartbeat. Depois da confirmação da conta e do custo, preencha o modelo da DCR com a região e o workspace comerciais e valide as regras com dados sintéticos no destino aprovado.
+
+```sh
+python3 infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --rule burst --environment vps-pilot
+python3 infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --rule collector-gap --environment vps-pilot
+python3 -B -m unittest discover -s infra/grafana-telemetry-pilot/siem
+```
+
+A publicação do pacote no GitHub deixa o exportador disponível para o piloto. A VPS permanece sem a ativação da coleta. Após a aprovação, o operador cria um arquivo local de autorização protegido, fora do Git, com apenas os quatro campos abaixo. Os valores mostrados são marcadores inválidos para impedir o uso acidental.
+
+```json
+{
+  "endpoint": "<endpoint HTTPS da DCR autorizada>",
+  "rule_id": "<ID imutável da DCR autorizada>",
+  "starts_at": "<início UTC após aprovação de custo>",
+  "ends_at": "<fim UTC, até 14 dias depois>"
+}
+```
+
+Passe o arquivo ao exportador com `--pilot-approval-file`, juntamente com `--environment vps-pilot --stable-event-id --daily-event-limit 2000`, o endpoint, o ID, o token temporário e as demais opções indicadas em `--help`. Use um banco SQLite em diretório persistente, exclusivo e compartilhado por todas as execuções do piloto. O exportador confere o destino aprovado e a janela antes da primeira conexão e antes de cada POST. Limita a **2.000 registros por dia UTC** e **28.000 no piloto inteiro**, contando tentativas e reenvios. O limite de bytes do exportador mede o tamanho enviado. A fatura depende de `_BilledSize`, medido no Azure. Um arquivo revogado, um destino diferente ou uma janela expirada bloqueiam novos envios.
+
+Depois da aprovação, teste um lote sintético, depois a amostra real sanitizada em janela acordada. Antes de agendar o serviço contínuo, configure a obtenção do token de curta duração, o heartbeat, o avanço de cursor e o tratamento de alertas de quota pelo Zabbix. Esses itens dependem da identidade comercial, do destino aprovado e da validação na VPS. A responsável pela operação pode parar o exportador e revogar o arquivo de autorização para interromper os envios.
+
 ## Volume medido na origem
 
 A VPS contou localmente, nas unidades `ssh.service` e `sshd.service`, as mensagens `Accepted` e `Failed` dos métodos que o sanitizador reconhece. A consulta retornou somente contagens. O volume abaixo exclui outras mensagens de SSH, incluindo eventos que o filtro não exportaria.
@@ -27,7 +78,7 @@ O catálogo público consultado em 08/12 retornou **R$ 50,4816 por GB** para `Se
 
 No piloto de 14 dias, a projeção proporcional é de **R$ 1,05** para a média recente e **R$ 1,45** no limite proposto. São estimativas de consumo, sem impostos, eventual câmbio da fatura, retenção adicional ou cobranças de outros recursos. O cálculo não usa avaliação gratuita. O teto combinado registrado é **R$ 50/mês**, com **R$ 4,85** de margem para Azure pela referência atual da VPS.
 
-A proposta de limite de 2.000 registros/dia é uma proteção no exportador, a implementar e testar antes do piloto. O contador precisa persistir após reinício, considerar reenvios e sinalizar bloqueios pelo Zabbix. Reserve capacidade para o heartbeat e priorize falhas de autenticação diante de pressão. Ajuste o limite com o tamanho faturável observado. Configure alertas de orçamento e considere um limite diário do workspace como proteção complementar. Orçamento é notificação, e o limite diário do Azure pode exceder o volume configurado. [Orçamentos do Azure](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) · [Limite diário do Log Analytics](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap)
+O limite de 2.000 registros/dia já está implementado no exportador do piloto e conta reenvios. Na ativação, configure o alerta de bloqueio pelo Zabbix, preserve o banco de quota após reinício e reserve capacidade para o heartbeat e as falhas de autenticação. Ajuste o limite com o tamanho faturável observado. Configure alertas de orçamento e considere um limite diário do workspace como proteção complementar. Orçamento é notificação, e o limite diário do Azure pode exceder o volume configurado. [Orçamentos do Azure](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets) · [Limite diário do Log Analytics](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/daily-cap)
 
 ## Liberação e execução
 
