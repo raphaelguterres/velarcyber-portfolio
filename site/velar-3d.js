@@ -4,7 +4,7 @@
   const canvas = document.getElementById("velar-3d-canvas");
   if (!holder || !canvas) return;
   const prefersReducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReducedMotion || window.matchMedia("(max-width: 720px)").matches || !window.THREE || !window.WebGLRenderingContext) return;
+  if (prefersReducedMotion || window.matchMedia("(max-width: 760px)").matches || !window.THREE || !window.WebGLRenderingContext) return;
 
   try {
     const THREE = window.THREE;
@@ -60,41 +60,36 @@
       renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
+      renderer.render(scene, camera);
     }
+    group.rotation.y = -0.32;
+    group.rotation.x = -0.10;
     resize();
     const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(resize) : null;
     resizeObserver?.observe(holder);
     window.addEventListener("resize", resize, {passive:true});
 
-    group.rotation.y = -0.32;
-    group.rotation.x = -0.10;
-    renderer.render(scene, camera);
     holder.classList.add("is-3d-ready");
 
-    // Aproximadamente 32 segundos por volta, rotação suave sem mudanças bruscas.
+    // A marca se acomoda uma vez e permanece em repouso.
     let requestId = 0;
-    let lastTime = 0;
-    let visible = true;
-    function tick(t) {
-      requestId = requestAnimationFrame(tick);
-      if (document.hidden || !visible) { lastTime = t; return; }
-      if (lastTime) group.rotation.y += Math.min((t-lastTime)/1000, .08) * (Math.PI*2/32);
-      lastTime = t;
+    const start = performance.now();
+    function tick(now) {
+      const progress = Math.min((now - start) / 1600, 1);
+      group.rotation.y = -0.32 + 0.45 * (1 - (1 - progress) ** 3);
       renderer.render(scene, camera);
+      if (progress < 1) requestId = requestAnimationFrame(tick);
     }
-    const intersection = "IntersectionObserver" in window
-      ? new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true; }, {threshold:0.01})
-      : null;
-    intersection?.observe(holder);
     requestId = requestAnimationFrame(tick);
-    window.addEventListener("pagehide", () => {
+    window.addEventListener("pagehide", (event) => {
+      if (event.persisted) return;
       cancelAnimationFrame(requestId);
-      intersection?.disconnect();
       resizeObserver?.disconnect();
+      window.removeEventListener("resize", resize);
       renderer.dispose();
       group.traverse(obj => { if (obj.geometry) obj.geometry.dispose(); });
       shapeMaterials.forEach(material => material.dispose());
-    }, {once:true});
+    });
   } catch (error) {
     // O SVG original permanece visível quando WebGL não está disponível.
     console.warn("VELAR 3D indisponível; utilizando marca estática.", error);
