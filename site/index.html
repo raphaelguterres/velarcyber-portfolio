@@ -1,114 +1,136 @@
 <!doctype html>
-<html lang="pt-BR"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101010"><meta name="description" content="VELAR — Segurança da informação. Análise técnica, segurança de aplicações e engenharia de detecção.">
-<meta property="og:title" content="VELAR — Segurança da informação"><meta property="og:description" content="Entender riscos. Fortalecer sistemas. Validar detecções.">
-<title>VELAR — Segurança com método</title>
-<link rel="icon" type="image/svg+xml" href="/velar-original-trace-mark.svg">
-<link rel="stylesheet" href="/style.css?v=6">
-<link rel="stylesheet" href="/responsive.css?v=1">
-<link rel="stylesheet" href="/centered.css?v=3">
-<link rel="stylesheet" href="/v7.mobile-20261112.css">
-<script src="/assets/vendor/gsap-3.12.5.min.js" defer></script>
-<script src="/assets/vendor/ScrollTrigger-3.12.5.min.js" defer></script>
-<script src="/app.mobile-20261112.js" defer></script>
-<link rel="stylesheet" href="/velar-orbit-metal.css">
-<link rel="stylesheet" href="/diagnostico.css">
-<script src="/v7-form-diagnostico.js" defer></script>
-<link rel="stylesheet" href="/continuity.css?v=1">
-</head><body>
-<a class="skip" href="#main">Pular para conteúdo</a>
-<header class="header"><div class="frame nav">
-<a href="#inicio" class="brand" aria-label="VELAR, início"><img src="/velar-original-trace-mark.svg" width="30" height="30" alt=""><img class="wordmark" src="/velar-original-trace-wordmark.svg" width="108" alt="VELAR"></a>
-<button class="menu-button" aria-controls="navlinks" aria-expanded="false" type="button">Menu</button>
-<nav class="navlinks" id="navlinks" aria-label="Navegação"><a href="#diagnostico">Diagnóstico</a><a href="#estudo">Estudo técnico</a><a href="#entregas">Entregáveis</a><a href="#contato" class="nav-contact">Contato <span aria-hidden="true">↗</span></a></nav></div></header>
-<main id="main">
-<section class="hero" id="inicio"><div class="frame">
-<div class="hero-center">
-<div class="hero-heading"><h1><span class="line"><span>Saiba o que</span></span><span class="line"><span>corrigir<span class="period">.</span></span></span></h1><p class="hero-lead reveal-in">Identifique os riscos que mais afetam sua empresa e receba um plano de correção com prioridades claras.</p><a href="#contato" class="primary-action reveal-in">Solicitar diagnóstico inicial <span aria-hidden="true">↗</span></a>
-<a href="#atuacao" class="quiet-link reveal-in">Veja como trabalhamos <span aria-hidden="true">↗</span></a>
-<p class="proof-line reveal-in">Escopo autorizado · Análise técnica · Relatório com prioridades</p></div>
-<div class="hero-symbol reveal-in">
-<div class="velar-orbit" role="img" aria-label="Marca VELAR com um pulso em órbita">
-<div class="velar-orbit-track" aria-hidden="true"><span class="velar-orbit-pulse"></span></div>
-<div class="velar-orbit-brand" aria-hidden="true"><img src="/velar-original-trace-mark.svg" alt=""><img src="/velar-original-trace-mark.svg" alt=""><span class="velar-orbit-face"></span></div>
-<div class="velar-orbit-track velar-orbit-track--front" aria-hidden="true"><span class="velar-orbit-pulse"></span></div>
-</div>
-</div></div>
-</div></section>
-<section class="diagnostic-sample paper" aria-labelledby="diagnostic-sample-title">
-  <div class="frame diagnostic-sample-grid">
-    <div>
-      <p class="overline">AMOSTRA DO RELATÓRIO · EXEMPLO FICTÍCIO</p>
-      <h2 id="diagnostic-sample-title">Cabeçalhos de segurança ausentes</h2>
-      <a href="/exemplo-relatorio.html#achado" class="diagnostic-sample-link">Ver relatório demonstrativo</a>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Diagnóstico de segurança e reteste para aplicações e infraestrutura. Descubra onde sua empresa está exposta e o que corrigir primeiro.">
+  <meta property="og:title" content="VELAR Cyber — Segurança com método">
+  <meta property="og:description" content="Identifique sua exposição, priorize as correções e verifique o resultado com a VELAR.">
+  <title>VELAR — Segurança com método</title>
+  <link rel="icon" type="image/svg+xml" href="/velar-original-trace-mark.svg">
+  <link rel="stylesheet" href="/home.css?v=20261208">
+  <script src="/app.js?v=20261208" defer></script>
+  <script src="/v7-form.js?v=20261208" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Pular para conteúdo</a>
+  <header class="header">
+    <div class="frame nav">
+      <a class="brand" href="#inicio" aria-label="VELAR, início">
+        <img src="/velar-original-trace-mark.svg" width="27" height="27" alt="">
+        <img class="wordmark" src="/velar-original-trace-wordmark.svg" width="96" alt="">
+      </a>
+      <button class="menu-button" type="button" aria-controls="navlinks" aria-expanded="false">
+        <span>Menu</span>
+        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 5h12M2 11h12"/></svg>
+      </button>
+      <nav class="navlinks" id="navlinks" aria-label="Navegação principal">
+        <a href="#diagnostico">Diagnóstico</a>
+        <a href="#stack">Stack</a>
+        <a class="nav-contact" href="#contato" data-lead-service="assessment">Pedir diagnóstico <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
+      </nav>
     </div>
-    <dl>
-      <dt>Impacto potencial</dt>
-      <dd>A ausência desses controles pode aumentar a exposição da aplicação a ataques no navegador.</dd>
-      <dt>Primeira ação</dt>
-      <dd>Revisar os cabeçalhos de segurança e testar os ajustes em homologação.</dd>
-    </dl>
-  </div>
-</section>
-<section class="offer" id="diagnostico"><div class="frame offer-grid">
-<div class="enter"><p class="overline">AVALIAÇÃO INICIAL / VELAR</p><h2>Quais riscos merecem atenção primeiro?</h2>
-<p class="offer-intro">Se você tem uma aplicação crítica, uma infraestrutura exposta ou pouca visibilidade de incidentes, a avaliação começa pelo que pode causar mais impacto no negócio.</p>
-<div class="offer-steps"><div><b>01 / Conversa</b><p>Entendemos o cenário e os objetivos.</p></div><div><b>02 / Escopo</b><p>Definimos ativos, autorizações e condições.</p></div><div><b>03 / Entrega</b><p>Achados, evidências e recomendações.</p></div></div></div>
-<aside class="offer-side enter"><h3>Diagnóstico Inicial de Segurança</h3><p>Você recebe um relatório com achados, evidências e ações priorizadas. Antes da avaliação, combinamos o escopo e apresentamos prazo e investimento.</p><a href="#contato">Conversar sobre uma avaliação <span aria-hidden="true">↗</span></a></aside>
-</div></section>
-<section class="services section paper" id="atuacao"><div class="frame">
-<div class="section-intro enter"><p class="overline">01 / ATUAÇÃO</p><div><h2>O que fazemos.</h2><p>Serviços com escopo claro e resultados que podem ser compreendidos e utilizados.</p></div></div>
-<div class="service-stack">
-<article class="service enter"><span class="service-id">01</span><h3>Segurança de aplicações</h3><div class="service-details"><p>Avaliamos aplicações e controles para identificar vulnerabilidades e apoiar correções.</p><a class="service-shortcut" href="#contato" data-lead-service="appsec">Proteger uma aplicação</a></div><span class="service-tag">APPSEC</span></article>
-<article class="service enter"><span class="service-id">02</span><h3>Avaliação de segurança</h3><div class="service-details"><p>Analisamos riscos e configurações em ativos autorizados, com prioridades definidas.</p><a class="service-shortcut" href="#contato" data-lead-service="assessment">Revisar a infraestrutura</a></div><span class="service-tag">ASSESSMENT</span></article>
-<article class="service enter"><span class="service-id">03</span><h3>Engenharia de detecção</h3><div class="service-details"><p>Estruturamos regras, testes e evidências para melhorar a visibilidade de eventos.</p><a class="service-shortcut" href="#contato" data-lead-service="detection">Melhorar a detecção</a></div><span class="service-tag">BLUE TEAM</span></article>
-</div></div></section>
-<section class="lab section" id="estudo"><div class="frame">
-<div class="section-intro enter"><p class="overline">02 / ESTUDO TÉCNICO</p><div><h2>Da atividade<br>à evidência.</h2><p>Uma visão objetiva de como testamos mecanismos de detecção em laboratório.</p></div></div>
-<div class="lab-board">
-<div class="lab-primary enter"><div class="lab-board-top"><span>DETECTION ENGINEERING / WAZUH</span><span>ESTUDO CONTROLADO</span></div>
-<div class="lab-visual" role="img" aria-label="Fluxo de evento entre endpoint, Wazuh Manager e indexação com validação">
-<div class="visual-node"><span class="node-num">01</span><strong>Endpoint</strong><small>Windows / Linux</small></div>
-<div class="connector" aria-hidden="true"><i></i></div>
-<div class="visual-node"><span class="node-num">02</span><strong>Wazuh</strong><small>Coleta e regras</small></div>
-<div class="connector" aria-hidden="true"><i></i></div>
-<div class="visual-node"><span class="node-num">03</span><strong>Verificação</strong><small>Manager / Indexer</small></div>
-</div>
-<div class="lab-description"><h3>Um alerta só faz sentido quando pode ser verificado.</h3><p>O laboratório registra eventos, testa regras de detecção e compara evidências entre componentes. O resultado não é uma promessa de proteção absoluta: é uma validação técnica delimitada.</p></div></div>
-<aside class="lab-aside enter"><span class="micro">RESULTADO DOCUMENTADO / 02 NOV 2026</span><div class="metric">6<span>/6</span></div><p>Correspondências verificadas entre a exportação do Manager e documentos do Indexer em uma rodada controlada.</p><div class="small-rule"><span>Plataforma</span><strong>Wazuh</strong></div><div class="small-rule"><span>Tipo</span><strong>Laboratório</strong></div><div class="small-rule"><span>Escopo</span><strong>Validação pontual</strong></div></aside>
-</div><p class="disclosure enter">Demonstração técnica interna. Não corresponde a um ambiente de cliente, auditoria independente ou serviço de SOC em produção. Nenhuma informação sensível do laboratório é publicada.</p></div></section>
-<section class="deliverables section paper" id="entregas"><div class="frame">
-<div class="section-intro enter"><p class="overline">03 / ENTREGÁVEIS</p><div><h2>Veja o que<br>você recebe.</h2><p>Confira como documentamos cada achado e transformamos evidências em ações para sua equipe.</p></div></div>
-<div class="deliverable-composition">
-<div class="deliverable-text enter"><div class="deliverable-point"><span>01</span><div><h3>Contexto</h3><p>O que foi avaliado, com quais limites e por quê.</p></div></div><div class="deliverable-point"><span>02</span><div><h3>Evidência</h3><p>Descrição técnica, impacto e condições observadas.</p></div></div><div class="deliverable-point"><span>03</span><div><h3>Recomendação</h3><p>Ações priorizadas para reduzir exposição e validar correções.</p></div></div><a class="dark-link" target="_blank" rel="noopener noreferrer" href="/exemplo-relatorio.html">Abrir relatório demonstrativo <span aria-hidden="true">↗</span></a><p class="fineprint">Exemplo com dados fictícios, sem resultados ou informações de clientes.</p></div>
-<div class="report-preview enter"><div class="report-head"><img src="/velar-original-trace-wordmark.svg" alt="VELAR"><span>DOCUMENTO / DEMONSTRAÇÃO</span></div><p class="report-kind">AVALIAÇÃO DE SEGURANÇA</p><h3>Resumo<br>técnico</h3><p class="report-caption">Estrutura ilustrativa de entregável</p><div class="report-matrix"><div><span>01</span><b>Escopo</b><small>Ativos e objetivos</small></div><div><span>02</span><b>Achados</b><small>Risco e impacto</small></div><div><span>03</span><b>Ações</b><small>Prioridades</small></div></div><span class="report-watermark">MODELO PÚBLICO • DADOS FICTÍCIOS</span></div>
-</div></div></section>
-<section class="method section" id="metodo"><div class="frame"><div class="section-intro enter"><p class="overline">04 / PROCESSO</p><div><h2>Sem atalhos.</h2><p>Escopo acordado, execução autorizada, evidências documentadas e recomendações objetivas.</p></div></div><div class="method-list"><div class="enter"><span>01</span><strong>Definir</strong><p>Ativos, objetivos e limites.</p></div><div class="enter"><span>02</span><strong>Executar</strong><p>Testes e análises autorizados.</p></div><div class="enter"><span>03</span><strong>Entregar</strong><p>Relatório e plano de ação.</p></div></div></div></section>
-<section class="continuity section paper" id="continuidade" aria-labelledby="continuity-title"><div class="frame">
-<div class="section-intro enter"><p class="overline">05 / CONTINUIDADE</p><div><h2 id="continuity-title">Segurança protege.<br>Recuperação mantém o negócio.</h2><p>Uma aplicação precisa resistir a falhas e voltar a operar quando algo acontece. Controles de segurança, cópias recentes e testes de restauração trabalham juntos.</p></div></div>
-<div class="continuity-grid">
-<article class="continuity-item enter"><span>01 / REDUZIR EXPOSIÇÃO</span><h3>Corrigir antes do incidente.</h3><p>Revisões de acesso, configuração e aplicação ajudam a fechar caminhos de ataque e priorizar o que importa.</p></article>
-<article class="continuity-item enter"><span>02 / PRESERVAR DADOS</span><h3>Manter cópias protegidas.</h3><p>Backups automáticos, criptografados e fora do servidor diminuem a dependência de uma única máquina.</p></article>
-<article class="continuity-item enter"><span>03 / TESTAR A VOLTA</span><h3>Comprovar a restauração.</h3><p>Verificar integridade e recuperar dados e serviços em ambiente isolado revela falhas antes de uma emergência.</p></article>
-</div><p class="continuity-note enter">Na infraestrutura da VELAR, validamos um ciclo automático de backup externo e ensaiamos a restauração isolada dos dados e do portal. A reconstrução completa do servidor ainda é uma etapa em andamento. Cada ambiente exige escopo e plano próprios.</p>
-</div></section>
-<section class="contact section lead-contact" id="contato"><div class="frame contact-layout">
-<div class="enter"><p class="overline">SOLICITAR AVALIAÇÃO</p><h2>Conte o que você precisa proteger.</h2>
-<p class="contact-sub">Conte em poucas linhas qual é a sua prioridade. Vamos usar esse contexto para orientar a conversa inicial e definir com você o escopo da avaliação.</p>
-<p class="contact-note">Não envie senhas, credenciais, documentos pessoais, endereços internos ou informações confidenciais neste formulário. Nenhum teste é executado automaticamente.</p>
-</div><form id="lead-form" class="lead-form enter" >
-<div class="two-fields"><div class="field"><label for="lead-name">Nome <span class="required">*</span></label><input id="lead-name" name="name" autocomplete="name" maxlength="100" minlength="2" required></div>
-<div class="field"><label for="lead-company">Empresa <span class="required">*</span></label><input id="lead-company" name="company" autocomplete="organization" maxlength="120" minlength="2" required></div></div>
-<div class="field"><label for="lead-email">E-mail profissional <span class="required">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
-<div class="field"><label for="lead-service">Qual é a prioridade? <span class="required">*</span></label>
-<select id="lead-service" name="service" required><option value="" selected disabled>Selecione uma área</option><option value="assessment">Diagnóstico de infraestrutura / exposição</option><option value="appsec">Segurança de aplicações</option><option value="detection">Detecção de ameaças</option><option value="unsure">Preciso de orientação</option></select></div>
-<div class="field"><label for="lead-context">Contexto (opcional)</label><textarea id="lead-context" name="context" maxlength="600" rows="3" placeholder="Descreva apenas o objetivo geral, sem dados sensíveis."></textarea></div>
-<div class="trap" aria-hidden="true"><label for="lead-website">Site</label><input name="website" id="lead-website" tabindex="-1" autocomplete="off"></div>
-<label class="consent"><input type="checkbox" name="consent" required><span>Autorizo a VELAR a utilizar os dados informados para responder ao meu pedido. Li o <a href="/privacidade.html" target="_blank" rel="noopener noreferrer">aviso de privacidade</a>. <span class="required">*</span></span></label>
-<button type="submit" class="submit-lead"><span>Enviar solicitação</span><span aria-hidden="true">↗</span></button><p id="lead-status" class="form-status" aria-live="polite"></p>
-</form></div>
-<div class="frame contact-footer"><span>VELAR / CONTATO COMERCIAL</span><a href="#inicio">Voltar ao início <span aria-hidden="true">↑</span></a></div>
-</section>
-</main><footer><div class="frame footer"><a href="#inicio" class="footer-logo">VELAR.</a><span>SEGURANÇA DA INFORMAÇÃO</span><span>© <span id="year">2026</span></span></div></footer>
-</body></html>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="inicio" aria-labelledby="home-title">
+      <div class="frame hero-grid">
+        <div>
+          <h1 id="home-title"><span>Corrija antes</span> <span>do incidente.</span></h1>
+          <p class="hero-lead">Descubra onde sua aplicação está exposta. Receba um plano de correção por ordem de risco e confirme no reteste o que foi resolvido.</p>
+          <div class="hero-actions">
+            <a class="button" href="#contato" data-lead-service="assessment">Quero um diagnóstico <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg></a>
+            <a class="text-link" href="#diagnostico">Ver o que recebo <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10m-4-4 4 4 4-4"/></svg></a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="velar-3d">
+            <canvas id="velar-3d-canvas"></canvas>
+            <img class="velar-3d-fallback" src="/velar-original-trace-mark.svg" width="240" height="240" alt="">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section paper" id="diagnostico" aria-labelledby="diagnostico-title">
+      <div class="frame">
+        <div class="offer-grid">
+          <div class="offer-copy">
+            <h2 id="diagnostico-title">Diagnóstico + Reteste</h2>
+            <ol class="process-list" id="metodo" role="list" aria-label="O que você recebe">
+              <li><span aria-hidden="true">01</span><div><h3>Riscos com evidências</h3><p>Onde estão os problemas e qual o impacto para sua operação.</p></div></li>
+              <li><span aria-hidden="true">02</span><div><h3>Correções em ordem de prioridade</h3><p>O que resolver já e o que pode entrar no próximo ciclo.</p></div></li>
+              <li><span aria-hidden="true">03</span><div><h3>Reteste das correções acordadas</h3><p>Confirmação do que foi resolvido e do que ainda precisa de atenção.</p></div></li>
+            </ol>
+          </div>
+          <article class="report-preview" id="entregas">
+            <img src="/velar-original-trace-wordmark.svg" width="96" alt="VELAR">
+            <h3>Veja um exemplo de entrega.</h3>
+            <p>Confira como um risco vira uma ação concreta para sua equipe. Modelo com dados fictícios.</p>
+            <a class="text-link" href="/exemplo-relatorio.html#achado">Abrir relatório demonstrativo <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
+          </article>
+        </div>
+
+        <div class="services" id="atuacao">
+          <h3>Onde você precisa agir agora?</h3>
+          <ul class="service-list" role="list">
+            <li><h4>Aplicações</h4><p>Reduza a exposição do seu site, portal ou API.</p><a href="#contato" data-lead-service="appsec">Proteger uma aplicação</a></li>
+            <li><h4>Infraestrutura</h4><p>Encontre riscos em serviços e configurações críticas.</p><a href="#contato" data-lead-service="assessment">Revisar a infraestrutura</a></li>
+            <li><h4>Detecção</h4><p>Ganhe visibilidade sobre eventos suspeitos e teste seus alertas.</p><a href="#contato" data-lead-service="detection">Melhorar a detecção</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section stack" id="stack" aria-labelledby="stack-title">
+      <div class="frame">
+        <div class="section-intro">
+          <h2 id="stack-title">A VELAR usa o que recomenda.</h2>
+          <p>Usamos essas tecnologias para proteger nosso site, monitorar a infraestrutura, testar a recuperação e validar detecções em laboratório.</p>
+        </div>
+        <ul class="stack-list" role="list">
+          <li><p class="row-label">Proteção web</p><h3>Cloudflare, Caddy, Nginx e Docker</h3><p>Proteção na borda e entrega do site em um contêiner dedicado.</p></li>
+          <li><p class="row-label">Monitoramento</p><h3>Zabbix, UptimeRobot e Grafana Cloud</h3><p>Saúde dos serviços, checagens externas de disponibilidade e piloto de telemetria.</p></li>
+          <li id="continuidade"><p class="row-label" id="recuperacao">Backup e recuperação</p><h3>Restic e Backblaze B2</h3><p>Cópias externas e restauração de dados testada em ambiente isolado.</p></li>
+          <li><p class="row-label">Detecção em laboratório</p><h3>Wazuh, Microsoft Sentinel e KQL</h3><p>Validação de eventos no Wazuh e de ingestão no Azure Monitor Log Analytics com consultas KQL.</p></li>
+        </ul>
+        <div class="stack-proof" id="estudo">
+          <p>Em homologação, um Cloudflare Worker bloqueou um envio excedente ao nosso formulário antes que ele chegasse à API Python e ao SQLite.</p>
+          <a class="text-link" href="/reteste-formulario.html">Ver o reteste do formulário <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contato" aria-labelledby="contact-title">
+      <div class="frame contact-layout">
+        <div class="contact-copy">
+          <h2 id="contact-title">Peça seu diagnóstico.</h2>
+          <p class="contact-sub">Diga o que precisa proteger. Na primeira conversa, alinhamos a prioridade, o escopo e o prazo.</p>
+          <p class="contact-note">Descreva apenas o objetivo geral. Mantenha senhas e dados internos fora do formulário.</p>
+        </div>
+        <form id="lead-form" class="lead-form" action="/api/lead" method="post">
+          <noscript><p>Ative o JavaScript para enviar a solicitação.</p></noscript>
+        <div class="two-fields"><div class="field"><label for="lead-name">Nome <span class="required" aria-hidden="true">*</span></label><input id="lead-name" name="name" autocomplete="name" maxlength="100" minlength="2" required></div>
+        <div class="field"><label for="lead-company">Empresa <span class="required" aria-hidden="true">*</span></label><input id="lead-company" name="company" autocomplete="organization" maxlength="120" minlength="2" required></div></div>
+        <div class="field"><label for="lead-email">E-mail profissional <span class="required" aria-hidden="true">*</span></label><input id="lead-email" name="email" type="email" autocomplete="email" maxlength="254" required></div>
+        <div class="field"><label for="lead-service">Qual é a prioridade? <span class="required" aria-hidden="true">*</span></label>
+        <select id="lead-service" name="service" required><option value="" selected disabled>Selecione uma área</option><option value="assessment">Diagnóstico de infraestrutura / exposição</option><option value="appsec">Segurança de aplicações</option><option value="detection">Detecção de ameaças</option><option value="unsure">Preciso de orientação</option></select></div>
+        <div class="field"><label for="lead-context">Contexto (opcional)</label><textarea id="lead-context" name="context" maxlength="600" rows="3" placeholder="Descreva apenas o objetivo geral, sem dados sensíveis."></textarea></div>
+        <div class="trap" aria-hidden="true"><label for="lead-website">Site</label><input name="website" id="lead-website" tabindex="-1" autocomplete="off"></div>
+        <label class="consent"><input type="checkbox" name="consent" required><span>Autorizo a VELAR a utilizar os dados informados para responder ao meu pedido. Li o <a href="/privacidade.html" target="_blank" rel="noopener noreferrer">aviso de privacidade</a>. <span class="required" aria-hidden="true">*</span></span></label>
+        <button type="submit" class="button" disabled><span>Enviar solicitação</span><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg></button>
+        <p id="lead-status" class="form-status" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer">
+      <span>© <span id="year">2026</span> VELAR Cyber</span>
+      <a class="text-link" href="#inicio">Voltar ao início <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>
