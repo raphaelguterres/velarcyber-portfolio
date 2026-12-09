@@ -20,13 +20,15 @@ A integração com o Sentinel usa o contrato do filtro de SSH validado no piloto
 
 O sanitizador retira IP, usuário e mensagem bruta antes de qualquer envio. A investigação autorizada pode recorrer aos registros na origem. O preparador do payload confere os campos do stream escolhido, rejeita o lote se houver dado extra ou ambiente misturado e limita seu tamanho. No stream versionado, o lote transporta `EventId` e a transformação da DCR preserva o campo. Use workspace, DCR e identidade distintos para teste e produção. Dê à identidade de envio apenas `Monitoring Metrics Publisher` na DCR correspondente. [Ensaio do contrato versionado](../infra/grafana-telemetry-pilot/siem/README.md#eventid-estável-da-origem-ao-esquema) · [Papéis do Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/roles) · [Ingestão no Azure Monitor](https://learn.microsoft.com/en-us/azure/azure-monitor/logs/logs-ingestion-api-overview)
 
-A suíte local passou em **44 testes** nesse ponto em 07/12/2026. O ensaio integrado preservou o ID desde a origem até a transformação da DCR e verificou o reenvio idêntico após `429` e a deduplicação no KQL. Em 08/12 o workspace isolado confirmou o mesmo contrato de campos para um heartbeat sintético. A validação nativa de rajada, atraso e reenvio permanece aberta. [Matriz do ensaio HTTP](../infra/grafana-telemetry-pilot/siem/README.md#exportador-de-eventos-ssh) · [Ensaio integrado](../infra/grafana-telemetry-pilot/siem/README.md#eventid-estável-da-origem-ao-esquema)
+A suíte local passou em **44 testes** nesse ponto em 07/12/2026. O ensaio integrado preservou o ID desde a origem até a transformação da DCR e verificou o reenvio idêntico após `429` e a deduplicação no KQL. Em 08/12 o workspace isolado confirmou o contrato de campos para um heartbeat sintético. Em 09/12, a consulta ao histórico confirmou alertas agendados para a rajada persistida e para o reenvio em regra separada. Os cenários de ingestão atrasada e de reenvio na mesma regra ainda exigem aceite nativo. [Ensaio integrado](../infra/grafana-telemetry-pilot/siem/README.md#eventid-estável-da-origem-ao-esquema) · [Resultados no Azure](ROADMAP-PTBR.md#pendências-do-escritório)
 
 ```powershell
 python -B -m unittest discover -s infra/grafana-telemetry-pilot/siem -v
 ```
 
 ## Aceite antes da operação contínua
+
+Os critérios abaixo se aplicam à operação comercial. A coleta contínua no Azure for Students foi validada no piloto educacional com a VPS do operador. [Evidência da coleta contínua](#coleta-contínua-da-vps)
 
 | Etapa | Como comprovar |
 | --- | --- |

@@ -1,13 +1,17 @@
 # VELAR — Piloto de logs e detecção com Grafana Cloud
 
-**Revisão documental de 05/12/2026.** O Grafana Cloud consulta os bloqueios do formulário na Cloudflare. O alerta SSH via Alloy completou a rodada sintética de 03/12 e a coleta na VPS segue pendente. O Zabbix retomou a leitura após o reboot autorizado de 05/12. [Piloto](../infra/grafana-telemetry-pilot/README.md) · [Resultado da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result)
+**Revisão documental de 05/12/2026.** O Grafana Cloud consulta os bloqueios do formulário na Cloudflare. O alerta SSH via Alloy completou a rodada sintética de 03/12 e a coleta na VPS ainda era uma etapa futura naquela data. O Zabbix retomou a leitura após o reboot autorizado de 05/12. [Piloto](../infra/grafana-telemetry-pilot/README.md) · [Resultado da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result)
 
 **Decisão em 2 de dezembro de 2026**  
 **Estado** — Ingestão de homologação verificada. A avaliação agendada da regra de produção para `429` passou no Grafana Cloud, inclusive após a rotação da credencial de leitura da Cloudflare. A nova credencial vence em 01/01/2027. Os avisos ficam no painel.
 
 ## Estado em 08/12/2026
 
-O Zabbix cobre a VPS, os serviços e a saúde dos backups. A regra do Grafana Cloud que lê os HTTP `429` da Cloudflare tem um aceite próprio para qualquer transição. No laboratório Azure, a ingestão de um heartbeat sintético no Sentinel foi confirmada. A confirmação do disparo nativo e a coleta contínua da VPS estão em aberto. [Evidência e aceites](ROADMAP-HISTORICO.md#sentinel-em-0812) · [Plano do Sentinel](SENTINEL-PRODUCAO.md)
+O Zabbix cobre a VPS, os serviços e a saúde dos backups. A regra do Grafana Cloud que lê os HTTP `429` da Cloudflare tem um aceite próprio para qualquer transição. No laboratório Azure, a ingestão de um heartbeat sintético no Sentinel foi confirmada. O disparo nativo e a coleta contínua ainda aguardavam validação naquela data. [Evidência e aceites](ROADMAP-HISTORICO.md#sentinel-em-0812) · [Plano do Sentinel](SENTINEL-PRODUCAO.md)
+
+## Estado em 09/12/2026
+
+O Sentinel confirmou alertas agendados em homologação e passou a receber eventos SSH sanitizados e heartbeats reais da VPS no piloto educacional. O Zabbix segue com a saúde da VPS, dos serviços e dos backups. A regra do formulário no Grafana tem aceite próprio para qualquer transição. Para retirar a regra, valide no substituto a coleta agendada do HTTP 429, o disparo, a recuperação e a distinção entre zero e falha de leitura. [Coleta no Sentinel](SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Telemetria do formulário](ROADMAP-PTBR.md#pendências-do-escritório)
 
 ## Por que esta arquitetura
 
