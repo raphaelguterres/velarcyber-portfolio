@@ -1,0 +1,11 @@
+// O coletor da VPS envia um heartbeat por ciclo de cinco minutos.
+// A janela de 15 minutos tolera atraso de ingestão e uma rodada perdida.
+let evaluationEnd = now();
+let windowStart = evaluationEnd - 15m;
+VelarSshSanitized_CL
+| where TimeGenerated between (windowStart .. evaluationEnd)
+| where Job == "velar-ssh-journal" and Environment == "vps-pilot"
+| where Event == "collector_heartbeat" and isnotempty(EventId)
+| summarize Heartbeats = count()
+| where Heartbeats == 0
+| project TimeGenerated = evaluationEnd, WindowStart = windowStart, Heartbeats

@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect VELAR VPS SSH events every five minutes
+
+[Timer]
+OnCalendar=*:0/5
+AccuracySec=15s
+Unit=velar-sentinel-vps.service
+
+[Install]
+WantedBy=timers.target

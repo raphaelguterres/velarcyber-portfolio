@@ -7,6 +7,7 @@ import subprocess
 import sys
 import unittest
 
+import render_sentinel_rule_fixture as live_fixtures
 import ssh_kql_scenarios as fixtures
 
 
@@ -15,9 +16,9 @@ RENDERER = DIRECTORY / "render_sentinel_scheduled_rule.py"
 
 
 class SentinelScheduledRuleDraftTests(unittest.TestCase):
-    def render(self, rule):
+    def render(self, rule, *options):
         result = subprocess.run(
-            [sys.executable, "-B", str(RENDERER), "--rule", rule],
+            [sys.executable, "-B", str(RENDERER), "--rule", rule, *options],
             capture_output=True,
             timeout=10,
         )
@@ -52,6 +53,25 @@ class SentinelScheduledRuleDraftTests(unittest.TestCase):
         source = (DIRECTORY / "ssh-window.kql").read_text(encoding="utf-8")
         self.assertEqual(gap, source.rstrip() + "\n| where CollectorGap\n")
 
+    def test_live_drafts_target_only_the_vps_feed(self):
+        for rule in ("burst", "collector-gap"):
+            with self.subTest(rule=rule):
+                properties = self.render(rule, "--environment", "vps-pilot")["properties"]
+                query = properties["query"]
+                self.assertIn('Job == "velar-ssh-journal" and Environment == "vps-pilot"', query)
+                self.assertNotIn('Environment == "homologation"', query)
+                self.assertIn("isnotempty(EventId)", query)
+                self.assertIn("project TimeGenerated =", query)
+                self.assertTrue(properties["displayName"].startswith("VELAR VPS - "))
+                self.assertEqual(properties["queryFrequency"], "PT5M")
+                self.assertEqual(properties["queryPeriod"], "PT30M")
+                self.assertFalse(properties["enabled"])
+                self.assertFalse(properties["incidentConfiguration"]["createIncident"])
+                self.assertEqual(properties["suppressionEnabled"], rule == "collector-gap")
+                if rule == "collector-gap":
+                    self.assertEqual(properties["suppressionDuration"], "PT30M")
+                    self.assertIn("evaluationEnd - 15m", query)
+
     @unittest.skipUnless(find_spec("duckdb") and find_spec("duckdb_kql"), "DuckDB KQL opcional ausente")
     def test_collector_gap_filters_healthy_windows_even_with_an_ssh_burst(self):
         import duckdb
@@ -82,6 +102,25 @@ class SentinelScheduledRuleDraftTests(unittest.TestCase):
                         row = dict(zip(result.columns, rows[0], strict=True))
                         actual = (row["Failures"], row["Heartbeats"], row["CollectorGap"])
                         self.assertEqual(actual, (expected_failures, 0, True))
+
+    @unittest.skipUnless(find_spec("duckdb") and find_spec("duckdb_kql"), "DuckDB KQL opcional ausente")
+    def test_live_logic_fires_and_recovers_on_synthetic_data(self):
+        import duckdb
+        import duckdb_kql
+
+        with duckdb.connect(":memory:") as connection:
+            for case, (_, _, expected) in live_fixtures.CASES.items():
+                with self.subTest(case=case):
+                    query = live_fixtures.fixture_query(case)
+                    result = duckdb_kql.query(connection, query, allow_write=False)
+                    rows = result.fetchall()
+                    self.assertEqual(len(rows), expected, rows)
+                    if case == "ssh-disparo":
+                        row = dict(zip(result.columns, rows[0], strict=True))
+                        self.assertEqual((row["Failures"], row["PreviousFailures"]), (3, 2))
+                    if case == "heartbeat-perda":
+                        row = dict(zip(result.columns, rows[0], strict=True))
+                        self.assertEqual(row["Heartbeats"], 0)
 
 
 if __name__ == "__main__":

@@ -46,6 +46,32 @@ class SentinelPayloadTests(unittest.TestCase):
             with self.subTest(row=row), self.assertRaisesRegex(ValueError, "stable EventId"):
                 payload.build_batch(io.BytesIO(row), "production", stable_event_id=True)
 
+    def test_pilot_pair_requires_exactly_one_of_each_event_with_distinct_ids(self):
+        heartbeat = ndjson(Environment="vps-pilot", EventId="j1_" + "a" * 64)
+        success = ndjson(Environment="vps-pilot", Event="ssh_auth_success", EventId="j1_" + "b" * 64)
+        batch, count = payload.build_batch(
+            io.BytesIO(heartbeat + success), "vps-pilot", stable_event_id=True, pilot_pair=True,
+        )
+        self.assertEqual(count, 2)
+        self.assertEqual([row["Event"] for row in json.loads(batch)], ["collector_heartbeat", "ssh_auth_success"])
+
+        failure = success.replace(b"ssh_auth_success", b"ssh_auth_failure")
+        same_id = success.replace(b"b" * 64, b"a" * 64)
+        for data, error in (
+            (heartbeat, "exactly one"),
+            (heartbeat + heartbeat, "exactly one"),
+            (heartbeat + failure, "exactly one"),
+            (heartbeat + success + heartbeat, "exactly one"),
+            (heartbeat + same_id, "distinct EventIds"),
+        ):
+            with self.subTest(error=error, data=data), self.assertRaisesRegex(ValueError, error):
+                payload.build_batch(io.BytesIO(data), "vps-pilot", stable_event_id=True, pilot_pair=True)
+
+    def test_pilot_pair_requires_pilot_environment_and_versioned_event_id(self):
+        for environment, stable in (("vps-pilot", False), ("production", True), ("homologation", True)):
+            with self.subTest(environment=environment, stable=stable), self.assertRaisesRegex(ValueError, "requires"):
+                payload.build_batch(io.BytesIO(), environment, stable_event_id=stable, pilot_pair=True)
+
     def test_raw_fields_and_message_strings_are_rejected_without_echo(self):
         marker = "nonpublic-value"
         for values in ({"ip": marker}, {"message": marker}, {"Event": marker}):

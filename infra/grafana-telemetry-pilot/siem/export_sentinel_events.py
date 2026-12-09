@@ -181,6 +181,7 @@ def main():
     parser.add_argument("--daily-byte-limit", required=True, type=int)
     parser.add_argument("--daily-event-limit", required=True, type=int)
     parser.add_argument("--mock-api", action="store_true")
+    parser.add_argument("--pilot-pair", action="store_true", help="Require one SSH success and one heartbeat.")
     event_ids = parser.add_mutually_exclusive_group()
     event_ids.add_argument(
         "--synthetic-event-id", action="store_true",
@@ -221,7 +222,7 @@ def main():
         address = endpoint_address(args.endpoint, args.mock_api)
         batch, records = build_batch(
             sys.stdin.buffer, args.environment, synthetic_event_id=args.synthetic_event_id,
-            stable_event_id=args.stable_event_id,
+            stable_event_id=args.stable_event_id, pilot_pair=args.pilot_pair,
         )
         headers = {"Content-Type": "application/json"}
         if not args.mock_api:

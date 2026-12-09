@@ -11,7 +11,7 @@ O Alloy da VELAR lê as unidades SSH selecionadas no journal e envia apenas o ti
 | Sinal | Decisão | Ação e evidência |
 | --- | --- | --- |
 | Três ou mais falhas em cinco minutos | Abrir triagem de rajada. | Registrar janela e total. Conferir mudanças e acessos autorizados no período. Se houver evidência adicional, iniciar investigação do host com o responsável pela VPS. |
-| Cinco minutos sem sinal de atividade | Abrir incidente de cobertura, mesmo se a janela ainda contiver falhas. | Conferir o timer, o coletor e o destino. Usar a última chegada confirmada como início do intervalo a investigar. Registrar a primeira amostra nova após a recuperação. |
+| Mais de 15 minutos sem sinal da VPS no Sentinel | Abrir triagem de cobertura, mesmo se a janela ainda contiver falhas de SSH. | Conferir o timer, o coletor e o destino. Usar a última chegada confirmada como início do intervalo a investigar. Registrar a primeira amostra nova após a recuperação. |
 | Erro do avaliador ou da consulta | Marcar a avaliação como inconclusiva. | Conferir erros de autenticação, conectividade e estado da fonte. Retestar a consulta após corrigir a causa e registrar o intervalo em que a regra ficou sem uma leitura confiável. |
 | Zero falhas com sinal recente | Registrar operação normal. | Acompanhar a recência do sinal e a disponibilidade pública pelas sondas existentes. |
 
@@ -97,3 +97,24 @@ Para o cenário de fronteira, escolha uma marca UTC de cinco minutos e programe 
 Para o cenário tardio, use outra marca UTC de cinco minutos, `T`. Gere três eventos com horários de origem `T−4min`, `T−3min30s` e `T−3min`. Envie o segundo e o terceiro logo após gerá-los, com uma cópia do segundo. Retenha o primeiro até `T+1min`. O caso exercita a chegada tardia quando o segundo e o terceiro chegam antes de `T`, o primeiro chega em `[T, T+5min)` e seu atraso real é de até dez minutos. Aguarde as avaliações correspondentes e a avaliação seguinte. Espere zero alertas de rajada antes da chegada tardia, um após essa chegada e nenhum novo na avaliação seguinte. Se os horários de ingestão não atenderem às condições, registre o caso como inconclusivo e repita em uma nova janela.
 
 Guarde os horários e identificadores dos alertas do exercício e desabilite as regras ao terminar. O fim da condição é verificado pela presença de um sinal fresco e pela próxima avaliação bem-sucedida sem novo alerta.
+
+### Alertas da VPS no piloto do Azure for Students
+
+Em **09/12/2026**, o portal confirmou a implantação `CustomDeployment-20261209185748` no grupo `rg-velar-sentinel-lab`. As duas regras da VPS foram criadas habilitadas e as duas regras temporárias ficaram desabilitadas. O piloto utiliza a assinatura existente e manteve a projeção de **R$ 66,60/mês** com a VPS. Foram adicionadas apenas regras agendadas no workspace existente. Os registros sintéticos ficaram nas consultas inline. [Modelo de cobrança](https://learn.microsoft.com/en-us/azure/sentinel/billing)
+
+As consultas usam a tabela Analytics `VelarSshSanitized_CL` com `Job=velar-ssh-journal` e `Environment=vps-pilot`. A rajada conta três falhas com IDs distintos em uma janela móvel de cinco minutos, aceita atraso de ingestão de até dez minutos e evita repetir a mesma passagem de limiar. A perda de sinal dispara quando a consulta encontra zero heartbeats válidos nos últimos 15 minutos. Os dez minutos de folga sobre a cadência do coletor absorvem uma rodada perdida e atrasos curtos de ingestão. Para limitar repetição durante uma indisponibilidade prolongada, o alerta de perda de sinal pausa novas avaliações por 30 minutos após disparar.
+
+Avalie as duas regras a cada cinco minutos com janela de consulta de 30 minutos e limiar de resultado maior que zero. O destino é o próprio Sentinel, com um alerta por avaliação elegível. O operador da VPS revisa o histórico e confirma a recuperação quando a condição volta a zero. No alerta de cobertura, confira também a origem e a ingestão do primeiro heartbeat novo. Para pausar a detecção, desabilite os dois IDs de regra da VPS e mantenha o coletor ativo para a investigação.
+
+Para reproduzir a homologação, gere a matriz abaixo e rode o KQL em **Microsoft Sentinel → Logs**. Ela verifica o resultado em dados inline, incluindo o retorno a zero. O registro de disparo nativo vem das regras temporárias de homologação em `SecurityAlert`.
+
+```powershell
+python -B infra/grafana-telemetry-pilot/siem/render_sentinel_rule_fixture.py --matrix
+```
+
+| Regra ativa | ID no workspace | Disparo agendado em homologação, horário de Brasília | Ensaio de recuperação no KQL |
+| --- | --- | --- | --- |
+| VELAR VPS - Rajada de falhas SSH | `2d42f957-83dd-452a-8394-66932ae818d2` | 18h55min22s, `ASI Scheduled Alerts` | 0 registros na janela seguinte à saída das falhas do intervalo de disparo |
+| VELAR VPS - Perda do sinal SSH | `31633c9c-d480-4526-8ce2-d556b6a1df41` | 18h55min21s, `ASI Scheduled Alerts` | 0 registros após a volta de um heartbeat válido na janela |
+
+A matriz nativa passou em sete cenários. As mesmas consultas do agendamento com relógio fixado produziram uma linha por disparo e zero por recuperação. O pré-voo da fonte real encontrou seis heartbeats em 30 minutos e zero condições de alerta. A homologação confirmou a recuperação da condição no avaliador KQL. Nenhum incidente precisou ser aberto ou encerrado pelo ensaio.

@@ -20,8 +20,8 @@ O ensaio de estado conta eventos numa janela móvel de cinco minutos que inclui 
 
 | Artefato | Resultado desta etapa | Aceite em ambiente de teste |
 | --- | --- | --- |
-| [KQL para Sentinel](ssh-window.kql) | O parser oficial da Microsoft retornou zero diagnósticos. A execução local com dados sintéticos passou nos sete cenários. | A avaliação interativa passou no workspace. Validar separação de alertas, atraso de ingestão, deduplicação e retorno à operação normal no agendador. |
-| [KQL de rajada agendada](ssh-scheduled-burst.kql) | Oito cenários passaram em 18 avaliações locais. A análise da consulta retornou zero diagnósticos com Kusto.Language 12.4.1. O fluxo com `EventId` foi validado da origem ao esquema em loopback. | A primeira amostra persistida foi confirmada. Validar rajada, resultado e latência do alerta agendado. |
+| [KQL para Sentinel](ssh-window.kql) | O parser oficial da Microsoft retornou zero diagnósticos. A execução local com dados sintéticos passou nos sete cenários. | Repetir no Sentinel de teste. Validar separação de alertas, atraso de ingestão, deduplicação e retorno à operação normal. |
+| [KQL de rajada agendada](ssh-scheduled-burst.kql) | Oito cenários passaram em 18 avaliações locais. A análise da consulta retornou zero diagnósticos com Kusto.Language 12.4.1. O fluxo com `EventId` foi validado da origem ao esquema em loopback. | Confirmar ingestão, resultado e latência do alerta agendado no workspace isolado. |
 | [SPL para Splunk](ssh-window.spl) | Consulta candidata revisada contra o contrato. | Executar com o sourcetype de teste, conferir extração e horário e medir a avaliação das duas condições. |
 | [Evento Sigma](ssh-failure.yml) e [correlação](ssh-failure-burst.yml) | Os YAML passaram nos schemas oficiais. pySigma 2.4.0 e seu backend Splunk 3.0.1 converteram a correlação para SPL. | O SPL gerado usa `bin _time span=5m`, com blocos fixos. Use a consulta móvel acima para a VELAR e compare o caso que cruza a fronteira. Sigma cobre a rajada. A perda do sinal tem regra própria. |
 
@@ -49,6 +49,8 @@ O [gerador de cenários](ssh_kql_scenarios.py) acrescentou uma tabela sintética
 | Sinal restaurado | 0 | 1 | Perda de sinal encerrada na janela |
 | Coexistência | 3 | 0 | Rajada e perda de sinal |
 
+![Resumo visual do ensaio KQL, com disparo, recuperação, perda de sinal e próxima validação no Sentinel](ssh-kql-evidence-2026-12-06.png)
+
 Use um ambiente Python dedicado e execute os comandos na raiz do projeto.
 
 ```powershell
@@ -73,6 +75,8 @@ Em 07/12/2026, a [consulta KQL](ssh-scheduled-burst.kql) passou em **8 cenários
 | Três falhas cruzando a virada de janela | Duas falhas estavam disponíveis na primeira avaliação e a terceira chegou na seguinte. A consulta gerou uma detecção com três falhas e zero detecções na avaliação posterior. |
 | Evento atrasado | Uma falha mais antiga completou a rajada ao chegar depois de duas falhas mais novas. A consulta admitiu o atraso de exatamente dez minutos e excluiu o de dez minutos e um segundo. |
 | Evento duplicado | Duas falhas únicas e uma cópia ficaram abaixo do limiar. A cópia de uma falha já detectada também passou sem novo disparo. Eventos com IDs distintos contaram separadamente mesmo quando tinham o mesmo horário. |
+
+![Resultados locais da rajada SSH em KQL com virada de janela, atraso e duplicata](ssh-rajada-agendada-teste-2026-12-07.png)
 
 A janela móvel considera o horário de origem. Para cada falha candidata, ela cobre `(fim − 5 min, fim]`, incluindo a falha no fim. A regra usa `ingestion_time()` como horário aproximado de chegada e avalia o intervalo anterior de cinco minutos `[início, fim)`. Uma janela fica elegível quando pelo menos três falhas únicas estão disponíveis e havia menos de três antes desse intervalo. A consulta retorna no máximo uma janela representativa em cada execução. O histórico local confirmou o comportamento em avaliações sucessivas. Valide também execuções puladas ou repetidas pelo agendador antes do aceite. [Atraso de ingestão](https://learn.microsoft.com/en-us/azure/sentinel/ingestion-delay)
 
@@ -126,6 +130,8 @@ Os **11 testes do exportador** passaram na suíte SIEM de **27 testes**. As cham
 python -B -m unittest discover -s infra/grafana-telemetry-pilot/siem -p test_export_sentinel_events.py -v
 ```
 
+![Resultados do exportador SSH testado contra API simulada local](exportador-sentinel-teste-2026-12-07.png)
+
 ### EventId sintético no exportador
 
 O ensaio de transporte adicionou `--synthetic-event-id` ao modo `--mock-api`, limitado à homologação em `127.0.0.1`. O `EventId` vem do próprio evento sintético como UUIDv4 em minúsculas. O exportador preservou IDs distintos no mesmo horário e reenviou o lote byte a byte após um `429`. Os quatro testes confirmaram esse transporte, a rejeição de um ID inválido, a exigência da opção explícita e a restrição ao simulador. A suíte SIEM passou em 39 testes nessa etapa, incluindo 15 do exportador.
@@ -151,6 +157,8 @@ O [preparador](prepare_sentinel_payload.py) e o [exportador](export_sentinel_eve
 | Duas falhas únicas e uma cópia após a transformação da DCR | O KQL retornou zero detecções. |
 | Terceira falha única e reenvio na avaliação seguinte | O KQL retornou uma detecção com três falhas únicas. Depois do reenvio retornou zero novas detecções. |
 
+![Fluxo de EventId do journal ao KQL e resultado de 44 testes locais](sentinel-event-id-teste-2026-12-07.png)
+
 A suíte SIEM passou em **44 testes**. Para reproduzir o ensaio integrado na raiz do projeto, use as dependências do teste KQL acima e rode o comando abaixo. O teste cria uma API temporária em loopback, um arquivo de cota descartável e uma chave sintética. O aceite nativo ainda precisa confirmar ingestão, latência e histórico de alertas no workspace isolado. [Roteiro de aceite e reversão](../../../docs/RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel)
 
 ```powershell
@@ -162,6 +170,8 @@ python -B -m unittest discover -s infra/grafana-telemetry-pilot/siem -p test_sen
 O [gerador local](render_sentinel_scheduled_rule.py) monta os corpos JSON de rajada e perda de sinal usando as consultas versionadas. Os dois rascunhos saem com as regras desabilitadas e criação de incidentes desligada. No teste de perda de sinal, o KQL só retorna linha quando o coletor fica sem atividade. A preparação do arquivo é local e o aceite de ingestão e agendamento continua no workspace isolado. [Parâmetros, evidência e encerramento](../../../docs/RUNBOOK-DETECCAO-SSH.md#preparar-as-regras-de-homologação)
 
 Em 07/12/2026, as duas consultas tiveram zero diagnósticos no analisador Kusto.Language 12.4.1. O ensaio sintético da regra de perda de sinal retornou zero linhas em operação normal, durante rajada com sinal recente e após a recuperação. Retornou uma linha com o sinal ausente, inclusive quando havia três falhas de SSH. Os três testes novos elevaram a suíte SIEM a **47 testes aprovados**.
+
+![Duas regras do Sentinel preparadas localmente, com 47 testes aprovados e aceite nativo pendente](sentinel-regras-agendadas-2026-12-07.png)
 
 ```powershell
 python -B -m unittest discover -s infra/grafana-telemetry-pilot/siem -p test_sentinel_scheduled_rule_drafts.py -v
@@ -195,4 +205,16 @@ Nessa primeira rodada, os eventos existiram em tabelas `datatable` dentro das co
 | Agendamento | A prévia KQL contou três falhas únicas na rodada com `datatable`. A regra sobre o heartbeat persistido encontrou uma linha na prévia, mas a consulta a `SecurityAlert` retornou zero alertas correspondentes até 15h42min19s. O painel informa que o histórico da execução pode levar 90 minutos após a rodada. |
 | Custo e reversão | R$ 0,00 no Azure Educação ao final da avaliação. Três regras ficaram desabilitadas e o acesso temporário de escrita, a credencial e a identidade do ensaio foram removidos. |
 
-O próximo aceite exige evidência do disparo nativo com uma rajada persistida, seguida da checagem de recuperação e reenvio. [Roadmap histórico](../../../docs/ROADMAP-HISTORICO.md#sentinel-em-0812) · [Roteiro de aceite](../../../docs/RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel)
+A revisão de 09/12 confirmou os alertas agendados da rajada e do heartbeat persistidos. O reenvio na mesma regra agendada e o aceite comercial seguem em validação. [Roadmap histórico](../../../docs/ROADMAP-HISTORICO.md#sentinel-em-0812) · [Roteiro de aceite](../../../docs/RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel)
+
+## Coleta contínua e alertas da VPS em 09/12/2026
+
+O [coletor da VPS](collect_sentinel_vps.py) envia SSH sanitizado e heartbeats por uma [DCR dedicada](sentinel-dcr-vps-pilot.template.json) no Azure for Students. O [timer do systemd](velar-sentinel-vps.timer) roda a cada cinco minutos e o coletor reserva a cota diária em estado local persistente. O workspace confirmou dois logins reais e dois heartbeats em rodadas distintas. As regras ativas do Sentinel consultam somente o fluxo `velar-ssh-journal/vps-pilot`. Os dois disparos de homologação apareceram em `SecurityAlert` e as consultas sintéticas retornaram zero após a recuperação. [Coleta e orçamento](../../../docs/SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Evidência e reversão](../../../docs/RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students)
+
+Os comandos abaixo geram os corpos das regras desabilitadas para revisão e a matriz nativa de homologação.
+
+```powershell
+python -B infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --environment vps-pilot --rule burst
+python -B infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --environment vps-pilot --rule collector-gap
+python -B infra/grafana-telemetry-pilot/siem/render_sentinel_rule_fixture.py --matrix
+```

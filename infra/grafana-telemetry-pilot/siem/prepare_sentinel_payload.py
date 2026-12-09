@@ -67,13 +67,15 @@ def encode_row(line, environment, *, synthetic_event_id=False, stable_event_id=F
     return json.dumps(sanitized, separators=(",", ":")).encode("ascii")
 
 
-def build_batch(source, environment, *, synthetic_event_id=False, stable_event_id=False):
+def build_batch(source, environment, *, synthetic_event_id=False, stable_event_id=False, pilot_pair=False):
     if environment not in ENVIRONMENTS:
         raise ValueError("select a supported environment")
     if synthetic_event_id and environment != "homologation":
         raise ValueError("synthetic EventId requires homologation")
     if synthetic_event_id and stable_event_id:
         raise ValueError("choose only one EventId format")
+    if pilot_pair and (environment != "vps-pilot" or not stable_event_id):
+        raise ValueError("pilot pair requires vps-pilot and stable EventId")
     batch = bytearray(b"[")
     records = 0
     for line_number, line in enumerate(iter(lambda: source.readline(MAX_LINE_BYTES + 1), b""), 1):
@@ -96,6 +98,12 @@ def build_batch(source, environment, *, synthetic_event_id=False, stable_event_i
     if not records:
         raise ValueError("batch is empty")
     batch.extend(b"]")
+    if pilot_pair:
+        rows = json.loads(batch)
+        if records != 2 or {row["Event"] for row in rows} != {"ssh_auth_success", "collector_heartbeat"}:
+            raise ValueError("pilot pair requires exactly one SSH success and one collector heartbeat")
+        if rows[0]["EventId"] == rows[1]["EventId"]:
+            raise ValueError("pilot pair requires distinct EventIds")
     return bytes(batch), records
 
 
@@ -103,10 +111,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--environment", required=True, choices=ENVIRONMENTS)
     parser.add_argument("--stable-event-id", action="store_true", help="Validate the five-field schema.")
+    parser.add_argument("--pilot-pair", action="store_true", help="Require one SSH success and one heartbeat.")
     parser.add_argument("--validate-only", action="store_true", help="Print counts and byte size only.")
     args = parser.parse_args()
     try:
-        batch, records = build_batch(sys.stdin.buffer, args.environment, stable_event_id=args.stable_event_id)
+        batch, records = build_batch(
+            sys.stdin.buffer, args.environment, stable_event_id=args.stable_event_id, pilot_pair=args.pilot_pair,
+        )
     except ValueError as exc:
         parser.error(str(exc))
     if args.validate_only:

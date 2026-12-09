@@ -1,0 +1,33 @@
+{
+  "location": "<commercial-pilot-workspace-region>",
+  "kind": "Direct",
+  "properties": {
+    "streamDeclarations": {
+      "Custom-VelarSshSanitizedV2": {
+        "columns": [
+          { "name": "TimeGenerated", "type": "datetime" },
+          { "name": "Job", "type": "string" },
+          { "name": "Environment", "type": "string" },
+          { "name": "Event", "type": "string" },
+          { "name": "EventId", "type": "string" }
+        ]
+      }
+    },
+    "destinations": {
+      "logAnalytics": [
+        {
+          "name": "velar-ssh-vps-pilot",
+          "workspaceResourceId": "<commercial-pilot-workspace-resource-id>"
+        }
+      ]
+    },
+    "dataFlows": [
+      {
+        "streams": ["Custom-VelarSshSanitizedV2"],
+        "destinations": ["velar-ssh-vps-pilot"],
+        "transformKql": "source | where Job == \"velar-ssh-journal\" and Environment == \"vps-pilot\" and isnotempty(EventId) | project TimeGenerated, Job, Environment, Event, EventId",
+        "outputStream": "Custom-VelarSshSanitized_CL"
+      }
+    ]
+  }
+}
