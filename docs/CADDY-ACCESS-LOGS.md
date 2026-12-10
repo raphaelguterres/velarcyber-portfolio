@@ -1,5 +1,7 @@
 # SEC-07 — Logs sanitizados do proxy para o portal privado
 
+**Revisão documental de 05/12/2026.** O aceite de produção do SEC-07 permanece registrado abaixo. O alerta de autenticação SSH do Grafana validado em 03/12 usa eventos de laboratório e pertence a uma trilha separada. [Observabilidade](OBSERVABILITY.md)
+
 Responsável: Raphael Guterres, VELAR. Registro em 16/11/2026 BRT.
 
 ## Problema e decisão
@@ -123,8 +125,8 @@ etapa coordenada separadamente; este registro não as declara concluídas.
 
 ## Procedimento de mudança
 
-O helper [`deploy/caddy_access_logs.py`](../deploy/caddy_access_logs.py) reutiliza
-as funções verificadas de [`caddy_candidate.py`](../deploy/caddy_candidate.py).
+O helper [`deploy/caddy_access_logs.py`](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/deploy/caddy_access_logs.py) reutiliza
+as funções verificadas de [`caddy_candidate.py`](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/deploy/caddy_candidate.py).
 Os dois devem ser instalados juntos em diretório de root, sem escrita para
 grupo ou outros usuários. Nenhum token de registry é necessário.
 

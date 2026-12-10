@@ -1,5 +1,7 @@
 # Release estática — continuidade e backup
 
+**Revisão documental de 05/12/2026.** Às 03h32 de Brasília, a home e o relatório público retornaram HTTP 200 com os marcadores esperados. A última publicação descrita por este registro é o release de 17/11. [Demonstração e escopo](DEMONSTRACAO-DEFESA-VELAR.md)
+
 **Data:** 17/11/2026 (BRT) · **Escopo:** site institucional em `/srv/velar-v2`.
 
 ## Mudança

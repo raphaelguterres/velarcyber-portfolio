@@ -1,5 +1,7 @@
 # MCP de Operações da VELAR
 
+**Revisão documental de 05/12/2026.** Na checagem das 03h32 de Brasília, a home e o relatório responderam HTTP 200 com os títulos esperados. A leitura do roadmap confirmou quatro caixas operacionais abertas. [Roadmap](../docs/ROADMAP-PTBR.md)
+
 | Ferramenta | Resultado |
 | --- | --- |
 | `verificar_disponibilidade_site` | Consulta a página inicial e o relatório demonstrativo em `velarcyber.com`. Registra horário UTC, código HTTP, presença do título e duração da consulta. |
@@ -25,3 +27,5 @@ Em uma sessão que carregue a configuração, peça **“Verifique o site da VEL
 ## Execução agendada
 
 A partir da raiz, execute `.\.venv\Scripts\python.exe .\infra\run_velar_operacoes.py`. O comando inicia o servidor local via `stdio`, chama as duas ferramentas e retorna JSON. O código de saída é zero quando as páginas estão saudáveis e o roadmap pôde ser lido. Em caso de falha, consulte os estados no JSON ou a saída de erro do processo.
+
+As verificações de backup e restauração usam o [MCP de continuidade do Zabbix](MCP-ZABBIX-RECOVERY.md).

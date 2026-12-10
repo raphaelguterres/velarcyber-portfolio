@@ -1,5 +1,7 @@
 # VELAR Sales / Sellbird
 
+**Revisão documental de 05/12/2026.** O material versionado descreve um piloto de pesquisa. A conexão da Sellbird e o uso de uma caixa de envio continuam como etapas abertas neste workspace.
+
 Esta pasta documenta a futura integração de prospecção B2B. **Não há uma instância Sellbird conectada, nem disparos configurados.** O arquivo em `.agents/skills/velar-sellbird-prospecting/SKILL.md` é uma skill de trabalho para agentes Codex dentro deste repositório privado; não é a aplicação Sellbird.
 
 ## Tecnologia verificada

@@ -1,5 +1,7 @@
 # VELAR — Modelo de ameaças do site e portal
 
+**Revisão documental de 05/12/2026.** As novas evidências incluem o ensaio de Object Lock em laboratório, a recuperação automática do Zabbix na VPS e a consulta de `429` no Grafana Cloud. A reconstrução integral, a central Wazuh independente e o mTLS da origem seguem abertos. [Estado de segurança](SECURITY-STATUS.md)
+
 **Responsável:** Raphael Guterres, proprietário do sistema e responsável pela segurança.  
 **Revisão:** 16/11/2026, 21:57 BRT. **Escopo:** SEC-09, com dependências em SEC-01/03/06/07/08/10.
 

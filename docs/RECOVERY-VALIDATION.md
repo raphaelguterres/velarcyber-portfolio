@@ -1,5 +1,7 @@
 # VELAR — Validação de recuperação (SEC-03)
 
+**Revisão documental de 05/12/2026.** O ensaio de Object Lock de 02/12 recuperou cinco objetos protegidos por ID de versão no bucket de laboratório. Em 05/12, o MCP confirmou um backup recente com o banco do Zabbix. O SEC-03 segue parcial até o ensaio com o par B2 de longo prazo, o artefato exato do portal e a medição de RTO e RPO em outra origem. [B2](BACKUP-B2.md#object-lock-compatibility) · [Estado de aceite](SECURITY-STATUS.md)
+
 **Responsável:** Raphael Guterres — VELAR  
 **Ensaio:** 16/11/2026, 22:00 BRT (`2026-11-17T01:00:04Z`)  
 **Estado em 16/11:** restauração local comprovada; recuperação externa ainda bloqueada naquele ensaio. **Atualização em 17/11:** upload B2, restauração externa isolada e primeiro ciclo automático comprovados; login sintético do portal sobre dump restaurado comprovado; reconstrução completa da VPS pendente.
@@ -41,7 +43,7 @@ O ensaio não fez download de uma imagem nova.
 
 ## Isolamento e método reproduzível
 
-O [validador](../scripts/recovery/validate_local_restore.py) executa em Python 3,
+O [validador](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/scripts/recovery/validate_local_restore.py) executa em Python 3,
 com privilégios para ler o backup e criar um container descartável. Ele:
 
 1. Aceita apenas snapshot com data, diretamente sob `/var/backups/velar`;
@@ -146,7 +148,7 @@ foi incluído neste registro.
 
 O backup `20261118T062216Z` concluiu às 03:22:32 BRT. O envio marcou `B2_UPLOAD_OK` às 04:13:00 BRT com o snapshot `c013cfa5`. A consulta de metadados a partir da VPS confirmou que o snapshot contém o dump PostgreSQL, a base SQLite e o manifesto SHA-256. O preflight encontrou o snapshot correspondente e aprovou os checksums locais.
 
-No Windows, o [validador de recuperação direta](../scripts/recovery/validate_b2_workstation_restore.py) foi ensaiado com um repositório Restic local, dados sintéticos e as migrações do portal. A extração trouxe somente os três arquivos selecionados, conferiu os hashes e rejeitou um dump alterado. O portal retornou HTTP 200 e redirecionou visitante sem sessão, com PostgreSQL restaurado, SQLite íntegro e zero portas publicadas. Os recursos temporários do ensaio foram removidos.
+No Windows, o [validador de recuperação direta](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/scripts/recovery/validate_b2_workstation_restore.py) foi ensaiado com um repositório Restic local, dados sintéticos e as migrações do portal. A extração trouxe somente os três arquivos selecionados, conferiu os hashes e rejeitou um dump alterado. O portal retornou HTTP 200 e redirecionou visitante sem sessão, com PostgreSQL restaurado, SQLite íntegro e zero portas publicadas. Os recursos temporários do ensaio foram removidos.
 
 Na primeira tentativa com o diagnóstico, a consulta ao B2 recebeu HTTP 401 antes da etapa de senha Restic. Com um novo par de leitura, o ensaio do snapshot real `c013cfa5` terminou em **18/11/2026 às 20:31:23 BRT**, com `B2_DATABASE_RESTORE_OK`, `OFFHOST_RESTORE_OK` e código `0`. O PC obteve o dump PostgreSQL, o banco SQLite e o manifesto diretamente do B2. O validador conferiu SHA-256 e integridade, importou o dump no PostgreSQL temporário e confirmou HTTP 200 e redirecionamento de visitante sem sessão no portal isolado. A checagem após o teste encontrou zero containers, redes Docker e diretórios temporários do ensaio.
 
@@ -190,7 +192,7 @@ A cópia de trabalho do laboratório precisava de `infra/nginx.conf.example` e d
 
 ### Ensaio em outro host: PC autorizado - 17/11/2026
 
-Os arquivos `postgres-all.sql.gz` e `leads.sqlite3` do snapshot `20261117T062916Z` foram copiados da VPS ao PC autorizado. Os SHA-256 no PC corresponderam aos arquivos de origem; o mesmo snapshot já havia sido comparado byte a byte com a restauração B2. No Docker Desktop do PC, o [validador reproduzível](../scripts/recovery/validate_workstation_restore.py) iniciou PostgreSQL 17 em tmpfs, importou o dump com `ON_ERROR_STOP=1`, iniciou a imagem local `velar-portal:release-56238b6` com credenciais sintéticas e rede Docker interna, e conferiu HTTP 200 da página de login e redirecionamento do visitante sem sessão. O SQLite passou `PRAGMA integrity_check=ok`. A saída final foi `OFFHOST_RESTORE_OK tables=12 sqlite_tables=2 sqlite_integrity=ok portal_http=200 guest_redirect=ok host_ports=0`; a contagem SQLite inclui objetos internos e não representa registros de clientes. Nenhuma porta foi publicada no host, e containers, rede e segredo sintético foram removidos pelo validador. A execução reproduzida pela versão registrada do script terminou com exit code 0 em 6,08 s. Esse intervalo mede apenas o ensaio parcial e não é RTO.
+Os arquivos `postgres-all.sql.gz` e `leads.sqlite3` do snapshot `20261117T062916Z` foram copiados da VPS ao PC autorizado. Os SHA-256 no PC corresponderam aos arquivos de origem; o mesmo snapshot já havia sido comparado byte a byte com a restauração B2. No Docker Desktop do PC, o [validador reproduzível](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/scripts/recovery/validate_workstation_restore.py) iniciou PostgreSQL 17 em tmpfs, importou o dump com `ON_ERROR_STOP=1`, iniciou a imagem local `velar-portal:release-56238b6` com credenciais sintéticas e rede Docker interna, e conferiu HTTP 200 da página de login e redirecionamento do visitante sem sessão. O SQLite passou `PRAGMA integrity_check=ok`. A saída final foi `OFFHOST_RESTORE_OK tables=12 sqlite_tables=2 sqlite_integrity=ok portal_http=200 guest_redirect=ok host_ports=0`; a contagem SQLite inclui objetos internos e não representa registros de clientes. Nenhuma porta foi publicada no host, e containers, rede e segredo sintético foram removidos pelo validador. A execução reproduzida pela versão registrada do script terminou com exit code 0 em 6,08 s. Esse intervalo mede apenas o ensaio parcial e não é RTO.
 
 A primeira tentativa do validador falhou porque o bootstrap PostgreSQL usou `postgres`, papel também presente no dump. O bootstrap foi isolado com papel e banco próprios; a importação foi repetida e passou sem ignorar erros SQL. Esse teste demonstra que o banco e o portal podem iniciar em outra máquina a partir da cópia, mas ainda dependeu da VPS para transferir os arquivos. Não testou acesso independente ao B2/senha Restic após perda da VPS, login com credenciais operacionais, serviço de leads, certificados, DNS/TLS ou tráfego real. A reconstrução completa continua aberta.
 

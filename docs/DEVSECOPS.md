@@ -1,5 +1,7 @@
 # Sprint 02 DevSecOps
 
+**Documentation reviewed 5 December 2026.** PR #21 merged into `main` on 2 December Brasília time (`20de11f`). The Sprint 01 CI builds both images from digest-pinned bases and reuses the same images for the Trivy and HTTP checks. PR #19 passed the DevSecOps gate on its current head and remains open for review. SEC-05 still tracks mandatory enforcement. [PR #21](https://github.com/raphaelguterres/velarcyber-website/pull/21) · [PR #19 gate](https://github.com/raphaelguterres/velarcyber-website/actions/runs/47019168974)
+
 `VELAR DevSecOps gate` runs on every pull request. It requires each of the
 four checks below to succeed. The workflow uses a hosted runner with a
 read-only repository token, private package read permission and no production credentials.

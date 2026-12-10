@@ -1,6 +1,8 @@
 # VELAR — deploy manual do site via GitHub Actions
 
-**Status:** deploy estático manual via GitHub Actions homologado em 17/11/2026. O helper root-owned, a conta restrita `velar-deploy`, a chave exclusiva e os quatro secrets do environment `production` estão configurados. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e o [publish](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) passaram. Release ativa: `44138016819-1`, com manifest de rollback. A publicação inicial do conteúdo de continuidade foi manual; veja o [registro](../docs/STATIC-RELEASE-20261117.md). Nenhum push neste repositório ativa deploy automaticamente.
+**Revisão documental de 05/12/2026.** O workflow local continua com acionamento manual para publicação em `main`. A checagem pública de 05/12 confirmou HTTP 200 na home e no relatório. Consulte o [histórico](../CHANGELOG.md) para os releases registrados.
+
+**Status:** fluxo manual homologado no release de 17/11. O histórico abaixo registra a execução e o rollback disponíveis.
 
 ## Escopo e proteção
 
@@ -95,7 +97,7 @@ Não salve chaves privadas, senha, tokens, arquivos .env ou dados de clientes no
 
 ## 5. Sequência de execução
 
-Para uma nova alteração aprovada na main, abra Actions > VELAR / VPS static release > Run workflow. A primeira execução `status` e a publicação controlada já passaram em 17/11/2026.
+Depois que este PR for incorporado à main, abra Actions > VELAR / VPS static release > Run workflow.
 
 1. Selecione status para confirmar acesso, baseline e a resposta HTTP interna da VPS.
 2. Homologue o PR de design V8 no ambiente isolado e, após aprovação, incorpore-o à main.
@@ -107,13 +109,13 @@ O HTTP público checado a partir da Actions é informativo, porque o WAF pode bl
 
 ## 6. GO / NO-GO
 
-- [x] Diretório em uso e snapshot de produção conferidos, sem drift do índice
-- [x] Acesso SSH restrito, helper root-owned e sudoers mínimo testados
-- [x] Environment production configurado, secrets fora do código
-- [x] CI de segurança e 27 testes do helper aprovados; rollback explícito ensaiado em ambiente isolado
-- [x] Execução status da Actions concluída
+- [ ] Diretório em uso e snapshot de produção conferidos, sem drift
+- [ ] Acesso SSH restrito, helper root-owned e sudoers mínimo testados
+- [ ] Environment production configurado, secrets fora do código
+- [ ] CI de segurança e testes de rollback aprovados
+- [ ] Execução status da Actions concluída
 - [ ] V8 testada na homologação real (mobile, WebGL, formulário)
-- [x] Backup local/B2 e acesso administrativo independente confirmados; reconstrução integral em outro host permanece pendente
-- [x] Publicação e validação HTTP seguras; manifest e ID de rollback conhecidos (`44138016819-1`)
+- [ ] Backups e console de recuperação confirmados
+- [ ] Publicação e validação HTTP segura; rollback conhecido
 
 **Se algum gate falhar, manter a produção atual intacta.**

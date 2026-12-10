@@ -1,5 +1,7 @@
 # Recuperação de DNS, TLS e credenciais operacionais
 
+**Revisão documental de 05/12/2026.** O ensaio de troca e rollback continua vinculado ao subdomínio de homologação. A home e o relatório responderam HTTP 200 na checagem pública de 05/12 às 03h32 de Brasília. A reconstrução em outra origem e a medição ponta a ponta permanecem no SEC-03. [Validação de recuperação](RECOVERY-VALIDATION.md)
+
 ## Ensaio isolado em 18/11/2026, 22:28:40 BRT
 
 O Linux do ensaio anterior recebeu `dnsmasq-base` e `bind9-dnsutils` para testar a troca de origem. Dois servidores HTTPS sintéticos ficaram em endereços de loopback distintos, com a mesma porta e o mesmo nome `velar-cutover.test`. As chaves e a CA foram criadas para o ensaio. O cliente consultou o `dnsmasq` com `dig` e passou a resposta ao `curl --resolve`, preservando a URL, o SNI e a validação de certificado. Todos os pedidos usaram dados fictícios.
@@ -19,7 +21,7 @@ sudo apt-get install --no-install-recommends dnsmasq-base bind9-dnsutils
 bash scripts/recovery/rehearse_dns_tls_cutover.sh
 ```
 
-O [script](../scripts/recovery/rehearse_dns_tls_cutover.sh) requer Bash, Python 3, OpenSSL e curl. Usa as portas locais 10553 para DNS e 18443 para HTTPS. O ensaio exercita mudança de registro e validação de nome TLS em uma única máquina. Propagação entre resolvedores públicos, roteamento do proxy Cloudflare, emissão pública e independência do host exigem uma rodada separada. A restauração da aplicação real continua registrada no [ensaio do B2](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo).
+O [script](https://github.com/raphaelguterres/velarcyber-website/blob/20de11f29c5763890246859ee1a078ecafc987bb/scripts/recovery/rehearse_dns_tls_cutover.sh) requer Bash, Python 3, OpenSSL e curl. Usa as portas locais 10553 para DNS e 18443 para HTTPS. O ensaio exercita mudança de registro e validação de nome TLS em uma única máquina. Propagação entre resolvedores públicos, roteamento do proxy Cloudflare, emissão pública e independência do host exigem uma rodada separada. A restauração da aplicação real continua registrada no [ensaio do B2](RECOVERY-VALIDATION.md#provisionamento-e-teste-sintético-no-ubuntu-limpo).
 
 ## Baseline público em modo de leitura
 
