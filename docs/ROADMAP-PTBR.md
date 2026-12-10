@@ -1,10 +1,10 @@
 # VELAR — Roadmap de engenharia de segurança
 
-**Revisão documental de 08/12/2026.**
+**Revisão documental de 09/12/2026.**
 
-Checkpoint aberto em **30/11/2026**, com evidências até **08/12/2026**. O [roadmap técnico](ROADMAP.md) alimenta o Escritório e o MCP de operações. O [roadmap publicado no GitHub](https://github.com/raphaelguterres/velarcyber-website/blob/main/docs/ROADMAP-PTBR.md) preserva o histórico das fases. As evidências abaixo indicam a data e o ambiente de cada verificação.
+Checkpoint aberto em **30/11/2026**, com evidências até **09/12/2026**. O [roadmap técnico](ROADMAP.md) alimenta o Escritório e o MCP de operações. O [roadmap publicado no GitHub](https://github.com/raphaelguterres/velarcyber-website/blob/main/docs/ROADMAP-PTBR.md) preserva o histórico das fases. As evidências abaixo indicam a data e o ambiente de cada verificação.
 
-[Linha do tempo do projeto, de 12/11 a 08/12](ROADMAP-HISTORICO.md)
+[Linha do tempo do projeto, de 12/11 a 09/12](ROADMAP-HISTORICO.md)
 
 ## Pendências do Escritório
 
