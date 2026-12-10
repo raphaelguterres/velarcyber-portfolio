@@ -1,4 +1,6 @@
-# VELAR — Roadmap de engenharia de segurança
+# VELAR — Trajetória de engenharia de segurança
+
+[English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências. O [histórico técnico](../CHANGELOG.md) reúne as entregas por data.
 
 **Revisão documental de 05/12/2026.**
 
