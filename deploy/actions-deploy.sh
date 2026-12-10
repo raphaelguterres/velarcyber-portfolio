@@ -4,7 +4,7 @@ set -Eeuo pipefail
 umask 077
 
 operation="${OPERATION:-}"
-case "$operation" in status|publish|rollback) ;; *) echo "Invalid operation" >&2; exit 2 ;; esac
+case "$operation" in status|transport-check|publish|rollback) ;; *) echo "Invalid operation" >&2; exit 2 ;; esac
 : "${VELAR_DEPLOY_HOST:?Environment secret missing: VELAR_DEPLOY_HOST}"
 : "${VELAR_DEPLOY_USER:?Environment secret missing: VELAR_DEPLOY_USER}"
 : "${VELAR_DEPLOY_SSH_KEY:?Environment secret missing: VELAR_DEPLOY_SSH_KEY}"
@@ -32,7 +32,56 @@ ssh_options=(
   -o PasswordAuthentication=no
   -o LogLevel=ERROR
 )
-remote="${VELAR_DEPLOY_USER}@${VELAR_DEPLOY_HOST}"
+# Keep the existing pinned SSH host identity while switching to the NetBird
+# address. Require the overlay interface so an unavailable VPN fails closed.
+target="$VELAR_DEPLOY_HOST"
+if [[ -n "${VELAR_DEPLOY_PRIVATE_HOST:-}" ]]; then
+  private_host="$VELAR_DEPLOY_PRIVATE_HOST"
+  if ! [[ "$private_host" =~ ^100\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] ||
+     ! (( 10#${BASH_REMATCH[1]} >= 64 && 10#${BASH_REMATCH[1]} <= 127 &&
+          10#${BASH_REMATCH[2]} <= 255 && 10#${BASH_REMATCH[3]} <= 255 )); then
+    echo "Expected a NetBird IPv4 address in 100.64.0.0/10" >&2
+    exit 2
+  fi
+  route="$(ip -o -4 route get "$private_host")"
+  [[ " $route " == *" dev wt0 "* ]] || {
+    echo "The VPS is not reachable through the NetBird interface" >&2
+    exit 2
+  }
+  host_key_alias="$VELAR_DEPLOY_HOST"
+  if (( 10#$port != 22 )); then
+    host_key_alias="[$host_key_alias]:$port"
+  fi
+  ssh_options+=(-o "HostKeyAlias=$host_key_alias" -o BindInterface=wt0)
+  target="$private_host"
+  port=22
+fi
+remote="${VELAR_DEPLOY_USER}@${target}"
+
+if [[ "$operation" == "transport-check" ]]; then
+  : "${VELAR_DEPLOY_PRIVATE_HOST:?Private transport must be configured for this check}"
+  probe="$(ssh -p "$port" "${ssh_options[@]}" "$remote" \
+    'mktemp /var/lib/velar-deploy/incoming/.transport-check.XXXXXXXXXX')"
+  [[ "$probe" =~ ^/var/lib/velar-deploy/incoming/\.transport-check\.[A-Za-z0-9]{10}$ ]] || {
+    echo "Unexpected staging path returned by the VPS" >&2
+    exit 1
+  }
+  trap 'ssh -p "$port" "${ssh_options[@]}" "$remote" "rm -f -- $probe" >/dev/null || true; rm -rf -- "$workspace"' EXIT
+  printf 'velar-private-deploy-check\n' > "$workspace/probe"
+  scp -P "$port" "${ssh_options[@]}" "$workspace/probe" "$remote:$probe"
+  local_checksum="$(sha256sum "$workspace/probe")"
+  remote_checksum="$(ssh -p "$port" "${ssh_options[@]}" "$remote" "sha256sum $probe")"
+  [[ "${local_checksum%% *}" == "${remote_checksum%% *}" ]] || {
+    echo "Private SCP upload checksum does not match" >&2
+    exit 1
+  }
+  ssh -p "$port" "${ssh_options[@]}" "$remote" "rm -f -- $probe"
+  trap 'rm -rf -- "$workspace"' EXIT
+  ssh -p "$port" "${ssh_options[@]}" "$remote" \
+    "sudo -n /usr/local/sbin/velar-site-deploy status"
+  echo "Private deploy transport verified: SSH status and SCP checksum."
+  exit 0
+fi
 
 if [[ "$operation" == "status" ]]; then
   ssh -p "$port" "${ssh_options[@]}" "$remote" \

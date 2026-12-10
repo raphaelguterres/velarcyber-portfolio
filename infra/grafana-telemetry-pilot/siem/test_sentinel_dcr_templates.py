@@ -16,12 +16,17 @@ class SentinelDcrTemplateTests(unittest.TestCase):
         table_columns = [(column["name"], column["type"].lower()) for column in schema["columns"]]
         projection = ", ".join(name for name, _ in table_columns)
         cases = (
-            ("sentinel-dcr.template.json", "homologation", "velar-ssh-test", "isolated-workspace"),
-            ("sentinel-dcr-vps-pilot.template.json", "vps-pilot", "velar-ssh-vps-pilot",
-             "commercial-pilot-workspace"),
+            (
+                "sentinel-dcr.template.json", "homologation", "velar-ssh-test",
+                "isolated-workspace", "isnotempty(EventId)",
+            ),
+            (
+                "sentinel-dcr-vps-pilot.template.json", "vps-pilot", "velar-ssh-vps-pilot",
+                "commercial-pilot-workspace", 'EventId matches regex "^j1_[0-9a-f]{64}$"',
+            ),
         )
 
-        for filename, environment, destination, workspace in cases:
+        for filename, environment, destination, workspace, event_id_filter in cases:
             with self.subTest(environment=environment):
                 template = json.loads((DIRECTORY / filename).read_text(encoding="utf-8"))
                 self.assertEqual(template["location"], f"<{workspace}-region>")
@@ -41,5 +46,5 @@ class SentinelDcrTemplateTests(unittest.TestCase):
                 self.assertEqual(
                     flow["transformKql"],
                     'source | where Job == "velar-ssh-journal" and '
-                    f'Environment == "{environment}" and isnotempty(EventId) | project {projection}',
+                    f'Environment == "{environment}" and {event_id_filter} | project {projection}',
                 )

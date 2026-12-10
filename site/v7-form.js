@@ -1,48 +1,80 @@
 (() => {
-"use strict";
-const form = document.querySelector("#lead-form");
-if (!form) return;
-const status = document.querySelector("#lead-status");
-const submit = form.querySelector('button[type="submit"]');
-const initialLabel = submit.innerHTML;
-const say = (message, bad=false) => {
-  status.textContent = message;
-  status.classList.toggle("is-error", bad);
-  status.setAttribute("role", bad ? "alert" : "status");
-};
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  if (!form.reportValidity()) return;
-  const data = new FormData(form);
-  const payload = {
-    name: String(data.get("name") || "").trim(),
-    company: String(data.get("company") || "").trim(),
-    email: String(data.get("email") || "").trim(),
-    service: String(data.get("service") || "").trim(),
-    context: String(data.get("context") || "").trim(),
-    website: String(data.get("website") || "").trim(),
-    consent: data.get("consent") === "on"
-  };
-  submit.disabled = true;
-  submit.textContent = "Enviando...";
-  say("");
-  try {
-    const response = await fetch("/api/lead", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify(payload),
-      credentials: "omit",
-      cache: "no-store"
+  "use strict";
+
+  const form = document.getElementById("lead-form");
+  if (!form) return;
+
+  const service = form.elements.namedItem("service");
+  const context = form.elements.namedItem("context");
+  let suggestedContext = "";
+  context.addEventListener("input", () => { suggestedContext = ""; });
+
+  for (const link of document.querySelectorAll("[data-lead-service]")) {
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const choice = link.dataset.leadService;
+      if (!Array.from(service.options).some((option) => option.value === choice)) return;
+      service.value = choice;
+      if (!context.value || context.value === suggestedContext) {
+        suggestedContext = link.dataset.leadContext || "";
+        context.value = suggestedContext;
+      }
     });
-    if (response.status === 429) throw new Error("Muitos envios em pouco tempo. Tente novamente mais tarde.");
-    if (!response.ok) throw new Error("Não foi possível concluir o envio. Revise os dados ou tente novamente.");
-    form.reset();
-    say("Pedido recebido. A VELAR poderá entrar em contato pelo e-mail informado após a análise.");
-  } catch (error) {
-    say(error.message || "Falha de conexão. Tente novamente.", true);
-  } finally {
-    submit.disabled = false;
-    submit.innerHTML = initialLabel;
   }
-});
+
+  const status = document.getElementById("lead-status");
+  const submit = form.querySelector('button[type="submit"]');
+  const submitLabel = submit.querySelector("span");
+  const initialLabel = submitLabel.textContent;
+
+  function showStatus(message, isError = false) {
+    status.classList.toggle("is-error", isError);
+    status.textContent = message;
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (submit.disabled || !form.reportValidity()) return;
+
+    const data = new FormData(form);
+    const payload = {
+      name: String(data.get("name") || "").trim(),
+      company: String(data.get("company") || "").trim(),
+      email: String(data.get("email") || "").trim(),
+      service: String(data.get("service") || "").trim(),
+      context: String(data.get("context") || "").trim(),
+      website: String(data.get("website") || "").trim(),
+      consent: data.get("consent") === "on"
+    };
+
+    submit.disabled = true;
+    submitLabel.textContent = "Enviando…";
+    showStatus("");
+
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials: "omit",
+        cache: "no-store"
+      });
+
+      if (response.status === 429) {
+        showStatus("Muitos envios em pouco tempo. Tente novamente mais tarde.", true);
+      } else if (!response.ok) {
+        showStatus("Não foi possível concluir o envio. Revise os dados ou tente novamente.", true);
+      } else {
+        form.reset();
+        showStatus("Pedido recebido. A VELAR poderá entrar em contato pelo e-mail informado após a análise.");
+      }
+    } catch {
+      showStatus("Falha de conexão. Confira sua internet e tente novamente.", true);
+    } finally {
+      submit.disabled = false;
+      submitLabel.textContent = initialLabel;
+    }
+  });
+
+  submit.disabled = false;
 })();

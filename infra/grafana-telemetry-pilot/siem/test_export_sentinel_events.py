@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
@@ -235,10 +236,20 @@ class SentinelExporterTests(unittest.TestCase):
         self.assertEqual(server.requests, [])
 
     def test_pilot_pair_refuses_partial_input_before_reading_the_token_or_sending(self):
-        command = self.command("https://fixture.brazilsouth.ingest.monitor.azure.com")
+        endpoint = "https://fixture.brazilsouth.ingest.monitor.azure.com"
+        approval_file = self.quota.with_name("approval.json")
+        now = datetime.now(timezone.utc)
+        approval_file.write_text(json.dumps({
+            "endpoint": endpoint,
+            "rule_id": RULE_ID,
+            "starts_at": (now - timedelta(minutes=5)).isoformat(),
+            "ends_at": (now + timedelta(minutes=5)).isoformat(),
+        }), encoding="utf-8")
+        command = self.command(endpoint)
         command.remove("--mock-api")
         command[command.index("--environment") + 1] = "vps-pilot"
-        command.extend(["--stable-event-id", "--pilot-pair", "--token-file", "unused-token"])
+        command.extend(["--stable-event-id", "--pilot-pair", "--token-file", "unused-token",
+                        "--pilot-approval-file", str(approval_file)])
         source = ndjson(Environment="vps-pilot", EventId="j1_" + "a" * 64)
         with (
             patch.object(sys, "argv", command),

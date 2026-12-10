@@ -8,12 +8,13 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: "status checks connection; publish updates only static site; rollback restores a release"
+        description: "status checks connection; transport-check tests private SSH and SCP; publish updates the site; rollback restores a release"
         type: choice
         required: true
         default: status
         options:
           - status
+          - transport-check
           - publish
           - rollback
       rollback_release_id:
@@ -56,6 +57,35 @@ jobs:
       name: production
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install the pinned NetBird client
+        if: vars.VELAR_DEPLOY_PRIVATE_HOST != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          client_dir="$RUNNER_TEMP/velar-netbird"
+          mkdir -m 0700 "$client_dir"
+          curl --fail --silent --show-error --location --proto '=https' \
+            --retry 2 --max-time 60 --output "$client_dir/netbird.deb" \
+            'https://github.com/netbirdio/netbird/releases/download/v0.85.0/netbird_0.85.0_linux_amd64.deb'
+          printf '%s  %s\n' 'c9c77d839bc5c70f1471fa3019f6688535a3429eb502282ca316c9c98032bc0e' \
+            "$client_dir/netbird.deb" | sha256sum --check --strict
+          sudo dpkg --install "$client_dir/netbird.deb"
+          sudo systemctl start netbird
+      - name: Join the private deploy network
+        if: vars.VELAR_DEPLOY_PRIVATE_HOST != ''
+        shell: bash
+        env:
+          VELAR_NETBIRD_SETUP_KEY: ${{ secrets.VELAR_NETBIRD_SETUP_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          : "${VELAR_NETBIRD_SETUP_KEY:?Environment secret missing: VELAR_NETBIRD_SETUP_KEY}"
+          key_file="$(mktemp)"
+          trap 'rm -f -- "$key_file"' EXIT
+          printf '%s' "$VELAR_NETBIRD_SETUP_KEY" > "$key_file"
+          sudo netbird up --setup-key-file "$key_file" \
+            --hostname "velar-ci-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" \
+            --block-inbound --disable-dns --disable-client-routes --disable-server-routes --disable-ipv6
       - name: Execute explicitly selected operation
         env:
           OPERATION: ${{ inputs.operation }}
@@ -65,4 +95,12 @@ jobs:
           VELAR_DEPLOY_SSH_KEY: ${{ secrets.VELAR_DEPLOY_SSH_KEY }}
           VELAR_DEPLOY_KNOWN_HOSTS: ${{ secrets.VELAR_DEPLOY_KNOWN_HOSTS }}
           VELAR_DEPLOY_PORT: ${{ vars.VELAR_DEPLOY_PORT }}
+          VELAR_DEPLOY_PRIVATE_HOST: ${{ vars.VELAR_DEPLOY_PRIVATE_HOST }}
         run: bash deploy/actions-deploy.sh
+      - name: Leave the private deploy network
+        if: always() && vars.VELAR_DEPLOY_PRIVATE_HOST != ''
+        shell: bash
+        run: |
+          if command -v netbird >/dev/null; then
+            sudo netbird down
+          fi

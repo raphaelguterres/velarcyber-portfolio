@@ -3,7 +3,7 @@
 import argparse
 from contextlib import closing, suppress
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 import http.client
 import json
@@ -14,7 +14,7 @@ import sys
 import time
 from urllib.parse import urlsplit
 
-from prepare_sentinel_payload import ENVIRONMENTS, build_batch
+from prepare_sentinel_payload import ENVIRONMENTS, UTC_TIMESTAMP, build_batch, unique_object
 
 
 DEFAULT_STREAM = "Custom-VelarSshSanitized_CL"
@@ -22,6 +22,9 @@ STABLE_EVENT_STREAM = "Custom-VelarSshSanitizedV2"
 MAX_RETRY_WAIT = 60
 MAX_TIMEOUT = 60
 MAX_TOKEN_BYTES = 16384
+PILOT_DAILY_RECORD_LIMIT = 2000
+PILOT_DAYS = 14
+MAX_PILOT_APPROVAL_BYTES = 4096
 MAX_SQLITE_INTEGER = (1 << 63) - 1
 AZURE_HOST = re.compile(
     r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+ingest\.monitor\.azure\.com"
@@ -36,6 +39,17 @@ class Attempt:
     status: str
     http_status: int | None = None
     retry_after: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class PilotApproval:
+    address: tuple[str, int]
+    rule_id: str
+    starts_at: datetime
+    ends_at: datetime
+
+    def allows(self, instant):
+        return self.starts_at <= instant < self.ends_at
 
 
 def endpoint_address(endpoint, mock):
@@ -58,6 +72,39 @@ def endpoint_address(endpoint, mock):
     raise ValueError("live API requires HTTPS on an Azure Monitor ingestion host")
 
 
+def read_pilot_approval(path):
+    try:
+        with Path(path).open("rb") as source:
+            raw = source.read(MAX_PILOT_APPROVAL_BYTES + 1)
+        if len(raw) > MAX_PILOT_APPROVAL_BYTES:
+            raise ValueError
+        approval = json.loads(raw, object_pairs_hook=unique_object)
+        if not isinstance(approval, dict) or approval.keys() != {
+            "endpoint", "rule_id", "starts_at", "ends_at",
+        }:
+            raise ValueError
+        if not all(isinstance(value, str) for value in approval.values()):
+            raise ValueError
+        if not RULE_ID.fullmatch(approval["rule_id"]):
+            raise ValueError
+        if not all(UTC_TIMESTAMP.fullmatch(approval[field]) for field in ("starts_at", "ends_at")):
+            raise ValueError
+        start = datetime.fromisoformat(approval["starts_at"].replace("Z", "+00:00"))
+        end = datetime.fromisoformat(approval["ends_at"].replace("Z", "+00:00"))
+        if not timedelta(0) < end - start <= timedelta(days=PILOT_DAYS):
+            raise ValueError
+        return PilotApproval(endpoint_address(approval["endpoint"], False), approval["rule_id"], start, end)
+    except (OSError, ValueError, RecursionError):
+        raise ValueError("invalid pilot approval file; expected one approved UTC window and destination") from None
+
+
+def active_pilot(path, approval):
+    try:
+        return read_pilot_approval(path) == approval and approval.allows(datetime.now(timezone.utc))
+    except ValueError:
+        return False
+
+
 def read_bearer(path):
     try:
         with Path(path).open("rb") as source:
@@ -70,7 +117,7 @@ def read_bearer(path):
     return token.decode("ascii")
 
 
-def reserve_quota(path, size, records, byte_limit, event_limit):
+def reserve_quota(path, size, records, byte_limit, event_limit, pilot=None):
     with closing(sqlite3.connect(path, timeout=5)) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
         conn.execute("""
@@ -80,7 +127,19 @@ def reserve_quota(path, size, records, byte_limit, event_limit):
                 reserved_records INTEGER NOT NULL CHECK (reserved_records >= 0)
             )
         """)
-        today = datetime.now(timezone.utc).date().isoformat()
+        instant = datetime.now(timezone.utc)
+        today = instant.date().isoformat()
+        if pilot:
+            if not pilot.allows(instant):
+                return False
+            used_by_pilot, = conn.execute(
+                "SELECT COALESCE(SUM(reserved_records), 0) FROM daily_usage WHERE utc_day BETWEEN ? AND ?",
+                (pilot.starts_at.date().isoformat(), today),
+            ).fetchone()
+            if not isinstance(used_by_pilot, int) or used_by_pilot < 0:
+                raise sqlite3.DatabaseError("invalid pilot quota counters")
+            if used_by_pilot + records > PILOT_DAILY_RECORD_LIMIT * PILOT_DAYS:
+                return False
         usage = conn.execute(
             "SELECT reserved_bytes, reserved_records FROM daily_usage WHERE utc_day = ?", (today,)
         ).fetchone()
@@ -100,12 +159,14 @@ def reserve_quota(path, size, records, byte_limit, event_limit):
     return True
 
 
-def send_once(connection, path, batch, headers):
+def send_once(connection, path, batch, headers, permit=None):
     try:
         try:
             connection.connect()
         except (OSError, http.client.HTTPException):
             return Attempt("connection_failed")
+        if permit is not None and not permit():
+            return Attempt("pilot_inactive")
         try:
             connection.request("POST", path, body=batch, headers=headers)
             response = connection.getresponse()
@@ -152,16 +213,19 @@ def wait_time(retry_after, default_delay):
     return delay if delay <= MAX_RETRY_WAIT else None
 
 
-def export(args, address, batch, records, headers):
+def export(args, address, batch, records, headers, pilot=None):
     connection_type = http.client.HTTPConnection if args.mock_api else http.client.HTTPSConnection
     path = f"/dataCollectionRules/{args.rule_id}/streams/{args.stream}?api-version=2023-01-01"
+    permit = (lambda: active_pilot(args.pilot_approval_file, pilot)) if pilot else None
     for index in range(args.attempts):
+        if permit is not None and not permit():
+            return Attempt("pilot_inactive"), index
         if not reserve_quota(
-            args.quota_db, len(batch), records, args.daily_byte_limit, args.daily_event_limit
+            args.quota_db, len(batch), records, args.daily_byte_limit, args.daily_event_limit, pilot
         ):
             return Attempt("quota_exceeded"), index
         connection = connection_type(*address, timeout=args.timeout)
-        result = send_once(connection, path, batch, headers)
+        result = send_once(connection, path, batch, headers, permit)
         attempts = index + 1
         if attempts == args.attempts or result.status not in ("connection_failed", "throttled"):
             return result, attempts
@@ -192,6 +256,7 @@ def main():
         help="Send the five-field payload to the versioned stream.",
     )
     parser.add_argument("--token-file")
+    parser.add_argument("--pilot-approval-file", help="Approved window and DCR for live vps-pilot.")
     parser.add_argument("--attempts", default=3, type=int)
     parser.add_argument("--retry-delay", default=1.0, type=float)
     parser.add_argument("--timeout", default=10.0, type=float)
@@ -200,6 +265,13 @@ def main():
         parser.error("synthetic EventId is available only with --mock-api")
     if args.mock_api and args.environment != "homologation":
         parser.error("mock API accepts only homologation")
+    live_pilot = not args.mock_api and args.environment == "vps-pilot"
+    if live_pilot and (not args.pilot_approval_file or not args.stable_event_id):
+        parser.error("live vps-pilot requires --pilot-approval-file and --stable-event-id")
+    if args.pilot_approval_file and not live_pilot:
+        parser.error("--pilot-approval-file is only for live vps-pilot")
+    if live_pilot and args.daily_event_limit > PILOT_DAILY_RECORD_LIMIT:
+        parser.error(f"vps-pilot cannot exceed {PILOT_DAILY_RECORD_LIMIT} records per UTC day")
     if not args.mock_api and not args.token_file:
         parser.error("live API requires a bearer token file")
     if args.stream is None:
@@ -220,6 +292,11 @@ def main():
         parser.error(f"timeout must be positive and at most {MAX_TIMEOUT} seconds")
     try:
         address = endpoint_address(args.endpoint, args.mock_api)
+        pilot = read_pilot_approval(args.pilot_approval_file) if live_pilot else None
+        if pilot and (pilot.address != address or pilot.rule_id != args.rule_id):
+            raise ValueError("pilot approval does not match the ingestion destination")
+        if pilot and not pilot.allows(datetime.now(timezone.utc)):
+            raise ValueError("pilot approval window is not active")
         batch, records = build_batch(
             sys.stdin.buffer, args.environment, synthetic_event_id=args.synthetic_event_id,
             stable_event_id=args.stable_event_id, pilot_pair=args.pilot_pair,
@@ -232,7 +309,7 @@ def main():
     except OSError:
         parser.error("could not read sanitized input")
     try:
-        result, attempts = export(args, address, batch, records, headers)
+        result, attempts = export(args, address, batch, records, headers, pilot)
     except (sqlite3.Error, OSError):
         parser.error("could not reserve daily quota")
     output = {

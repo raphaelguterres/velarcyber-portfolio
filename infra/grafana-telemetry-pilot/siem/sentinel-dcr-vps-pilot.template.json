@@ -25,7 +25,7 @@
       {
         "streams": ["Custom-VelarSshSanitizedV2"],
         "destinations": ["velar-ssh-vps-pilot"],
-        "transformKql": "source | where Job == \"velar-ssh-journal\" and Environment == \"vps-pilot\" and isnotempty(EventId) | project TimeGenerated, Job, Environment, Event, EventId",
+        "transformKql": "source | where Job == \"velar-ssh-journal\" and Environment == \"vps-pilot\" and EventId matches regex \"^j1_[0-9a-f]{64}$\" | project TimeGenerated, Job, Environment, Event, EventId",
         "outputStream": "Custom-VelarSshSanitized_CL"
       }
     ]

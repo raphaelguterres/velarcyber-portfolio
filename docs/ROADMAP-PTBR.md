@@ -1,4 +1,11 @@
-# VELAR — Roadmap de engenharia de segurança
+# VELAR — Trajetória de engenharia de segurança
+
+## Ponto de controle — 08/12/2026
+
+O laboratório isolado do Sentinel confirmou os alertas agendados do heartbeat e da rajada sintética persistida. A rajada produziu um alerta com três falhas distintas após deduplicar quatro linhas. O piloto com eventos reais segue condicionado à confirmação de uma assinatura comercial e um workspace autorizados. [Plano e estimativa do piloto](PILOTO-SENTINEL-PRODUCAO.md). Na VPS, o SSH público foi bloqueado após validar administração e deploy pelo NetBird. A home da VELAR e o endereço oficial da Fábrica Gamer foram validados em HTTPS. [Registro técnico, evidências e pendências](SESSAO-2026-12-08.md)
+
+
+[English version](ROADMAP.md) · Consulte o [painel de pendências de segurança](PENDENCIAS-SEGURANCA.md) para acompanhar prioridades, bloqueios e evidências. O [histórico técnico](../CHANGELOG.md) reúne as entregas por data.
 
 **Revisão documental de 09/12/2026.**
 
