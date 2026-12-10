@@ -59,6 +59,6 @@ O objetivo é consultar no Azure os logs reais de todas as fontes operacionais e
 ## Aceites em aberto
 
 - Validar o reenvio na mesma regra agendada do Sentinel e confirmar a assinatura e o isolamento exigidos para o primeiro cliente. [Runbook de detecção SSH](RUNBOOK-DETECCAO-SSH.md#aceite-no-workspace-isolado-do-sentinel) · [Critérios para produção](SENTINEL-PRODUCAO.md)
-- Concluir a observação de sete dias após o reboot e validar o resultado original do restore por outro operador. [Observação pós-reboot](OPERATIONS.md#post-reboot-observation) · [Acompanhamento do reteste](https://github.com/raphaelguterres/velarcyber-website/pull/16)
+- Concluir a observação de sete dias após o reboot e validar o resultado original do restore por outro operador. [Observação pós-reboot](OPERATIONS.md#automatic-zabbix-startup-after-reboot) · [Acompanhamento do reteste](https://github.com/raphaelguterres/velarcyber-website/pull/16)
 
 [Roadmap operacional em português](ROADMAP-PTBR.md) · [Roadmap técnico](ROADMAP.md)

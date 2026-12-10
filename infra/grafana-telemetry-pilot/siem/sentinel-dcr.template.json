@@ -5,27 +5,46 @@
     "streamDeclarations": {
       "Custom-VelarSshSanitizedV2": {
         "columns": [
-          { "name": "TimeGenerated", "type": "datetime" },
-          { "name": "Job", "type": "string" },
-          { "name": "Environment", "type": "string" },
-          { "name": "Event", "type": "string" },
-          { "name": "EventId", "type": "string" }
+          {
+            "name": "TimeGenerated",
+            "type": "datetime"
+          },
+          {
+            "name": "Job",
+            "type": "string"
+          },
+          {
+            "name": "Environment",
+            "type": "string"
+          },
+          {
+            "name": "Event",
+            "type": "string"
+          },
+          {
+            "name": "EventId",
+            "type": "string"
+          }
         ]
       }
     },
     "destinations": {
       "logAnalytics": [
         {
-          "name": "velar-ssh-test",
+          "name": "velar-ssh-pilot",
           "workspaceResourceId": "<isolated-workspace-resource-id>"
         }
       ]
     },
     "dataFlows": [
       {
-        "streams": ["Custom-VelarSshSanitizedV2"],
-        "destinations": ["velar-ssh-test"],
-        "transformKql": "source | where Job == \"velar-ssh-journal\" and Environment == \"homologation\" and isnotempty(EventId) | project TimeGenerated, Job, Environment, Event, EventId",
+        "streams": [
+          "Custom-VelarSshSanitizedV2"
+        ],
+        "destinations": [
+          "velar-ssh-pilot"
+        ],
+        "transformKql": "source | where Job == \"velar-ssh-journal\" and Environment == \"vps-pilot\" and EventId matches regex \"^j1_[0-9a-f]{64}$\" | project TimeGenerated, Job, Environment, Event, EventId",
         "outputStream": "Custom-VelarSshSanitized_CL"
       }
     ]

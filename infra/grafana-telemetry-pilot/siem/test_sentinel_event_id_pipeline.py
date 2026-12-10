@@ -21,6 +21,7 @@ FIXTURE_MESSAGE = "Failed password for fixture-user from 192.0.2.1 port 22 ssh2"
 TABLE = "VelarSshSanitized_CL"
 INPUT_STREAM = "Custom-VelarSshSanitizedV2"
 OUTPUT_STREAM = f"Custom-{TABLE}"
+HOMOLOGATION_DCR = "sentinel-dcr-homologation.template.json"
 EXPECTED_COLUMNS = [
     ("TimeGenerated", "datetime"),
     ("Job", "string"),
@@ -115,7 +116,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         self.assertEqual(table["name"], TABLE)
         self.assertEqual(self.columns(table["columns"]), EXPECTED_COLUMNS)
 
-        dcr = read_json("sentinel-dcr.template.json")["properties"]
+        dcr = read_json(HOMOLOGATION_DCR)["properties"]
         self.assertEqual(self.columns(dcr["streamDeclarations"][INPUT_STREAM]["columns"]), EXPECTED_COLUMNS)
         flow, = dcr["dataFlows"]
         self.assertEqual(flow["streams"], [INPUT_STREAM])
@@ -186,7 +187,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         import duckdb_kql
 
         records = json.loads(payload)
-        dcr = read_json("sentinel-dcr.template.json")["properties"]
+        dcr = read_json(HOMOLOGATION_DCR)["properties"]
         fields = self.columns(dcr["streamDeclarations"][INPUT_STREAM]["columns"])
         declared_columns = ", ".join(f"{name}:{kind}" for name, kind in fields)
         values = []

@@ -1,4 +1,4 @@
-"""Check the separate Sentinel DCR contracts for staging and the VPS pilot."""
+"""Check the compatible Sentinel DCR contracts for homologation and the VPS pilot."""
 
 import json
 from pathlib import Path
@@ -15,19 +15,24 @@ class SentinelDcrTemplateTests(unittest.TestCase):
         schema = table["properties"]["schema"]
         table_columns = [(column["name"], column["type"].lower()) for column in schema["columns"]]
         projection = ", ".join(name for name, _ in table_columns)
+        vps_event_id_filter = 'EventId matches regex "^j1_[0-9a-f]{64}$"'
         cases = (
             (
-                "sentinel-dcr.template.json", "homologation", "velar-ssh-test",
+                "sentinel-dcr.template.json", "vps-pilot", "velar-ssh-pilot",
+                "isolated-workspace", vps_event_id_filter,
+            ),
+            (
+                "sentinel-dcr-homologation.template.json", "homologation", "velar-ssh-test",
                 "isolated-workspace", "isnotempty(EventId)",
             ),
             (
                 "sentinel-dcr-vps-pilot.template.json", "vps-pilot", "velar-ssh-vps-pilot",
-                "commercial-pilot-workspace", 'EventId matches regex "^j1_[0-9a-f]{64}$"',
+                "commercial-pilot-workspace", vps_event_id_filter,
             ),
         )
 
         for filename, environment, destination, workspace, event_id_filter in cases:
-            with self.subTest(environment=environment):
+            with self.subTest(template=filename):
                 template = json.loads((DIRECTORY / filename).read_text(encoding="utf-8"))
                 self.assertEqual(template["location"], f"<{workspace}-region>")
                 self.assertEqual(template["kind"], "Direct")

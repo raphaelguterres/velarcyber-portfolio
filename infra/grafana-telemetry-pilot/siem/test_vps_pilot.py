@@ -109,7 +109,7 @@ class PilotTests(unittest.TestCase):
             self.assertFalse(exporter.reserve_quota(self.quota, 1, 1, 2048000, 2000, approval))
 
     def test_pilot_rules_render_disabled_and_match_dcr_environment(self):
-        dcr = json.loads(MODULE.with_name("sentinel-dcr-vps-pilot.template.json").read_text(encoding="utf-8"))
+        dcr = json.loads(MODULE.with_name("sentinel-dcr.template.json").read_text(encoding="utf-8"))
         transform = dcr["properties"]["dataFlows"][0]["transformKql"]
         self.assertIn('Environment == "vps-pilot"', transform)
         for kind in ("burst", "collector-gap"):

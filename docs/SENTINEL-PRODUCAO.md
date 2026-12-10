@@ -4,6 +4,8 @@
 
 ![Fluxo planejado da VPS da VELAR ao Microsoft Sentinel e etapas de ativação](../infra/grafana-telemetry-pilot/siem/sentinel-arquitetura-producao.png)
 
+*Proposta anterior à ativação do piloto educacional em 09/12/2026.*
+
 ## Escopo e decisão técnica
 
 O site roda na VPS e recebe tráfego pela Cloudflare. O Zabbix monitora disponibilidade, serviços e recência dos backups. O Azure Monitor recebe os eventos sanitizados numa tabela do Log Analytics. O Sentinel usa KQL para detectar falhas de autenticação SSH e interrupção da coleta. A métrica `429` do formulário tem sua própria decisão de transição. [Telemetria do formulário](DECISAO-TELEMETRIA-GRAFANA.md)

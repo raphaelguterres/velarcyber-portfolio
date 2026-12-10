@@ -442,7 +442,8 @@ def send_pending(db, config, metrics):
     path = f"/dataCollectionRules/{config.rule_id}/streams/{STABLE_EVENT_STREAM}?api-version=2023-01-01"
     headers = {"Content-Type": "application/json", "Authorization": "Bearer " + token}
     result = send_once(http.client.HTTPSConnection(*address, timeout=NETWORK_TIMEOUT), path, batch, headers)
-    finish_batch(db, items, result, now, metrics)
+    finished_at = int(time.time())
+    finish_batch(db, items, result, finished_at, metrics)
 
 
 @contextmanager

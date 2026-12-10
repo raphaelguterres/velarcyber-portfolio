@@ -1,7 +1,6 @@
 [Unit]
 Description=Report that SSH is active through the journal telemetry path
-Requisite=ssh.service
-After=ssh.service
+After=ssh.service sshd.service ssh.socket sshd.socket
 
 [Service]
 Type=oneshot
@@ -11,4 +10,5 @@ ProtectSystem=strict
 ProtectHome=yes
 StandardOutput=journal
 StandardError=journal
+ExecCondition=/usr/bin/systemctl --quiet is-active ssh.service sshd.service ssh.socket sshd.socket
 ExecStart=/usr/bin/printf "event=collector_heartbeat\n"

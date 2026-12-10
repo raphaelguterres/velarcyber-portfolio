@@ -55,7 +55,7 @@ Public case studies and operational dashboards use verifiable results from ident
 - [x] Install the operations office on the private host. On 24 November 2026, the enabled systemd service listened on loopback. The Windows SSH tunnel reached the health endpoint and the browser rendered live telemetry. The panel matched the VPS collectors with 8 of 13 containers running, none marked unhealthy, and local, B2 and Zabbix backups within the freshness window.
 - [x] Provision and validate the Zabbix API token on the monitored instance. On 30 November 2026, the service account's only API method was `problem.get` and its read permission covered only `VELAR VPS`. The token returned zero events for five other hosts where the administrative control saw one event. It was denied `host.get`, `item.get` and `event.get`. After the authorized Office restart, the new process loaded the token and the dashboard's live stream reported a successful Zabbix reading with no open alerts. [Validation evidence](REVISAO-PENDENCIAS-ESCRITORIO.md#escopo-do-token-do-zabbix)
 - Add application HTTP checks and Fail2ban checks.
-- [x] Select Zabbix for infrastructure monitoring and document the [target architecture](ARCHITECTURE.md#planned-infrastructure-monitoring-with-zabbix).
+- [x] Select Zabbix for infrastructure monitoring and document the [target architecture](ARCHITECTURE.md#infrastructure-monitoring-with-zabbix).
 - [x] Validate the [isolated Compose pilot](../infra/README.md#zabbix-pilot) locally. Zabbix 8.0.0 accepted the HTTPS scenario and alert rule and recorded HTTP 200 with zero failed steps for the public homepage on 2026-11-18.
 - [x] Measure production capacity over SSH. The live sample showed 1,253 MiB available, 37 GiB free on disk and 2 vCPUs. The existing monitor recorded a peak of 36.1% RAM usage over 288 samples spanning 23.9 hours.
 - [x] Deploy the bounded Zabbix 8.0.0 pilot on the production VPS with dedicated PostgreSQL. On 2026-11-18, the site and portal returned HTTP 200 before and after deployment. The VPS retained 1,047 MiB of available RAM after startup.
@@ -63,7 +63,7 @@ Public case studies and operational dashboards use verifiable results from ident
 - [x] Verify the `Public HTTPS` scenario from Zabbix on the VPS. The first sample returned HTTP 200 with zero failed steps. The scenario runs every minute and has a trigger for three consecutive failures.
 - [x] Validate an on-demand backup and restore for the dedicated Zabbix database. On 2026-11-23, the temporary PostgreSQL 17 dump passed SHA-256 verification and imported into a container without network access or published ports. The schema version, 230 public tables and row counts in four configuration tables matched the source. The production containers kept their original IDs and start times. The temporary dump, container and volume were removed. See the [restore procedure](OPERATIONS.md#zabbix-database-backup-and-restore).
 - [x] Add the dedicated Zabbix database to the recurring backup and restore a retained local copy. On 23 November 2026 at 22:47 BRT, the existing local job published the archive and its snapshot metadata in the verified manifest. Restic listed both artifacts in the encrypted B2 snapshot. The [recovery MCP](../infra/MCP-ZABBIX-RECOVERY.md) restored the retained local copy in 25.39 seconds and verified both hashes, the schema version, 230 public tables and the counts of four configuration tables. The copy was 143 seconds old when the isolated drill started.
-- [x] Repeat the isolated MCP restore with the 25 November 2026 snapshot `20261125T062207Z`. The copy was within the 36-hour window. PostgreSQL restored it in 22.82 seconds with SHA-256 confirmed, 230 public tables and four verified counts. The independent operator retest remains open. [Restore result (JSON)](../restore-zabbix-20261125.json) · [Recovery procedure](../infra/MCP-ZABBIX-RECOVERY.md#reteste-por-outro-operador)
+- [x] Repeat the isolated MCP restore with the 25 November 2026 snapshot `20261125T062207Z`. The copy was within the 36-hour window. PostgreSQL restored it in 22.82 seconds with SHA-256 confirmed, 230 public tables and four verified counts. The independent operator retest remains open. [Restore result (JSON)](https://github.com/raphaelguterres/velarcyber-website/blob/6bd6ba63709aeee1b2f38ecd81de191ea9a1bca7/restore-zabbix-20261125.json) · [Recovery procedure](../infra/MCP-ZABBIX-RECOVERY.md#reteste-por-outro-operador)
 - [x] Configure the Zabbix trigger for missing or overdue dedicated database backups. The panel received an `ok` sample through the existing backup collector after the integration.
 - [x] Verify problem and recovery delivery from Zabbix to the private ntfy topic. On 23 November at 23:02 BRT, an isolated backup-age exercise reached the topic at 23:02:03 and recovered at 23:02:05. The production backup state remained `ok`. The exercise host, trigger and action were disabled. The live backup trigger now routes problem and recovery events to the private topic.
 - [ ] Confirm both backup test notifications on the operator's device. The operator had not confirmed a complete pair as of 26 November 2026.
@@ -190,3 +190,41 @@ Share *what risk was addressed, what control was implemented, how it was tested,
 - Upload script syntax check passed; safe negative-path test returned `B2_NOT_CONFIGURED: no remote upload attempted`.
 - Missing: private Backblaze B2 bucket and restricted application key, `/etc/velar-b2/config.env` and `/etc/velar-b2/restic-password`, encrypted repository initialization, offsite test restore and only then timer enablement.
 - Do not commit credentials or paste encryption passwords into a conversation. Keep a recoverable copy of the Restic encryption password outside the VPS.
+
+## Phase 07 · Asset inventory with NetBox — planned, after recovery and edge gates
+- Model the VELAR production VPS, containers/services, private networks, authorized IP ranges and laboratory VMs (Kali and Windows Server) as an inventory and IPAM source of truth. Record ownership, environment and backup/monitoring coverage; never store passwords, private keys or customer records in NetBox.
+- Start with a 30–60 minute inventory design, then a 4–6 hour private proof of concept. Estimate another 6–10 hours for a separately hosted deployment with authenticated access, backups, upgrades and an isolated restore test. Total additional effort: approximately 10–16 hours, dependent on scope and host availability.
+- Keep NetBox on a separate adequately sized host from the existing 2 GiB production VPS. Do not make the inventory service public by default. The acceptance gate is a usable, reviewed inventory and tested recovery, not installation alone.
+- Sequence after the first automatic B2 cycle, Cloudflare origin/edge verification and the portal security priorities. NetBox improves asset management and does not replace Wazuh telemetry or the existing backup controls.
+
+## Historical B2 offsite status — 2026-11-17
+- Private bucket and bucket-restricted application key configured. Restic 0.16.4 repository initialized; manual upload returned `B2_UPLOAD_OK`.
+- `restic check --read-data`, isolated restore and checksum comparison passed. SQLite integrity and isolated PostgreSQL SQL import passed. The preflight reports `remote_upload=latest_snapshot_verified` for the currently newest local backup.
+- Daily upload and local backup timers are enabled; weekly Restic retention (7 last, 14 daily, 4 weekly, 3 monthly) passed its first manual run. B2 retains prior object versions for 30 days. Object Lock is disabled.
+- The first scheduled local-to-B2 cycle passed on 17 November: local backup `20261117T062916Z` with valid checksums, remote snapshot `0b8c01a3`, `B2_UPLOAD_OK` and preflight `remote_upload=latest_snapshot_verified`. Synthetic portal login against this dump passed; full VPS recovery remains a separate test.
+- Keep B2 keys and the Restic password outside GitHub and chat; maintain a recoverable password copy outside the VPS. See [runbook](BACKUP-B2.md).
+
+### Production Object Lock
+
+**VELAR internal use only. Private information about protecting customer data.**
+
+The 23 November 2026 decision prioritizes daily encrypted B2 backups, backup freshness monitoring and isolated restore tests. Keep the Restic password and the read-only B2 recovery key in a vault outside the VPS.
+
+**Object Lock is deferred.** Reassess it when serving customers depends on the data in these backups. In Compliance mode, protected object versions cannot be deleted before retention expires, even by users with bucket deletion permissions. Before any production rollout, validate recovery and how retention affects lock cleanup, `forget` and `prune` in the lab. [Recovery policy](BACKUP-B2.md#recovery-credentials-and-object-lock)
+
+### Object Lock drill checkpoint
+
+**Historical checkpoint.** The drill was on hold when this plan was recorded. The synthetic lab test passed on 2 December 2026. [Lab result](REVISAO-PENDENCIAS-ESCRITORIO.md#ensaio-restic-para-o-b2)
+
+- Completed in the original checkpoint. Create a separate private B2 lab bucket, `velar-object-lock-lab-20261119-a7f2`. The Backblaze console confirmed one-day default retention on 19 November 2026. Production Object Lock was shown as disabled during the inspection.
+- Completed in the original checkpoint. Rehearse locally with Restic 0.16.4 and two synthetic snapshots. `forget`, `prune`, data integrity checks and both byte-for-byte restores passed.
+- Planned in the original checkpoint. Run the [isolated Object Lock test script](../infra/test_b2_object_lock.py) from the repository root on a workstation with Python 3.9 or later and Restic 0.16.4. Confirm the lab bucket's one-day default retention in the Backblaze console. Create a fresh two-hour read/write key restricted to that exact bucket if the previous key has expired. Leave the key's filename prefix blank so the script can create a fresh test prefix. Enter the key ID and secret at the hidden terminal prompts.
+
+```powershell
+python infra/test_b2_object_lock.py velar-object-lock-lab-20261119-a7f2 --console-retention-confirmed
+```
+
+If Restic is outside `PATH`, add `--restic` followed by the path to the Restic 0.16.4 executable. The items below were pending at the original checkpoint.
+
+- Planned in the original checkpoint. Back up two generations of synthetic data. Confirm that Restic removes its active locks and that B2 records hide markers. Run `forget --keep-last 1`, then `prune --max-unused 0`. Run `check --read-data` and verify a restore of the retained snapshot byte for byte.
+- Planned in the original checkpoint. Confirm that the forgotten snapshot and at least one pruned data pack are hidden and that their uploaded versions remain protected. Retrieve the required historical versions by ID, reconstruct the pre-prune repository in a separate local directory, and use Restic to verify and restore the old snapshot byte for byte. Record the live results before any production rollout.

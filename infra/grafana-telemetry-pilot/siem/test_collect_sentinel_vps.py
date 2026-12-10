@@ -1,3 +1,4 @@
+from configparser import ConfigParser
 from contextlib import closing
 from datetime import datetime, timezone
 import json
@@ -93,6 +94,26 @@ class ContinuousCollectorTests(unittest.TestCase):
         self.assertEqual(collector.select_batch(self.db, self.now + 300, self.today), ([], 0))
         self.assertEqual(collector.select_batch(self.db, self.now + 301, self.today), (items, count))
 
+    def test_retry_after_starts_when_delayed_throttle_response_finishes(self):
+        self.stage(self.source("heartbeat", "collector_heartbeat"))
+        config = collector.Config(
+            "a", "b", "https://example.brazilsouth.ingest.monitor.azure.com", "dcr-" + "a" * 32,
+            self.path, self.path, self.path, self.path,
+        )
+        response_at = self.now + 10
+        with (patch.object(collector.time, "time", side_effect=(self.now, response_at)),
+              patch.object(collector, "datetime", wraps=datetime) as clock,
+              patch.object(collector, "access_token", return_value="sample"),
+              patch.object(collector, "send_once", return_value=Attempt("throttled", 429, ("300",)))):
+            clock.now.return_value = datetime.fromtimestamp(self.now, timezone.utc)
+            collector.send_pending(self.db, config, self.metrics)
+
+        self.assertEqual(self.metrics["retry_pending"], 1)
+        self.assertEqual(collector.select_batch(self.db, self.now + 301, self.today), ([], 0))
+        self.assertEqual(collector.select_batch(self.db, response_at + 300, self.today), ([], 0))
+        batch, auth_count = collector.select_batch(self.db, response_at + 301, self.today)
+        self.assertEqual((len(batch), auth_count), (1, 0))
+
     def test_quota_counts_newest_heartbeat_before_auth_and_bounds_each_attempt(self):
         self.stage(self.source("login"), self.source("older", "collector_heartbeat"),
                    self.source("newer", "collector_heartbeat"))
@@ -124,6 +145,18 @@ class ContinuousCollectorTests(unittest.TestCase):
         self.assertNotIn(bearer.encode(), body)
         self.assertNotIn(bearer.encode(), self.path.read_bytes())
         self.assertNotIn(bearer, json.dumps(self.metrics))
+
+
+class HeartbeatUnitTests(unittest.TestCase):
+    def test_heartbeat_checks_for_any_active_ssh_service_or_socket(self):
+        unit = Path(__file__).resolve().parents[1] / "velar-ssh-heartbeat.service"
+        config = ConfigParser(interpolation=None)
+        config.read(unit, encoding="utf-8")
+
+        self.assertFalse({"requisite", "requires", "wants", "bindsto"} & set(config["Unit"]))
+        command = config["Service"]["ExecCondition"].split()
+        self.assertEqual(command[:3], ["/usr/bin/systemctl", "--quiet", "is-active"])
+        self.assertCountEqual(command[3:], ["ssh.service", "sshd.service", "ssh.socket", "sshd.socket"])
 
 
 if __name__ == "__main__":
