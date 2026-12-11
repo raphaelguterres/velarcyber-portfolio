@@ -1,0 +1,24 @@
+[Unit]
+Description=Escritório privado de operações VELAR
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=zabbix
+WorkingDirectory=/opt/velar-escritorio
+Environment=OFFICE_PORT=8781
+EnvironmentFile=-/etc/velar-escritorio.env
+ExecStart=/usr/bin/node /opt/velar-escritorio/escritorio/server.mjs
+Restart=on-failure
+RestartSec=5s
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictSUIDSGID=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
