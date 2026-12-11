@@ -15,6 +15,7 @@ from prepare_sentinel_payload import (
     STABLE_EVENT_ID_PREFIX,
     unique_object,
 )
+from vps_sources import SUDO_IDENTIFIER, classify_sudo
 
 
 SSH_UNITS = ("ssh.service", "sshd.service")
@@ -54,6 +55,10 @@ def sanitize_record(record, environment, key):
         event = AUTH_EVENT[match[1]]
     elif unit == HEARTBEAT_UNIT and message == "event=collector_heartbeat":
         event = "collector_heartbeat"
+    elif unit != HEARTBEAT_UNIT and record.get("SYSLOG_IDENTIFIER") == SUDO_IDENTIFIER:
+        event = classify_sudo(message)
+        if event is None:
+            return None
     else:
         return None
 

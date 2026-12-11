@@ -1,8 +1,8 @@
 [Unit]
-Description=Collect VELAR VPS SSH events every five minutes
+Description=Collect VELAR VPS security events every minute
 
 [Timer]
-OnCalendar=*:0/5
+OnCalendar=minutely
 AccuracySec=15s
 Unit=velar-sentinel-vps.service
 

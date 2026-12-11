@@ -1,5 +1,5 @@
 [Unit]
-Description=Send sanitized VELAR VPS SSH events to Microsoft Sentinel
+Description=Send sanitized VELAR VPS security events to Microsoft Sentinel
 Wants=network-online.target velar-ssh-heartbeat.service
 After=network-online.target velar-ssh-heartbeat.service
 ConditionPathExists=/etc/velar-sentinel/config.json
@@ -10,7 +10,7 @@ ExecStart=/usr/bin/python3 -B /opt/velar-sentinel/collect_sentinel_vps.py --conf
 StateDirectory=velar-sentinel
 StateDirectoryMode=0700
 UMask=0077
-TimeoutStartSec=90s
+TimeoutStartSec=50s
 NoNewPrivileges=yes
 CapabilityBoundingSet=
 PrivateTmp=yes

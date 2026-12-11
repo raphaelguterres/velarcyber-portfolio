@@ -117,7 +117,8 @@ class ContinuousCollectorTests(unittest.TestCase):
     def test_quota_counts_newest_heartbeat_before_auth_and_bounds_each_attempt(self):
         self.stage(self.source("login"), self.source("older", "collector_heartbeat"),
                    self.source("newer", "collector_heartbeat"))
-        self.assertTrue(reserve_quota(self.path, 511740, 999, collector.DAILY_BYTES, collector.DAILY_EVENTS))
+        self.assertTrue(reserve_quota(self.path, collector.DAILY_BYTES - 260, collector.DAILY_EVENTS - 1,
+                                      collector.DAILY_BYTES, collector.DAILY_EVENTS))
         items, count = collector.select_batch(self.db, self.now, self.today)
         self.assertEqual(count, 0)
         self.assertEqual(len(items), 1)

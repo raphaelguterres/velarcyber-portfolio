@@ -9,7 +9,12 @@ import sys
 
 JOB = "velar-ssh-journal"
 ENVIRONMENTS = ("homologation", "vps-pilot", "production")
-EVENTS = ("ssh_auth_failure", "ssh_auth_success", "collector_heartbeat")
+EVENTS = (
+    "ssh_auth_failure", "ssh_auth_success", "collector_heartbeat",
+    "sudo_command", "sudo_auth_failure", "sudo_denied",
+    "fail2ban_ban", "fail2ban_unban",
+    "http_4xx", "http_429", "http_5xx",
+)
 FIELDS = ("TimeGenerated", "Job", "Environment", "Event")
 EVENT_ID_FIELDS = (*FIELDS, "EventId")
 STABLE_EVENT_ID_PREFIX = "j1_"

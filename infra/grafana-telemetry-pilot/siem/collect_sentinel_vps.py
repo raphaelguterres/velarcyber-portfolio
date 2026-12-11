@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 import hashlib
+import hmac
 import http.client
 import io
 import json
@@ -42,15 +43,20 @@ from sanitize_ssh_journal import (
     read_key,
     sanitize_record,
 )
+from prepare_sentinel_payload import JOB, STABLE_EVENT_ID_PREFIX
+from vps_sources import SUDO_IDENTIFIER, default_file_sources, read_new_lines
 
 
 ENVIRONMENT = "vps-pilot"
 AUTHORITY = "login.microsoftonline.com"
 TOKEN_SCOPE = "https://monitor.azure.com/.default"
-DAILY_EVENTS = 1000
-DAILY_BYTES = 512000
-AUTH_EVENTS_PER_DAY = 700
+# The timer runs every minute: 1,440 heartbeats a day plus the other signals.
+DAILY_EVENTS = 4000
+DAILY_BYTES = 1_048_576
+SIGNAL_EVENTS_PER_DAY = 2400
+HTTP_EVENTS_PER_DAY = 1200
 MAX_SCAN = 1024
+MAX_FILE_SCAN = 1024
 MAX_OUTBOX = 2048
 MAX_BATCH = 100
 MAX_ATTEMPTS_PER_EVENT = 3
@@ -197,12 +203,18 @@ def access_token(config):
     return token.decode("ascii")
 
 
-def journal_rows(options, limit):
+def journal_command(options):
     command = ["journalctl", "--quiet", "--no-pager", "--output=json",
-               "--output-fields=MESSAGE,_SYSTEMD_UNIT,_MACHINE_ID"]
-    for unit in (*SSH_UNITS, HEARTBEAT_UNIT):
-        command.extend(("--unit", unit))
+               "--output-fields=MESSAGE,_SYSTEMD_UNIT,_MACHINE_ID,SYSLOG_IDENTIFIER"]
+    # Matches on one field are ORed; "+" adds the sudo identifier as an alternative.
+    command.extend(f"_SYSTEMD_UNIT={unit}" for unit in (*SSH_UNITS, HEARTBEAT_UNIT))
+    command.extend(("+", f"SYSLOG_IDENTIFIER={SUDO_IDENTIFIER}"))
     command.extend(options)
+    return command
+
+
+def journal_rows(options, limit):
+    command = journal_command(options)
     with subprocess.Popen(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.DEVNULL) as process:
         try:
@@ -256,6 +268,17 @@ def setup(db):
             utc_day TEXT PRIMARY KEY,
             reserved_records INTEGER NOT NULL CHECK(reserved_records >= 0)
         );
+        CREATE TABLE IF NOT EXISTS file_checkpoint (
+            source TEXT PRIMARY KEY,
+            inode INTEGER NOT NULL,
+            offset INTEGER NOT NULL CHECK(offset >= 0)
+        );
+        CREATE TABLE IF NOT EXISTS source_usage (
+            utc_day TEXT NOT NULL,
+            source TEXT NOT NULL,
+            staged INTEGER NOT NULL CHECK(staged >= 0),
+            PRIMARY KEY (utc_day, source)
+        );
     """)
 
 
@@ -275,9 +298,30 @@ def tail_checkpoint(db, machine):
         save_checkpoint(db, cursor, stamp)
 
 
+def enqueue(db, event, stamp, now, size, metrics):
+    """Queue one sanitized event inside the caller's transaction. Returns the new outbox size."""
+    if stamp < (now - MAX_AGE) * 1_000_000 or stamp > (now + 300) * 1_000_000:
+        metrics["dropped"] += 1
+        return size
+    event_id, event_type = event["EventId"], event["Event"]
+    if db.execute("SELECT 1 FROM outbox WHERE event_id=?", (event_id,)).fetchone():
+        return size
+    if size >= MAX_OUTBOX:
+        metrics["dropped"] += 1
+        if event_type != "collector_heartbeat":
+            return size
+        db.execute("DELETE FROM outbox WHERE sequence = (SELECT sequence FROM outbox "
+                   "ORDER BY (event_type = 'collector_heartbeat'), sequence LIMIT 1)")
+        size -= 1
+    payload = json.dumps(event, separators=(",", ":")).encode("ascii")
+    db.execute("INSERT INTO outbox (event_id, event_type, payload, source_us) VALUES (?, ?, ?, ?)",
+               (event_id, event_type, payload, stamp))
+    metrics["queued"] += 1
+    return size + 1
+
+
 def stage_events(db, records, machine, key, since_us, cursor, now, metrics):
     size = db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
-    cutoff = (now - MAX_AGE) * 1_000_000
     initial_floor = since_us if cursor is None else 0
     with db:
         for record in records:
@@ -289,25 +333,71 @@ def stage_events(db, records, machine, key, since_us, cursor, now, metrics):
             event = sanitize_record(record, ENVIRONMENT, key)
             if event is None:
                 continue
-            if stamp < cutoff or stamp > (now + 300) * 1_000_000:
-                metrics["dropped"] += 1
-                continue
-            event_id, event_type = event["EventId"], event["Event"]
-            if db.execute("SELECT 1 FROM outbox WHERE event_id=?", (event_id,)).fetchone():
-                continue
-            if size >= MAX_OUTBOX:
-                metrics["dropped"] += 1
-                if event_type != "collector_heartbeat":
-                    continue
-                db.execute("DELETE FROM outbox WHERE sequence = (SELECT sequence FROM outbox "
-                           "ORDER BY (event_type = 'collector_heartbeat'), sequence LIMIT 1)")
-                size -= 1
-            payload = json.dumps(event, separators=(",", ":")).encode("ascii")
-            db.execute("INSERT INTO outbox (event_id, event_type, payload, source_us) VALUES (?, ?, ?, ?)",
-                       (event_id, event_type, payload, stamp))
-            size += 1
-            metrics["queued"] += 1
+            size = enqueue(db, event, stamp, now, size, metrics)
         save_checkpoint(db, cursor, since_us)
+
+
+def file_event(machine, key, source, inode, offset, stamp, event_type):
+    identity = f"velar-file/v1\0{machine}\0{source}\0{inode}\0{offset}".encode("ascii")
+    source_time = datetime.fromtimestamp(stamp / 1_000_000, timezone.utc)
+    return {
+        "TimeGenerated": source_time.isoformat(timespec="microseconds").replace("+00:00", "Z"),
+        "Job": JOB,
+        "Environment": ENVIRONMENT,
+        "Event": event_type,
+        "EventId": STABLE_EVENT_ID_PREFIX + hmac.digest(key, identity, "sha256").hex(),
+    }
+
+
+def http_allowance(db, today):
+    row = db.execute("SELECT staged FROM source_usage WHERE utc_day=? AND source='http'", (today,)).fetchone()
+    return max(0, HTTP_EVENTS_PER_DAY - (row[0] if row else 0))
+
+
+def collect_file(db, machine, key, now, metrics, source):
+    saved = db.execute("SELECT inode, offset FROM file_checkpoint WHERE source=?", (source.name,)).fetchone()
+    inode, offset = saved if saved else (None, 0)
+    result = read_new_lines(source.path, inode, offset, MAX_FILE_SCAN)
+    if result is None:
+        return
+    if result.status == "initialized":
+        metrics["initialized"] = 1
+    elif result.status in ("rotated", "truncated"):
+        metrics["file_rotated"] = 1
+    metrics["dropped"] += result.skipped
+    today = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+    size = db.execute("SELECT COUNT(*) FROM outbox").fetchone()[0]
+    with db:
+        http_left = http_allowance(db, today)
+        http_staged = 0
+        for position, line in result.lines:
+            metrics["read"] += 1
+            parsed = source.parse(line)
+            if parsed is None:
+                continue
+            stamp, event_type = parsed
+            if event_type.startswith("http_"):
+                if http_staged >= http_left:
+                    metrics["http_capped"] += 1
+                    continue
+                http_staged += 1
+            event = file_event(machine, key, source.name, result.inode, position, stamp, event_type)
+            size = enqueue(db, event, stamp, now, size, metrics)
+        if http_staged:
+            db.execute("INSERT INTO source_usage VALUES (?, 'http', ?) ON CONFLICT(utc_day, source) "
+                       "DO UPDATE SET staged=staged+excluded.staged", (today, http_staged))
+        db.execute("INSERT INTO file_checkpoint VALUES (?, ?, ?) ON CONFLICT(source) "
+                   "DO UPDATE SET inode=excluded.inode, offset=excluded.offset",
+                   (source.name, result.inode, result.offset))
+
+
+def collect_files(db, machine, key, now, metrics, sources=None):
+    for source in sources if sources is not None else default_file_sources():
+        try:
+            collect_file(db, machine, key, now, metrics, source)
+        except (OSError, ValueError, sqlite3.Error):
+            # One unreadable log must not stop SSH and heartbeat delivery.
+            metrics["source_error"] = 1
 
 
 def collect(db, machine, key, now, metrics):
@@ -339,7 +429,7 @@ def recover_queue(db, now, metrics):
 
 def select_batch(db, now, today):
     auth_used = db.execute("SELECT reserved_records FROM auth_usage WHERE utc_day=?", (today,)).fetchone()
-    auth_remaining = max(0, AUTH_EVENTS_PER_DAY - (auth_used[0] if auth_used else 0))
+    auth_remaining = max(0, SIGNAL_EVENTS_PER_DAY - (auth_used[0] if auth_used else 0))
     usage = None
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='daily_usage' AND type='table'").fetchone():
         usage = db.execute("SELECT reserved_bytes, reserved_records FROM daily_usage WHERE utc_day=?",
@@ -458,7 +548,8 @@ def state_lock(path):
 def new_metrics():
     return dict.fromkeys(("initialized", "dry_run", "cursor_reset", "scan_limited", "read", "queued",
                           "dropped", "uncertain", "pending", "sent", "attempts", "http_status",
-                          "quota_limited", "retry_pending", "error"), 0)
+                          "quota_limited", "retry_pending", "http_capped", "file_rotated",
+                          "source_error", "error"), 0)
 
 
 def main():
@@ -494,6 +585,7 @@ def main():
                     now = int(time.time())
                     recover_queue(db, now, metrics)
                     collect(db, machine, key, now, metrics)
+                    collect_files(db, machine, key, now, metrics)
                     try:
                         send_pending(db, config, metrics)
                     finally:
@@ -504,7 +596,7 @@ def main():
         metrics["error"] = 1
     print(json.dumps(metrics, separators=(",", ":")))
     return int(bool(metrics["error"] or metrics["uncertain"] or metrics["cursor_reset"]
-                    or (metrics["attempts"] and not metrics["sent"])))
+                    or metrics["source_error"] or (metrics["attempts"] and not metrics["sent"])))
 
 
 if __name__ == "__main__":
