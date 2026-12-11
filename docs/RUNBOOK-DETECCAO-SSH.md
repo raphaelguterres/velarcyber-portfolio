@@ -4,7 +4,7 @@
 
 Em 06/12/2026, um piloto temporário na VPS enviou um login autorizado e um sinal de atividade sanitizados por Alloy ao Loki. O Grafana Explore confirmou os dois eventos. O pico de memória do coletor foi de aproximadamente 144 MiB, e as sondas da home e do relatório retornaram HTTP 200 antes e depois. Os 932 ms medem do login à captura no receptor local. A latência até a avaliação agendada, o volume diário e a coleta contínua seguem como itens de aceite. O serviço temporário foi parado e seu token de escrita foi revogado. [Registro do piloto](../infra/grafana-telemetry-pilot/README.md#piloto-temporário-na-vps-em-06122026)
 
-O Alloy da VELAR lê as unidades SSH selecionadas no journal e envia apenas o tipo de evento e os rótulos do fluxo. Um operador autorizado pode consultar o journal na VPS ao investigar um caso. Identidade, IP, mensagem bruta e credenciais ficam de fora do SIEM e das evidências de portfólio. O grupo `systemd-journal` concede leitura do journal do sistema à conta de serviço. A seleção no Alloy restringe as entradas processadas e a saída. [Configuração](../infra/grafana-telemetry-pilot/ssh-journal.alloy)
+O Alloy da VELAR lê as unidades SSH selecionadas no journal e envia apenas o tipo de evento e os rótulos do fluxo. Um operador autorizado pode consultar o journal na VPS ao investigar um caso. Identidade, IP, mensagem bruta e credenciais ficam de fora do SIEM e das evidências de portfólio. O grupo `systemd-journal` concede leitura do journal do sistema à conta de serviço. A seleção no Alloy restringe as entradas processadas e a saída. [Configuração](https://github.com/raphaelguterres/velarcyber-website/blob/77cd39720473d3f3650c2aeeaf2a110a5f71d803/infra/grafana-telemetry-pilot/ssh-journal.alloy)
 
 ## Decisão e resposta do operador
 
