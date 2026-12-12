@@ -1,5 +1,7 @@
 # Microsoft Sentinel · Plano do piloto de produção
 
+**Decisão em 11/12/2026.** O Microsoft Sentinel fica restrito ao laboratório educacional (`law-velar-sentinel-lab`, Azure for Students) e não assume a detecção de segurança em produção. O Wazuh é o responsável ao vivo pelos eventos de segurança e detecções da VPS. O Zabbix segue com disponibilidade, saúde da VPS e backups. A central Wazuh independente do PC continua em aberto no SEC-06. O plano abaixo fica arquivado como referência caso a decisão seja revista. [Plano da central Wazuh](CONTINUOUS-MONITORING.md) Em 11/12 às 17h04 de Brasília, o `velar-sentinel-vps.timer` foi desabilitado e parado na VPS. A checagem seguinte retornou `disabled` e `inactive` para o timer, e `active` para `docker`, `fail2ban` e `wazuh-agent`. [Registro do desligamento](SENTINEL-PRODUCAO.md)
+
 **Decisão em 08/12/2026.** O piloto está planejado e o envio fica condicionado à confirmação de uma assinatura comercial autorizada da VELAR, do workspace dedicado e do custo efetivo. A consulta somente leitura encontrou um diretório, uma assinatura habilitada (`Azure for Students`) e um workspace de Log Analytics (`law-velar-sentinel-lab`, Brazil South). Esse workspace está reservado ao laboratório educacional. A conta consultada não mostrou uma assinatura comercial nem um workspace de produção aprovado. Nenhum recurso de produção foi criado e nenhum log da VPS foi enviado. [Oferta Azure for Students](https://azure.microsoft.com/en-us/free/students/) · [Evidência da rajada no laboratório](SESSAO-2026-12-08.md#rajada-sintética-persistida-no-sentinel)
 
 ## A VELAR e os sites sob sua operação
@@ -10,7 +12,7 @@ A VELAR é a operadora da infraestrutura e da segurança dos sites que administr
 flowchart TD
     E["Proteção de borda por domínio · HTTPS e controles da borda configurada"]
     A["Administração privada · NetBird e firewall da VPS"]
-    M["Monitoramento · Zabbix e Sentinel no escopo aprovado"]
+    M["Monitoramento · Zabbix e Wazuh"]
     E --> V["VELAR · Gestão da infraestrutura, acessos, deploy e incidentes"]
     A --> V
     M --> V
@@ -19,7 +21,7 @@ flowchart TD
     V --> O["Outros sites administrados pela VELAR"]
 ```
 
-O Caddy encaminha cada domínio a seu serviço na VPS. Cada site deve ter seu próprio escopo de publicação, backup e acesso. O Zabbix acompanha a disponibilidade por serviço. O piloto do Sentinel cobre eventos sanitizados de autenticação SSH da VPS compartilhada. Dados dos visitantes, conversas comerciais e conteúdo dos sites ficam fora desse fluxo. O desenho representa a responsabilidade operacional. A titularidade de cada domínio e os direitos sobre o conteúdo seguem o registro e o contrato correspondente.
+O Caddy encaminha cada domínio a seu serviço na VPS. Cada site deve ter seu próprio escopo de publicação, backup e acesso. O Zabbix acompanha a disponibilidade por serviço. O Wazuh cobre os eventos de segurança da VPS compartilhada. O Sentinel permanece no laboratório. Dados dos visitantes, conversas comerciais e conteúdo dos sites ficam fora desse fluxo. O desenho representa a responsabilidade operacional. A titularidade de cada domínio e os direitos sobre o conteúdo seguem o registro e o contrato correspondente.
 
 ## Assinatura comercial da VELAR
 
@@ -30,7 +32,7 @@ Antes de aceitar o contrato ou registrar a forma de pagamento, confira o preço 
 
 ## Preparação técnica e trava de envio
 
-O [pacote do piloto](../infra/grafana-telemetry-pilot/siem) contém o sanitizador, o exportador, o esquema da tabela Analytics, o modelo da DCR direta e as consultas agendadas. A DCR proposta aceita apenas o fluxo `vps-pilot` e IDs opacos no formato `j1_`. O renderizador cria regras desativadas, sem geração de incidentes, para a rajada e a perda de heartbeat. Depois da confirmação da conta e do custo, preencha o modelo da DCR com a região e o workspace comerciais e valide as regras com dados sintéticos no destino aprovado.
+O [pacote do piloto](../infra/grafana-telemetry-pilot/siem) contém o sanitizador, o exportador, o esquema da tabela Analytics, o [modelo da DCR dedicada da VPS](../infra/grafana-telemetry-pilot/siem/sentinel-dcr-vps-pilot.template.json) e as consultas agendadas. A DCR proposta aceita apenas o fluxo `vps-pilot` e IDs opacos no formato `j1_`. O renderizador cria regras desativadas, sem geração de incidentes, para a rajada e a perda de heartbeat. Depois da confirmação da conta e do custo, preencha o modelo da DCR com a região e o workspace comerciais e valide as regras com dados sintéticos no destino aprovado.
 
 ```sh
 python3 infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --rule burst --environment vps-pilot
@@ -38,7 +40,7 @@ python3 infra/grafana-telemetry-pilot/siem/render_sentinel_scheduled_rule.py --r
 python3 -B -m unittest discover -s infra/grafana-telemetry-pilot/siem
 ```
 
-A publicação do pacote no GitHub deixa o exportador disponível para o piloto. A VPS permanece sem a ativação da coleta. Após a aprovação, o operador cria um arquivo local de autorização protegido, fora do Git, com apenas os quatro campos abaixo. Os valores mostrados são marcadores inválidos para impedir o uso acidental.
+A publicação do pacote no GitHub deixa o exportador disponível para o piloto. A coleta comercial depende do aceite neste roteiro. [Evidência do piloto educacional na VPS](SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) Após a aprovação, o operador cria um arquivo local de autorização protegido, fora do Git, com apenas os quatro campos abaixo. Os valores mostrados são marcadores inválidos para impedir o uso acidental.
 
 ```json
 {

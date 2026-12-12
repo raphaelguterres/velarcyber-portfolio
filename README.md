@@ -1,12 +1,14 @@
 # VELAR CYBER — Institutional Website
 
-**Documentation reviewed 5 December 2026.** Production observations and open acceptance criteria are summarized below.
+**Documentation reviewed 9 December 2026.** The architecture covers the production VPS, its external dependencies and the Sentinel pilot.
 
 **Private production source and defensive engineering documentation** for [velarcyber.com](https://velarcyber.com).
 
 ## Repository scope
 - `site/` — current institutional website (HTML, CSS, JavaScript, SVG and versioned third-party frontend assets).
+- [Central de acessos da VELAR](docs/ACESSOS.md), com links dos consoles e o atalho privado do Zabbix e do Escritório.
 - [Arquitetura e fronteiras de rede](docs/ARCHITECTURE.md) e [controles de segurança](docs/SECURITY.md).
+- [Roadmap histórico da VELAR](docs/ROADMAP-HISTORICO.md), da linha de base de produção à ingestão no Sentinel.
 - [Roadmap em português](docs/ROADMAP-PTBR.md) e [roadmap técnico do Escritório e do MCP](docs/ROADMAP.md).
 - [Operação, monitoramento e rollback](docs/OPERATIONS.md), [recuperação externa com Restic e B2](docs/BACKUP-B2.md) e [aceite da recuperação do Zabbix](infra/MCP-ZABBIX-RECOVERY.md).
 - [Pendências e evidências do Escritório](docs/REVISAO-PENDENCIAS-ESCRITORIO.md), [validação do formulário em homologação](docs/M2-FLUXO-FORMULARIO-AVALIACAO.md) e [revisão técnica do laboratório AWS](docs/M4-REVISAO-TECNICA.md).
@@ -14,29 +16,22 @@
 **Not included:** the client portal source, PostgreSQL/SQLite databases, API tokens, passwords, SSH keys, configuration secrets, raw SOC logs, backups or customer data. The portal lives in a separate private repository.
 
 ## Production overview
+
+![Arquitetura da VELAR com a borda Cloudflare, os serviços da VPS, a operação privada, os backups externos e o piloto Sentinel](docs/img/velar-arquitetura-vps-2026-12-09.png)
+
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
 
 The initial production baseline was observed on **2026-11-12**. The documentation records later observations by date and environment, including isolated restore, staging and CI evidence. On **5 December 2026**, the public homepage and report returned HTTP 200 at 03:32 BRT. The recurring Zabbix backup was within the 36-hour limit. The automatic startup test produced a fresh Office reading 77 seconds after boot. The operations checklist has four open items, and the security dashboard has six of ten controls complete. [Security status](docs/SECURITY-STATUS.md) · [Roadmap checkpoint](docs/ROADMAP-PTBR.md)
 
 Current operational references include the [technical changelog](CHANGELOG.md), the [security dashboard](docs/PENDENCIAS-SEGURANCA.md) and the separate [client portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md). The portal's published documentation records the tenant flows and the private administrative logs panel. The client area remains a demonstration.
 
-## Engineering evidence
+## Monitoring and detection
 
-- [Histórico consolidado de atualizações](CHANGELOG.md)
-- [Restauração do backup e ensaio em Ubuntu limpo](docs/RECOVERY-VALIDATION.md)
-- [Ensaio de DNS/TLS e plano de recuperação de credenciais](docs/DNS-TLS-RECOVERY.md)
-- [Diário de engenharia e caso para portfólio](docs/SECURITY-ENGINEERING-JOURNAL.md)
-- [Telemetria, detecção e resposta](docs/OBSERVABILITY.md)
-- [Por que segurança e backup precisam caminhar juntos](docs/SEGURANCA-E-BACKUP.md)
-- [Release do site e rollback](docs/STATIC-RELEASE-20261117.md)
-- [Deploy estático manual pela Actions](deploy/README.md)
-- [Triagem SSHole / OpenSSH na VPS](docs/SSHOLE-CVE-2026-123158.md)
+Zabbix and the private Office cover VPS health, services and backup freshness. UptimeRobot checks the public site from outside the VPS. On 9 December, continuous delivery of sanitized SSH events and five-minute heartbeats from the VELAR VPS was verified in the Azure for Students Sentinel pilot. Two scheduled rules cover a burst of three distinct SSH failures in five minutes and more than 15 minutes without a valid heartbeat. Both alerts fired in synthetic homologation, and the KQL checks returned zero matches after simulated recovery. The Grafana Cloud rule for Cloudflare `429` has a separate transition plan. [Sentinel deployment and alert evidence](docs/RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Form telemetry proposal](docs/DECISAO-TELEMETRIA-GRAFANA.md)
 
-## Segurança e continuidade
+## Segurança gerenciada para sites de clientes
 
-Na VELAR, acesso restrito e mudanças verificadas reduzem a chance de incidentes. Os backups têm cópia externa criptografada. Em 23/11, o Ubuntu isolado verificou os seis hashes do snapshot B2, restaurou PostgreSQL e SQLite, iniciou o portal e gravou um lead fictício por HTTPS. O ensaio levou 71,03 segundos a partir da consulta do snapshot com o laboratório já provisionado. [Método e limites](docs/RECOVERY-VALIDATION.md#restauração-isolada-do-b2-em-23112026)
-
-O site é publicado somente por comando manual na `main`, com conta de deploy dedicada, testes, validação HTTP e cópia para rollback. O [status](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44134738160) e a [publicação](https://github.com/raphaelguterres/velarcyber-website/actions/runs/44138016819) da release `44138016819-1` passaram. Evidências, limites e próximos passos estão no [roadmap em português](docs/ROADMAP-PTBR.md) e no [painel de segurança](docs/PENDENCIAS-SEGURANCA.md).
+A arquitetura da VELAR é a referência para sites hospedados pela VELAR ou na VPS do cliente. O piloto educacional do Microsoft Sentinel recebe logs SSH sanitizados da própria VPS da VELAR. A expansão comercial e o isolamento por cliente têm critérios de aceite próprios. [Padrão de operação e etapas de produção](docs/ROADMAP-HISTORICO.md#operação-de-segurança-para-sites-de-clientes)
 
 ## Local preview
 ```bash

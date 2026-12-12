@@ -1,6 +1,8 @@
 # VELAR Cyber — Production Architecture
 
-**Documentation reviewed 5 December 2026.** The co-located Zabbix pilot resumed automatically after the authorized reboot. The Office recorded a fresh reading after 77 seconds. An independent Wazuh central remains open. [Operations evidence](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Wazuh plan](CONTINUOUS-MONITORING.md)
+**Documentation reviewed 9 December 2026.** The co-located Zabbix pilot resumed automatically after the authorized reboot, with a fresh Office reading after 77 seconds. The educational Sentinel pilot receives continuous sanitized SSH telemetry from the VELAR VPS. [Operations evidence](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Sentinel acceptance](RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students)
+
+![Arquitetura da VELAR com site e operação privada, monitoramento externo, backups e detecção SSH no Sentinel](img/velar-arquitetura-vps-2026-12-09.png)
 
 Initial production baseline observed on 2026-11-12. The Zabbix pilot was deployed on the shared VPS on 2026-11-18. On 2026-11-24, the private operations office delivered live aggregate readings through a Windows SSH tunnel. The [operations guide](OPERATIONS.md#zabbix-rollout-and-acceptance) records the deployment and open acceptance checks.
 
@@ -13,9 +15,10 @@ Internet -> Cloudflare DNS / TLS / reverse proxy
           |    +-- Python lead API / SQLite (loopback 8090)
           |-- Next.js client portal (loopback 3000, separate repository)
           |    +-- PostgreSQL 17 on internal Docker network
-          |-- Wazuh Agent (remote Manager through SSH forwarding)
-          |-- Private health & incident dashboard (loopback 8765)
-          +-- Local database/website backup timers
+          |-- Private operations office (access through SSH)
+          |-- Zabbix Agent 2 -> co-located Zabbix and dedicated PostgreSQL
+          |-- Local backup timers -> Restic -> private Backblaze B2
+          +-- SSH journal -> sanitized collector -> Azure Monitor -> Sentinel
 ```
 
 ## Infrastructure monitoring with Zabbix
@@ -36,9 +39,21 @@ VELAR production VPS (Zabbix Agent 2 active checks)
 ```
 
 - Use an independent monitoring host so public HTTPS checks and alert delivery can continue during a VELAR VPS outage. Keep the frontend and database private and restrict the agent receiver to the private route. Use per-host TLS credentials and avoid an inbound agent listener on the production VPS.
-- Monitor host resources, approved service and container health signals, backup freshness and public site reachability. Use the current private health dashboard during rollout and keep Wazuh responsible for security events and detections.
+- Monitor host resources, approved service and container health signals, backup freshness and public site reachability. Use the private Office for aggregate operational readings.
 - Send operational metrics and alert state only. Keep lead records, form contents, customer data and security event payloads out of Zabbix.
 - Follow the [Zabbix rollout and acceptance procedure](OPERATIONS.md#zabbix-rollout-and-acceptance) and track progress in [Phase 04](ROADMAP.md#phase-04--monitoring-and-detection--in-progress).
+
+## External services and private operations
+
+| Flow | Operational scope |
+| --- | --- |
+| UptimeRobot → public HTTPS through Cloudflare | Independent availability check from outside the VPS. |
+| Operator → private NetBird route and key-based SSH → Office | Read-only access to aggregated Zabbix, backup and Docker state. |
+| Local timers → Restic → private Backblaze B2 | Encrypted external copies. Retained-copy tests and recovery prerequisites are recorded separately. |
+| Cloudflare Analytics → Grafana Cloud | Form `429` counts. Migration has separate acceptance criteria. |
+| VPS SSH journal → sanitized collector → Azure Monitor → Sentinel | The educational Azure for Students pilot receives SSH events and a heartbeat every five minutes. The collector removes usernames, IP addresses and raw messages before upload. |
+
+Sentinel evaluates two rules scoped to `velar-ssh-journal/vps-pilot`. The rules detect three distinct SSH failures in five minutes and a heartbeat absence longer than 15 minutes. The 9 December acceptance recorded scheduled alerts with synthetic events and a return to zero matches when each condition recovered in KQL. The existing Wazuh central connection and commercial Sentinel rollout have separate acceptance criteria. [Alert runbook](RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Backup procedure](BACKUP-B2.md) · [Grafana transition](DECISAO-TELEMETRIA-GRAFANA.md) · [Wazuh plan](CONTINUOUS-MONITORING.md)
 
 ## Protection boundaries
 - Only the website is fronted by Cloudflare. Direct requests to the origin with the official hostname were tested and returned HTTP 403.
@@ -47,12 +62,6 @@ VELAR production VPS (Zabbix Agent 2 active checks)
 - The hardened static Nginx runs as UID 101, with a read-only filesystem, dropped capabilities, no privilege escalation and resource limits.
 - Portal and PostgreSQL remain separate from this repository and aren't directly exposed to public interfaces.
 - Local SOC dashboard is not publicly routed. The Wazuh Agent connection was pending in the 2 December check after removal of the Kali lab. Central delivery and indexing await verification.
-
-## Deployment and recovery boundaries
-
-- GitHub Actions publishes static files only through a manual workflow on the private `main` branch. The production deployment account can invoke the dedicated helper, which validates the archive and maintains rollback state. [Deploy runbook](../deploy/README.md)
-- Scheduled snapshots of the local backup go to a private B2 bucket through Restic. The Ubuntu rehearsal opened that repository using a separate read key and restored the databases, website and lead service in a guest with internal Docker networking. The client portal image came from a SHA-256 verified release artifact. [Recovery evidence](RECOVERY-VALIDATION.md)
-- The staging DNS/TLS cutover and rollback were verified on 23 November. A full rebuild with operational credentials and a monitoring destination independent of Kali remain open. [Roadmap](ROADMAP-PTBR.md)
 
 ## Paths on the VPS (documentation only)
 - Site files: `/srv/velar-v2/`

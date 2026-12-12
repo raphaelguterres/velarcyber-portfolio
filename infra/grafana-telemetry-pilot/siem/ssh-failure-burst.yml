@@ -1,0 +1,20 @@
+title: Rajada de falhas de autenticação SSH da VELAR
+id: cb0eac22-a775-4a08-84c7-c883ec5d6792
+status: test
+description: >-
+  Sinal para investigação após três ou mais falhas em cinco minutos no fluxo
+  sanitizado de uma VPS. A ausência de heartbeat é monitorada separadamente.
+correlation:
+  type: event_count
+  rules:
+    - a25c7ed8-e8f6-4cb2-a547-3dae58bdc4ad
+  group-by:
+    - job
+    - environment
+  timespan: 5m
+  condition:
+    gte: 3
+falsepositives:
+  - Configuração incorreta de cliente ou chaves durante manutenção autorizada.
+  - Rotinas autorizadas que repetem conexões após falhas de credencial.
+level: medium

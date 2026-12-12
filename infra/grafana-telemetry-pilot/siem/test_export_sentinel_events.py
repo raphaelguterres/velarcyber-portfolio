@@ -1,5 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import redirect_stderr
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
@@ -233,6 +234,38 @@ class SentinelExporterTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertNotIn(b"synthetic-private-marker", result.stdout + result.stderr)
         self.assertEqual(server.requests, [])
+
+    def test_pilot_pair_refuses_partial_input_before_reading_the_token_or_sending(self):
+        endpoint = "https://fixture.brazilsouth.ingest.monitor.azure.com"
+        approval_file = self.quota.with_name("approval.json")
+        now = datetime.now(timezone.utc)
+        approval_file.write_text(json.dumps({
+            "endpoint": endpoint,
+            "rule_id": RULE_ID,
+            "starts_at": (now - timedelta(minutes=5)).isoformat(),
+            "ends_at": (now + timedelta(minutes=5)).isoformat(),
+        }), encoding="utf-8")
+        command = self.command(endpoint)
+        command.remove("--mock-api")
+        command[command.index("--environment") + 1] = "vps-pilot"
+        command.extend(["--stable-event-id", "--pilot-pair", "--token-file", "unused-token",
+                        "--pilot-approval-file", str(approval_file)])
+        source = ndjson(Environment="vps-pilot", EventId="j1_" + "a" * 64)
+        with (
+            patch.object(sys, "argv", command),
+            patch.object(sys, "stdin") as stdin,
+            patch.object(exporter, "read_bearer") as read_token,
+            patch.object(exporter, "export") as send,
+            redirect_stderr(io.StringIO()) as diagnostic,
+            self.assertRaises(SystemExit) as error,
+        ):
+            stdin.buffer = io.BytesIO(source)
+            exporter.main()
+        self.assertEqual(error.exception.code, 2)
+        self.assertIn("exactly one SSH success and one collector heartbeat", diagnostic.getvalue())
+        read_token.assert_not_called()
+        send.assert_not_called()
+        self.assertFalse(self.quota.exists())
 
     def test_mock_mode_rejects_non_loopback_endpoint_before_delivery(self):
         command = self.command("http://192.0.2.1:8000")

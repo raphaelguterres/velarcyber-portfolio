@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect VELAR VPS security events every minute
+
+[Timer]
+OnCalendar=minutely
+AccuracySec=15s
+Unit=velar-sentinel-vps.service
+
+[Install]
+WantedBy=timers.target

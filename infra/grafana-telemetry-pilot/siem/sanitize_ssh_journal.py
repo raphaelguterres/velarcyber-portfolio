@@ -15,6 +15,7 @@ from prepare_sentinel_payload import (
     STABLE_EVENT_ID_PREFIX,
     unique_object,
 )
+from vps_sources import SUDO_IDENTIFIER, classify_sudo
 
 
 SSH_UNITS = ("ssh.service", "sshd.service")
@@ -37,7 +38,11 @@ def read_key(path):
         raise ValueError("could not read the EventId key file") from None
     if not KEY_HEX.fullmatch(content):
         raise ValueError("EventId key file must contain 32 bytes encoded as hexadecimal")
-    return bytes.fromhex(content.decode("ascii"))
+    key = bytes.fromhex(content.decode("ascii"))
+    if len(set(key)) == 1:
+        # Placeholders such as 00…00 make the opaque EventIds predictable.
+        raise ValueError("EventId key looks like a placeholder; generate it with `openssl rand -hex 32`")
+    return key
 
 
 def sanitize_record(record, environment, key):
@@ -54,6 +59,13 @@ def sanitize_record(record, environment, key):
         event = AUTH_EVENT[match[1]]
     elif unit == HEARTBEAT_UNIT and message == "event=collector_heartbeat":
         event = "collector_heartbeat"
+    elif (unit != HEARTBEAT_UNIT and record.get("SYSLOG_IDENTIFIER") == SUDO_IDENTIFIER
+          # SYSLOG_IDENTIFIER is chosen by the sender (`logger -t sudo`). The trusted fields,
+          # set by journald, prove the line came from the setuid sudo binary.
+          and record.get("_UID") == "0" and record.get("_COMM") == SUDO_IDENTIFIER):
+        event = classify_sudo(message)
+        if event is None:
+            return None
     else:
         return None
 

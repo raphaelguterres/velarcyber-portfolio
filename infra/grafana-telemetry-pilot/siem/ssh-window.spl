@@ -1,0 +1,8 @@
+index=velar_lab sourcetype="velar:ssh:json" earliest=-5m latest=now
+```Candidato em SPL para homologação de uma VPS. Ajuste o índice e o sourcetype. O índice deve conter somente eventos sanitizados com job, environment e event extraídos. Use o timestamp UTC de origem em _time.```
+| where job="velar-ssh-journal" AND environment="homologation"
+| stats count(eval(event="ssh_auth_failure")) AS failures
+        count(eval(event="ssh_auth_success")) AS successes
+        count(eval(event="collector_heartbeat")) AS heartbeats
+| eval burst=if(failures>=3,1,0), collector_gap=if(heartbeats==0,1,0)
+```Use buscas agendadas separadas para burst=1 e collector_gap=1. Confira janela, atraso de indexação e erros de execução antes de consumir as contagens.```

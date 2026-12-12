@@ -1,9 +1,24 @@
 # VELAR — Piloto de logs e detecção com Grafana Cloud
 
-**Revisão documental de 05/12/2026.** O Grafana Cloud consulta os bloqueios do formulário na Cloudflare. O alerta SSH via Alloy completou a rodada sintética de 03/12 e a coleta na VPS segue pendente. O Zabbix retomou a leitura após o reboot autorizado de 05/12. [Piloto](../infra/grafana-telemetry-pilot/README.md) · [Resultado da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result)
+**Revisão documental de 05/12/2026.** O Grafana Cloud consulta os bloqueios do formulário na Cloudflare. O alerta SSH via Alloy completou a rodada sintética de 03/12 e a coleta na VPS ainda era uma etapa futura naquela data. O Zabbix retomou a leitura após o reboot autorizado de 05/12. [Piloto](../infra/grafana-telemetry-pilot/README.md) · [Resultado da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result)
 
 **Decisão em 2 de dezembro de 2026**  
 **Estado** — Ingestão de homologação verificada. A avaliação agendada da regra de produção para `429` passou no Grafana Cloud, inclusive após a rotação da credencial de leitura da Cloudflare. A nova credencial vence em 01/01/2027. Os avisos ficam no painel.
+
+## Estado em 08/12/2026
+
+O Zabbix cobre a VPS, os serviços e a saúde dos backups. A regra do Grafana Cloud que lê os HTTP `429` da Cloudflare tem um aceite próprio para qualquer transição. No laboratório Azure, a ingestão de um heartbeat sintético no Sentinel foi confirmada. O disparo nativo e a coleta contínua ainda aguardavam validação naquela data. [Evidência e aceites](ROADMAP-HISTORICO.md#sentinel-em-0812) · [Plano do Sentinel](SENTINEL-PRODUCAO.md)
+
+## Estado em 09/12/2026
+
+O Sentinel confirmou alertas agendados em homologação e no piloto educacional, e em 11/12 ficou restrito ao laboratório. O Wazuh é o responsável ao vivo pelos eventos de segurança da VPS. O Zabbix segue com a saúde da VPS, dos serviços e dos backups. A regra do formulário no Grafana tem aceite próprio para qualquer transição. Para retirar a regra, valide no substituto a coleta agendada do HTTP 429, o disparo, a recuperação e a distinção entre zero e falha de leitura. [Coleta no Sentinel](SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Telemetria do formulário](ROADMAP-PTBR.md#pendências-do-escritório)
+
+## Aceite, retirada e reversão
+
+1. Reaproveite o probe GraphQL e o padrão de snapshots do Agent 2 em homologação isolada. Use acesso de leitura ao Analytics restrito à zona, com credencial própria salva fora do Git. Guarde contagem, janela, amostragem e horário da última leitura válida. [Padrão existente](OPERATIONS.md#services-and-backup-freshness) · [Permissão de Analytics](https://developers.cloudflare.com/analytics/graphql-api/getting-started/authentication/api-token-auth/)
+2. Reproduza a cadência de um minuto, a janela de dois minutos, o atraso de cinco minutos e o limiar de três respostas `429`. Compare janelas UTC idênticas com a fonte. Use dados sintéticos para confirmar zero válido, disparo, recuperação, atraso e falha de consulta. Confirme onde o operador recebe o aviso. [Critério registrado no piloto](../infra/grafana-telemetry-pilot/README.md#consulta-autenticada-de-02122026)
+3. Passe ao segundo operador as configurações sem segredos, o teste reproduzível, o canal de aviso e a referência de acesso ao cofre. Registre quem aceitou o serviço, a última leitura válida em cada caminho e o horário da transição. O aceite da métrica do formulário é separado da validação de SSH no Sentinel.
+4. Após o aceite em uma janela autorizada, pause apenas a regra `429` dedicada no Grafana e confirme que o novo caminho continua avaliando. Para reverter, reative a regra preservada, confirme uma nova avaliação e pause a regra substituta para evitar alertas em duplicidade. Registre o motivo e os horários. Revogue a credencial antiga dedicada ao Grafana depois da janela de reversão e da conferência de seus consumidores.
 
 ## Por que esta arquitetura
 

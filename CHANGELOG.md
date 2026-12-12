@@ -1,8 +1,13 @@
 # Histórico técnico da VELAR
 
-**Revisão documental de 05/12/2026.**
+**Revisão documental de 08/12/2026.**
 
 As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi observado e aponta para o registro do ensaio ou da mudança.
+
+## 08/12/2026
+
+- O Log Analytics confirmou a gravação de um heartbeat sintético com o `EventId` preservado, 7min36s após o HTTP `204`. O Sentinel de homologação não apresentou alerta agendado na janela observada. As regras de teste e o acesso temporário foram revertidos, e o Azure mostrou R$ 0,00 ao final. [Evidências e próximos aceites](docs/ROADMAP-HISTORICO.md#sentinel-em-0812)
+- O [roadmap histórico](docs/ROADMAP-HISTORICO.md) reúne os marcos desde a linha de base de produção de 12/11 e aponta para a evidência de cada etapa.
 
 ## 05/12/2026
 

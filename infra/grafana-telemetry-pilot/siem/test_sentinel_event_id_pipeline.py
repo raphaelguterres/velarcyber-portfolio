@@ -21,6 +21,7 @@ FIXTURE_MESSAGE = "Failed password for fixture-user from 192.0.2.1 port 22 ssh2"
 TABLE = "VelarSshSanitized_CL"
 INPUT_STREAM = "Custom-VelarSshSanitizedV2"
 OUTPUT_STREAM = f"Custom-{TABLE}"
+HOMOLOGATION_DCR = "sentinel-dcr-homologation.template.json"
 EXPECTED_COLUMNS = [
     ("TimeGenerated", "datetime"),
     ("Job", "string"),
@@ -63,7 +64,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.path = Path(scratch.name)
         self.key = self.path / "key"
-        self.key.write_bytes(b"42" * 32 + b"\n")
+        self.key.write_bytes(bytes(range(32)).hex().encode() + b"\n")
 
     def origin(self, *records, key=None):
         return run_cli(
@@ -81,7 +82,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         same_time = journal_record(100, "s=fixture;i=two")
         other_host = first | {"_MACHINE_ID": "abcdef1234567890abcdef1234567890"}
         other_key = self.path / "other-key"
-        other_key.write_bytes(b"43" * 32)
+        other_key.write_bytes(bytes(range(32, 64)).hex().encode())
 
         first_run = self.sanitized(first, same_time, other_host)
         second_run = self.sanitized(first)
@@ -115,7 +116,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         self.assertEqual(table["name"], TABLE)
         self.assertEqual(self.columns(table["columns"]), EXPECTED_COLUMNS)
 
-        dcr = read_json("sentinel-dcr.template.json")["properties"]
+        dcr = read_json(HOMOLOGATION_DCR)["properties"]
         self.assertEqual(self.columns(dcr["streamDeclarations"][INPUT_STREAM]["columns"]), EXPECTED_COLUMNS)
         flow, = dcr["dataFlows"]
         self.assertEqual(flow["streams"], [INPUT_STREAM])
@@ -186,7 +187,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         import duckdb_kql
 
         records = json.loads(payload)
-        dcr = read_json("sentinel-dcr.template.json")["properties"]
+        dcr = read_json(HOMOLOGATION_DCR)["properties"]
         fields = self.columns(dcr["streamDeclarations"][INPUT_STREAM]["columns"])
         declared_columns = ", ".join(f"{name}:{kind}" for name, kind in fields)
         values = []
