@@ -1,0 +1,10 @@
+{
+  "status": "restaurado",
+  "snapshot": "20261125T062207Z",
+  "sha256_confirmado": true,
+  "tabelas_publicas": 230,
+  "contagens_conferidas": 4,
+  "duracao_segundos": 22.82,
+  "idade_da_copia_no_inicio_segundos": 43317,
+  "ambiente": "postgres_isolado"
+}

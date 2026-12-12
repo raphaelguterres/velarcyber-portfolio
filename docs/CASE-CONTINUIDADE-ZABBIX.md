@@ -27,7 +27,7 @@ Os três primeiros tempos usam o relógio da VPS. O intervalo do site foi medido
 
 O teste confirma a recuperação automática do monitoramento após um reinício controlado. A observação por sete dias segue em aberto.
 
-- **Restauração executada pela VELAR · concluída.** A cópia de 25/11 foi restaurada em PostgreSQL isolado em 22,82 s. O SHA-256, 230 tabelas públicas e quatro contagens foram conferidos. [Resultado da restauração](https://github.com/raphaelguterres/velarcyber-website/blob/6bd6ba63709aeee1b2f38ecd81de191ea9a1bca7/restore-zabbix-20261125.json)
+- **Restauração executada pela VELAR · concluída.** A cópia de 25/11 foi restaurada em PostgreSQL isolado em 22,82 s. O SHA-256, 230 tabelas públicas e quatro contagens foram conferidos. [Resultado da restauração](evidencias/restore-zabbix-20261125.json)
 - **Aceite por outro operador · em aberto.** A validação independente aguarda o resultado original do outro operador. [Acompanhamento do aceite](https://github.com/raphaelguterres/velarcyber-website/pull/16)
 
-[Roteiro e evidências da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Script de partida](https://github.com/raphaelguterres/velarcyber-website/blob/a72ecac66310bf39c50568e409eeacf73ff714a6/infra/zabbix-agent2/start-pilot.sh) · [Unidade systemd](https://github.com/raphaelguterres/velarcyber-website/blob/a72ecac66310bf39c50568e409eeacf73ff714a6/infra/zabbix-agent2/velar-zabbix-startup.service)
+[Roteiro e evidências da manutenção](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Script de partida](../infra/zabbix-agent2/start-pilot.sh) · [Unidade systemd](../infra/zabbix-agent2/velar-zabbix-startup.service)
