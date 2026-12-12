@@ -1,6 +1,6 @@
 # VELAR CYBER — Institutional Website
 
-**Documentation reviewed 9 December 2026.** The architecture covers the production VPS, its external dependencies and the Sentinel pilot.
+**Documentation reviewed 11 December 2026.** The architecture covers the production VPS, its external dependencies, live detection with Wazuh and the Sentinel lab.
 
 **Private production source and defensive engineering documentation** for [velarcyber.com](https://velarcyber.com).
 
@@ -24,19 +24,23 @@
 
 Cloudflare (DNS, reverse proxy, HTTPS/WAF features) -> Caddy on a Stay Cloud VPS -> read-only Nginx static frontend. Contact forms route to a separate localhost-only Python service and SQLite. A separate client portal and PostgreSQL run in Docker.
 
-The initial production baseline was observed on **2026-11-12**. The documentation records later observations by date and environment, including isolated restore, staging and CI evidence. On **5 December 2026**, the public homepage and report returned HTTP 200 at 03:32 BRT. The recurring Zabbix backup was within the 36-hour limit. The automatic startup test produced a fresh Office reading 77 seconds after boot. The operations checklist has four open items, and the security dashboard has six of ten controls complete. [Security status](docs/SECURITY-STATUS.md) · [Roadmap checkpoint](docs/ROADMAP-PTBR.md)
+The initial production baseline was observed on **2026-11-12**. The documentation records later observations by date and environment, including isolated restore, staging and CI evidence. On **11 December 2026**, the public homepage and report returned HTTP 200 at 22:24 BRT, and the recurring Zabbix backup `20261211T062531Z` was 19 hours old, within the 36-hour limit. Automatic Zabbix startup was verified on 5 December. The security dashboard has six of ten controls complete. [Security status](docs/SECURITY-STATUS.md) · [Roadmap checkpoint](docs/ROADMAP-PTBR.md)
 
 Current operational references include the [technical changelog](CHANGELOG.md), the [security dashboard](docs/PENDENCIAS-SEGURANCA.md) and the separate [client portal roadmap](https://github.com/raphaelguterres/velar-security-portal/blob/main/ROADMAP.md). The portal's published documentation records the tenant flows and the private administrative logs panel. The client area remains a demonstration.
 
 ## Monitoring and detection
 
-Zabbix and the private Office cover VPS health, services and backup freshness. UptimeRobot checks the public site from outside the VPS. On 9 December, continuous delivery of sanitized SSH events and five-minute heartbeats from the VELAR VPS was verified in the Azure for Students Sentinel pilot. Two scheduled rules cover a burst of three distinct SSH failures in five minutes and more than 15 minutes without a valid heartbeat. Both alerts fired in synthetic homologation, and the KQL checks returned zero matches after simulated recovery. The Grafana Cloud rule for Cloudflare `429` has a separate transition plan. [Sentinel deployment and alert evidence](docs/RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Form telemetry proposal](docs/DECISAO-TELEMETRIA-GRAFANA.md)
+Zabbix and the private Office cover VPS health, services and backup freshness. UptimeRobot checks the public site from outside the VPS. Since 11 December, Wazuh is the live owner of security events on the VPS. A temporary Wazuh central in Azure for Students, reachable only through NetBird, indexed a real SSH event from the VPS agent in about 1.7 seconds as part of the SEC-06 acceptance. Microsoft Sentinel is kept as a lab: its scheduled SSH rules were validated in December, and the VPS collector was disabled on 11 December. The Grafana Cloud rule for Cloudflare `429` has a separate transition plan. [SEC-06 run](docs/CONTINUOUS-MONITORING.md#execução-em-11122026) · [Sentinel lab record](docs/SENTINEL-PRODUCAO.md) · [Form telemetry proposal](docs/DECISAO-TELEMETRIA-GRAFANA.md)
 
 **Case study · Wazuh central outside the operator's PC (SEC-06).** A temporary Wazuh central on Azure, with no public IP and reachable only through NetBird, indexed a controlled SSH login attempt with a non-existent user on the VPS as rule 5710 in about 2 seconds. [Estudo de caso com evidência](docs/CASE-CENTRAL-WAZUH-SEC06.md)
 
 ## Segurança gerenciada para sites de clientes
 
-A arquitetura da VELAR é a referência para sites hospedados pela VELAR ou na VPS do cliente. O piloto educacional do Microsoft Sentinel recebe logs SSH sanitizados da própria VPS da VELAR. A expansão comercial e o isolamento por cliente têm critérios de aceite próprios. [Padrão de operação e etapas de produção](docs/ROADMAP-HISTORICO.md#operação-de-segurança-para-sites-de-clientes)
+A arquitetura da VELAR é a referência para sites hospedados pela VELAR ou na VPS do cliente. O Wazuh cobre os eventos de segurança da VPS e o Microsoft Sentinel fica restrito ao laboratório. A expansão comercial e o isolamento por cliente têm critérios de aceite próprios. [Padrão de operação e etapas de produção](docs/ROADMAP-HISTORICO.md#operação-de-segurança-para-sites-de-clientes)
+
+## Stack
+
+Cloudflare at the edge, Caddy and a hardened Nginx on the origin, a loopback Python API with SQLite for the form, and a separate Next.js portal with PostgreSQL, all in digest-pinned Docker Compose. The host runs Ubuntu 24.04 with nftables, Fail2ban and NetBird-only administration. Zabbix, UptimeRobot and ntfy handle availability, Wazuh handles security detection, Restic sends encrypted backups to Backblaze B2, and GitHub Actions runs Semgrep, Gitleaks and Trivy before merge. The reason for each choice is in the [stack table](docs/ROADMAP.md#stack-and-why-each-piece) ([português](docs/ROADMAP-PTBR.md#stack-e-por-que-cada-peça)).
 
 ## Local preview
 ```bash
