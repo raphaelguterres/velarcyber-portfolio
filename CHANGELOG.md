@@ -1,8 +1,14 @@
 # Histórico técnico da VELAR
 
-**Revisão documental de 08/12/2026.**
+**Revisão documental de 12/12/2026.**
 
 As datas usam o horário de Brasília. Cada entrada indica onde o resultado foi observado e aponta para o registro do ensaio ou da mudança.
+
+## 12/12/2026
+
+- O Nginx de produção trocou a tag `nginx:alpine` sem digest (mainline 1.31.8) pela imagem própria `velar-nginx:1.30.9-patched`, construída do Dockerfile do `main`. O candidato respondeu igual à produção em 5 rotas antes da troca, a janela foi de cerca de 0,6 s e o container anterior ficou guardado para reversão. [Runbook do Nginx](docs/RUNBOOK-NGINX-PRODUCAO.md)
+- O Dependabot passou a ignorar a mainline do Nginx, e o gate passou a conferir os pacotes de cada imagem pelos pins do próprio Dockerfile. [PR #45](https://github.com/raphaelguterres/velarcyber-website/pull/45)
+- O formulário só confirma o envio com HTTP 201 e `ok: true`, com testes no CI. [PR #42](https://github.com/raphaelguterres/velarcyber-website/pull/42)
 
 ## 08/12/2026
 

@@ -57,7 +57,7 @@ Each line summarizes an entry in the [Portuguese evidence log](ROADMAP-PTBR.md#p
 | --- | --- |
 | 01 · Secure presence | Domain, HTTPS through Cloudflare and direct-access restriction recorded in the baseline. [Architecture](ARCHITECTURE.md) |
 | 02 · Host defensive baseline | Key-only SSH, nftables and Fail2ban recorded. Public SSH closed on 8 December in favor of NetBird. [Security](SECURITY.md) |
-| 03 · Container hardening | Non-root, read-only Nginx in the baseline. The digest-pinned `nginx:1.30.8-alpine-slim` passed Trivy and the gate in draft PR #16. On 11 December, the Caddy build pinned `klauspost/compress` v1.20.2 in PR #32. |
+| 03 · Container hardening | Non-root, read-only Nginx in the baseline. The digest-pinned `nginx:1.30.8-alpine-slim` passed Trivy and the gate in draft PR #16. On 11 December, the Caddy build pinned `klauspost/compress` v1.20.2 in PR #32. On 12 December, production moved from the undigested `nginx:alpine` tag to the in-house `velar-nginx:1.30.9-patched` image, after a candidate test and with a rollback container kept. [Nginx runbook](RUNBOOK-NGINX-PRODUCAO.md) |
 | 04 · Monitoring and detection | Zabbix, Agent 2 and the private Office proven with aggregate data. Automatic Zabbix startup verified on 5 December. Since 11 December, Wazuh owns live detection with the temporary SEC-06 central, and Sentinel is lab only. |
 | 05 · Backup and recovery | B2 with isolated restore proven. Zabbix is in the recurring backup and passed an isolated restore. SEC-03 remains partial. [B2 runbook](BACKUP-B2.md) |
 | 06 · AppSec and supply chain | Worker and SQLite validated in staging. Form confirmation and Nginx image fixes passed CI in their drafts. Native rate limiting staging and origin mTLS verification remain open. [Form](M2-FLUXO-FORMULARIO-AVALIACAO.md) |
@@ -286,7 +286,7 @@ VELAR runs on a VPS with 2 vCPU and about 2 GiB of RAM. Each piece must fit that
 | --- | --- | --- |
 | Edge | Cloudflare (DNS, reverse proxy, TLS and free WAF) | Hides the origin IP, provides managed HTTPS and applies the managed WAF ruleset at no cost. The origin rejects direct requests with the official hostname (HTTP 403). |
 | Origin proxy | Caddy, custom build | Automatic HTTPS and a short configuration. Its sanitized access log feeds the portal's log panel. The build pins patched dependencies (`golang.org/x/net` and `klauspost/compress`) so the image passes Trivy. |
-| Static site | Digest-pinned Nginx `alpine-slim` | Serves only HTML, CSS and JS. It runs as non-root with a read-only filesystem and no capabilities, which shrinks the attack surface. |
+| Static site | Digest-pinned Nginx 1.30.9 `alpine-slim`, stable line | Serves only HTML, CSS and JS. It runs as non-root with a read-only filesystem and no capabilities, which shrinks the attack surface. |
 | Evaluation form | Loopback Python API with SQLite | Lead volume is low and does not justify another database server. The API requires consent (`422` without it) and limits repeated submissions (`429`). SQLite is backed up through a consistent snapshot. |
 | Client portal | Next.js, Better Auth and PostgreSQL 17 on an internal Docker network | Lives in a separate repository. Better Auth limits attempts per trusted client IP, and PostgreSQL has no public port. |
 | Containers | Docker Compose with digest-pinned images | Reproducible builds, the same image in the scan and the HTTP test, and a simple rollback to the previous version. |
