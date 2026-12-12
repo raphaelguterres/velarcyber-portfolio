@@ -31,7 +31,10 @@ updates:
       # O Nginx de producao segue a linha estavel (minor par). A mainline
       # (minor impar) teria versao maior com imagem mais antiga: a 1.31.0
       # e de maio de 2026 e veio com musl, pcre2 e zlib vulneraveis.
+      # O filtro por versao ("1.31.x") nao casou com as tags com sufixo
+      # (1.31.0-alpine-slim), entao o Nginx so recebe patches automaticos.
+      # A troca para a proxima linha estavel (1.32) e manual.
       - dependency-name: "library/nginx"
-        versions: ["1.31.x", "1.33.x", "1.35.x"]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "nginx"
-        versions: ["1.31.x", "1.33.x", "1.35.x"]
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
