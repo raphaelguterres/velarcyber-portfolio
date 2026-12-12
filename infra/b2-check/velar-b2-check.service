@@ -1,0 +1,19 @@
+[Unit]
+Description=VELAR restic check do repositorio B2 (amostra de 5%)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+ExecStart=/usr/local/sbin/velar-b2-check
+CacheDirectory=velar-b2-check
+Environment=RESTIC_CACHE_DIR=/var/cache/velar-b2-check
+TimeoutStartSec=90min
+Nice=10
+IOSchedulingClass=idle
+CPUQuota=50%
+MemoryMax=512M
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=read-only

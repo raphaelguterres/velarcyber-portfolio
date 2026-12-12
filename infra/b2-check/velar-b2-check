@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# VELAR - verificacao semanal de integridade do repositorio restic no Backblaze B2.
+# Le uma amostra diferente de 5% dos dados a cada execucao. Usa a mesma configuracao
+# e o mesmo cadeado do velar-b2-upload, para nunca rodar junto com o upload.
+# Sucesso: imprime B2_CHECK_OK (lido pela sonda do Zabbix em backup-snapshot.py).
+set -Eeuo pipefail
+umask 077
+exec 9>/run/lock/velar-b2.lock
+flock -n 9 || { echo 'B2_CHECK_BUSY: upload ou outra tarefa do B2 em andamento'; exit 75; }
+CONFIG=/etc/velar-b2/config.env
+PASS=/etc/velar-b2/restic-password
+test -r "$CONFIG" && test -s "$PASS" || { echo 'B2_NOT_CONFIGURED'; exit 3; }
+# shellcheck disable=SC1090
+source "$CONFIG"
+: "${RESTIC_REPOSITORY:?Missing RESTIC_REPOSITORY}"
+: "${AWS_ACCESS_KEY_ID:?Missing AWS_ACCESS_KEY_ID}"
+: "${AWS_SECRET_ACCESS_KEY:?Missing AWS_SECRET_ACCESS_KEY}"
+case "$RESTIC_REPOSITORY" in s3:https://s3.*.backblazeb2.com/*) ;; *) echo 'Repository must target Backblaze B2 S3 HTTPS'; exit 4;; esac
+export RESTIC_REPOSITORY AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+export RESTIC_PASSWORD_FILE="$PASS"
+restic check --read-data-subset=5%
+echo 'B2_CHECK_OK'

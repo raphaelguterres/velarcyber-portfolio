@@ -1,0 +1,10 @@
+[Unit]
+Description=VELAR restic check semanal do B2 (quarta, fora do upload das 04:10 e da retencao de domingo)
+
+[Timer]
+OnCalendar=Wed *-*-* 05:30:00
+RandomizedDelaySec=15m
+Persistent=true
+
+[Install]
+WantedBy=timers.target

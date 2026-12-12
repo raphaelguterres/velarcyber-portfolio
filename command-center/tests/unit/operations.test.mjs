@@ -70,6 +70,21 @@ test('backup com falha e agente Wazuh desconectado viram crítico', async () => 
   assert.equal(data.backups.integrity_check.status, 'not_collected');
 });
 
+test('restic check do B2: ok, falha e atraso vêm dos itens velar.backup.b2_check.*', async () => {
+  const num = (/** @type {string} */ key, /** @type {number} */ value) => ({ ...text(key, String(value)), value_type: '3' });
+  const run = async (/** @type {string} */ status, /** @type {number} */ age) => (await createOperationsService(stub([
+    text('velar.backup.b2_check.status', status),
+    num('velar.backup.b2_check.last_success', NOW / 1000 - age),
+    num('velar.backup.b2_check.age_seconds', age),
+  ]), { now: () => NOW }).snapshot('1')).data.backups.integrity_check;
+  const ok = await run('ok', 3 * 86400);
+  assert.equal(ok.status, 'ok');
+  assert.equal(ok.last_success, NOW - 3 * 86400 * 1000);
+  assert.match(ok.reason, /há 3 dias/);
+  assert.equal((await run('failed', 9 * 86400)).status, 'critical');
+  assert.match((await run('stale', 9 * 86400)).reason, /Mais de 8 dias/);
+});
+
 test('fixture: dados de teste marcados como tal', async () => {
   const result = await createOperationsService(createFixtureZabbix()).snapshot('10001');
   assert.equal(result.meta.source, 'fixture');

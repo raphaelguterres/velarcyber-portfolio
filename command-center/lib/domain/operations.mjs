@@ -153,7 +153,7 @@ export function createOperationsService(zabbix, { now = Date.now } = {}) {
           collected_at: get('velar.backup.zabbix.status')?.last_clock ?? null,
           freshness: get('velar.backup.zabbix.status')?.state ?? 'not_collected',
         },
-        integrity_check: { status: 'not_collected', reason: 'Nenhuma verificação agendada de integridade do repositório (restic check) foi encontrada na VPS.' },
+        integrity_check: integrity(backup('b2_check'), get('velar.backup.b2_check.status') !== undefined),
         restore_test: { status: 'not_collected', reason: 'O último teste de restauração não é publicado no Zabbix.' },
       },
       security: {
@@ -172,6 +172,26 @@ export function createOperationsService(zabbix, { now = Date.now } = {}) {
   }
 
   return { snapshot };
+}
+
+/**
+ * Linha do restic check semanal (velar-b2-check na VPS, itens velar.backup.b2_check.*).
+ * @param {ReturnType<any>} check resultado de backup('b2_check')
+ * @param {boolean} collected se o item de status existe no Zabbix
+ */
+function integrity(check, collected) {
+  if (!collected) {
+    return { status: 'not_collected', reason: 'Nenhuma verificação agendada de integridade do repositório (restic check) foi encontrada na VPS.' };
+  }
+  const days = check.age_s === null ? null : Math.floor(check.age_s / 86400);
+  const when = days === null ? 'sem sucesso registrado' : days === 0 ? 'último sucesso hoje' : `último sucesso há ${days} dia${days > 1 ? 's' : ''}`;
+  const detail = {
+    ok: `Sem erros; ${when}. Amostra de 5% dos dados, toda quarta às 05:30.`,
+    failed: `A última execução falhou; ${when}. Ver journalctl -u velar-b2-check.`,
+    stale: `Mais de 8 dias sem verificação bem-sucedida; ${when}.`,
+    unknown: 'A verificação ainda não rodou.',
+  }[String(check.reported)] || `Estado informado: ${check.reported ?? 'sem valor'}; ${when}.`;
+  return { ...check, reason: check.freshness === 'fresh' ? detail : `Coleta ${check.freshness}. ${detail}` };
 }
 
 const ORDER = { critical: 0, unsupported: 1, stale: 2, no_data: 3, not_collected: 4, warning: 5, stopped: 6, ok: 7 };

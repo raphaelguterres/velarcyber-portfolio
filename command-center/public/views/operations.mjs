@@ -139,7 +139,7 @@ export function renderBackup(root) {
           ],
         }),
         h('p', { class: 'note' }, 'O estado vem do coletor de backups da VPS. Os limites de idade são os das triggers do Zabbix; este painel não define limites próprios.')),
-      panel({ title: 'Recuperação', source: 'Sem fonte' },
+      panel({ title: 'Recuperação', source: b.integrity_check?.status === 'not_collected' ? 'Sem fonte' : 'Zabbix · restic check' },
         table({
           caption: 'Verificações de recuperação',
           empty: '',
