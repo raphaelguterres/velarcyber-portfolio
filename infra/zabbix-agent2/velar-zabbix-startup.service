@@ -1,0 +1,14 @@
+[Unit]
+Description=Start the existing VELAR Zabbix stack in order
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/home/velar-admin/.local/share/velar-zabbix-pilot
+ExecStart=/bin/bash /usr/local/lib/velar-zabbix/start-pilot.sh
+TimeoutStartSec=7min
+
+[Install]
+WantedBy=multi-user.target
