@@ -58,7 +58,6 @@ jobs:
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Install the pinned NetBird client
-        if: vars.VELAR_DEPLOY_PRIVATE_HOST != ''
         shell: bash
         run: |
           set -euo pipefail
@@ -72,7 +71,6 @@ jobs:
           sudo dpkg --install "$client_dir/netbird.deb"
           sudo systemctl start netbird
       - name: Join the private deploy network
-        if: vars.VELAR_DEPLOY_PRIVATE_HOST != ''
         shell: bash
         env:
           VELAR_NETBIRD_SETUP_KEY: ${{ secrets.VELAR_NETBIRD_SETUP_KEY }}
@@ -98,7 +96,7 @@ jobs:
           VELAR_DEPLOY_PRIVATE_HOST: ${{ vars.VELAR_DEPLOY_PRIVATE_HOST }}
         run: bash deploy/actions-deploy.sh
       - name: Leave the private deploy network
-        if: always() && vars.VELAR_DEPLOY_PRIVATE_HOST != ''
+        if: always()
         shell: bash
         run: |
           if command -v netbird >/dev/null; then
