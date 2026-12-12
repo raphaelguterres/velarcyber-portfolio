@@ -5,7 +5,9 @@ from contextlib import closing
 import os
 from pathlib import Path
 import platform
+import re
 import secrets
+import socket
 import sqlite3
 import subprocess
 import sys
@@ -14,6 +16,11 @@ import time
 DB = "velar-workstation-restore-db"
 PORTAL = "velar-workstation-restore-portal"
 NETWORK = "velar-workstation-restore-net"
+# The release image built for the portal. The Azure drill pulls the same release
+# from a private registry by digest and passes it in VELAR_PORTAL_IMAGE.
+PORTAL_IMAGE = os.environ.get("VELAR_PORTAL_IMAGE", "velar-portal:release-56238b6")
+PORTAL_IMAGE_PATTERN = r"velar-portal:release-[0-9a-f]{7}|ghcr\.io/[a-z0-9-]+/[a-z0-9._-]+@sha256:[0-9a-f]{64}"
+AZURE_LAB_MARKER = "velar-recovery-azure"
 
 
 def call(*args, input=None, check=True):
@@ -41,18 +48,29 @@ def check_docker_prerequisites():
             raise RuntimeError("Select the Docker Desktop Linux context before running the rehearsal.")
     elif platform.system() == "Linux":
         marker = Path("/etc/velar-recovery-lab")
-        if ("microsoft" not in platform.release().lower() or not marker.is_file() or
-                marker.read_text().strip() != "velar-recovery-lab"):
-            raise RuntimeError("Run the Linux rehearsal inside the dedicated recovery WSL distribution.")
+        label = marker.read_text().strip() if marker.is_file() else ""
         if os.environ.get("DOCKER_HOST") or os.environ.get("DOCKER_CONTEXT"):
             raise RuntimeError("Remove Docker endpoint overrides for the recovery rehearsal.")
         endpoint = docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}").stdout.strip()
-        if (endpoint != b"unix:///var/run/docker.sock" or
-                docker("info", "--format", "{{.DockerRootDir}}").stdout.strip() != b"/var/lib/velar-recovery-docker"):
-            raise RuntimeError("The dedicated local recovery Docker engine is required.")
+        root = docker("info", "--format", "{{.DockerRootDir}}").stdout.strip()
+        if label == AZURE_LAB_MARKER:
+            # Disposable Azure drill VM created by infra/recovery-drill/criar-vm-ensaio.ps1.
+            vendor = Path("/sys/class/dmi/id/sys_vendor")
+            if (not vendor.is_file() or vendor.read_text().strip() != "Microsoft Corporation" or
+                    not socket.gethostname().startswith("vm-velar-recovery")):
+                raise RuntimeError("The Azure marker is only valid on the disposable recovery drill VM.")
+            if endpoint != b"unix:///var/run/docker.sock" or root != b"/var/lib/docker":
+                raise RuntimeError("The drill VM must use its own local Docker engine.")
+        else:
+            if "microsoft" not in platform.release().lower() or label != "velar-recovery-lab":
+                raise RuntimeError("Run the Linux rehearsal inside the dedicated recovery WSL distribution.")
+            if endpoint != b"unix:///var/run/docker.sock" or root != b"/var/lib/velar-recovery-docker":
+                raise RuntimeError("The dedicated local recovery Docker engine is required.")
     else:
         raise RuntimeError("Run the rehearsal in the dedicated WSL lab or authorized Windows PC.")
-    images = docker("image", "inspect", "postgres:17", "velar-portal:release-56238b6", check=False)
+    if not re.fullmatch(PORTAL_IMAGE_PATTERN, PORTAL_IMAGE):
+        raise RuntimeError("VELAR_PORTAL_IMAGE must be the local release tag or a ghcr.io image pinned by digest.")
+    images = docker("image", "inspect", "postgres:17", PORTAL_IMAGE, check=False)
     if images.returncode:
         raise RuntimeError("Start the lab Docker engine and verify both rehearsal images are available locally.")
 
@@ -142,7 +160,7 @@ def main():
                "--network", NETWORK, "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=64m",
                "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
                "--memory", "512m", "--pids-limit", "128", "--env-file", str(env),
-               "velar-portal:release-56238b6")
+               PORTAL_IMAGE)
         for _ in range(45):
             probe = docker("exec", PORTAL, "node", "-e",
                            "fetch('http://127.0.0.1:3000/').then(r=>{if(r.status!==200)process.exit(1)}).catch(()=>process.exit(1))",
