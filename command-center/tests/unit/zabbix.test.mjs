@@ -174,9 +174,38 @@ test('serviço de monitoramento com fixtures marca a origem como fixture', async
   const overview = await service.overview();
   assert.equal(overview.meta.source, 'fixture');
   assert.equal(overview.data.problems.total, 2);
-  assert.equal(overview.data.metrics.load1.state, 'no_data');
+  assert.equal(overview.data.metrics.load1.state, 'not_collected');
   assert.equal(overview.data.metrics.load1.value, null);
+  assert.equal(overview.data.metrics.uptime.state, 'not_collected');
   assert.equal(overview.data.metrics.disk_root_used_pct.state, 'stale');
+});
+
+test('CPU ociosa e memória disponível viram "em uso" (100 − valor)', async () => {
+  const service = createMonitoringService(createFixtureZabbix(), { hostIds: ['10001'] });
+  const { data } = await service.hostMetrics('10001');
+  assert.equal(data.metrics.cpu.key, 'system.cpu.util[,idle,avg1]');
+  assert.equal(data.metrics.cpu.derived, 'complement');
+  assert.ok(Math.abs(data.metrics.cpu.value - 18.4) < 1e-9);
+  assert.ok(Math.abs(data.metrics.memory_used_pct.value - 71.2) < 1e-9);
+  assert.equal(data.metrics.memory_available.derived, null);
+});
+
+test('chave direta tem prioridade sobre a calculada', async () => {
+  const now = Date.now();
+  const stub = {
+    configured: true,
+    status: () => ({ state: 'ok' }),
+    call: async () => ({
+      result: [
+        { itemid: '1', key_: 'system.cpu.util', lastvalue: '30', lastclock: String(Math.floor(now / 1000)), units: '%', value_type: '0', delay: '1m', state: '0' },
+        { itemid: '2', key_: 'system.cpu.util[,idle,avg1]', lastvalue: '90', lastclock: String(Math.floor(now / 1000)), units: '%', value_type: '0', delay: '1m', state: '0' },
+      ],
+      meta: { source: 'zabbix', fetchedAt: now, cached: false, stale: false },
+    }),
+  };
+  const { data } = await createMonitoringService(stub, { hostIds: ['1'], now: () => now }).hostMetrics('1');
+  assert.equal(data.metrics.cpu.value, 30);
+  assert.equal(data.metrics.cpu.derived, null);
 });
 
 test('overview com Zabbix indisponível devolve null e o motivo, nunca zero', async () => {

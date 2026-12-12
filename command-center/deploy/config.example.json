@@ -10,7 +10,7 @@
   },
   "zabbix": {
     "url": "http://127.0.0.1:18080/api_jsonrpc.php",
-    "hostIds": [],
+    "hostIds": ["10821", "10818"],
     "timeoutMs": 5000
   }
 }

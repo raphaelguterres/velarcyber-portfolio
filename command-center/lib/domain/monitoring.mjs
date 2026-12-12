@@ -4,16 +4,30 @@
 import { ZabbixError } from '../integrations/zabbix/client.mjs';
 import { countBySeverity, normalizeHost, normalizeItem, normalizeProblems } from '../integrations/zabbix/normalize.mjs';
 
-// Chaves candidatas do template "Linux by Zabbix agent active". A primeira encontrada vence.
-// Precisam ser confirmadas com item.get no host real (ver VELAR_ZABBIX_INTEGRATION.md §7).
+// Chaves candidatas, na ordem de preferência. A primeira encontrada vence.
+// `complement: true` converte uma porcentagem livre/ociosa em "em uso" (100 − valor).
+// Inventário do host VELAR VPS em 12/12/2026: existem system.cpu.util[,idle,avg1],
+// vm.memory.size[pavailable], vm.memory.size[available] e vfs.fs.size[/,pused];
+// não existem system.uptime nem system.cpu.load (aparecem como "não coletado").
+/** @typedef {{ key: string, complement?: boolean }} MetricSource */
+/** @type {Readonly<Record<string, MetricSource[]>>} */
 export const METRIC_KEYS = Object.freeze({
-  cpu: ['system.cpu.util'],
-  load1: ['system.cpu.load[all,avg1]'],
-  memory_used_pct: ['vm.memory.utilization'],
-  memory_available: ['vm.memory.size[available]'],
-  disk_root_used_pct: ['vfs.fs.dependent.size[/,pused]', 'vfs.fs.size[/,pused]'],
-  uptime: ['system.uptime'],
+  cpu: [{ key: 'system.cpu.util' }, { key: 'system.cpu.util[,idle,avg1]', complement: true }],
+  load1: [{ key: 'system.cpu.load[all,avg1]' }],
+  memory_used_pct: [{ key: 'vm.memory.utilization' }, { key: 'vm.memory.size[pavailable]', complement: true }],
+  memory_available: [{ key: 'vm.memory.size[available]' }],
+  disk_root_used_pct: [{ key: 'vfs.fs.dependent.size[/,pused]' }, { key: 'vfs.fs.size[/,pused]' }],
+  uptime: [{ key: 'system.uptime' }],
 });
+
+/**
+ * @param {import('../integrations/zabbix/normalize.mjs').MetricValue} metric
+ * @param {MetricSource} source
+ */
+function applySource(metric, source) {
+  if (!source.complement || typeof metric.value !== 'number') return { ...metric, derived: source.complement ? 'complement' : null };
+  return { ...metric, value: Math.min(100, Math.max(0, 100 - metric.value)), derived: 'complement' };
+}
 
 /**
  * @typedef {{ call: (method: string, params?: object, options?: { ttlMs?: number }) => Promise<{ result: any, meta: any }>,
@@ -101,7 +115,7 @@ export function createMonitoringService(zabbix, { hostIds, now = Date.now }) {
 
   /** @param {string} hostId */
   async function hostMetrics(hostId) {
-    const keys = Object.values(METRIC_KEYS).flat();
+    const keys = Object.values(METRIC_KEYS).flat().map(source => source.key);
     const call = await zabbix.call('item.get', {
       hostids: [hostId],
       filter: { key_: keys },
@@ -112,10 +126,10 @@ export function createMonitoringService(zabbix, { hostIds, now = Date.now }) {
     /** @type {Record<string, unknown>} */
     const metrics = {};
     for (const [name, candidates] of Object.entries(METRIC_KEYS)) {
-      const found = candidates.map(key => byKey.get(key)).find(Boolean);
-      metrics[name] = found
-        ? normalizeItem(found, at)
-        : { key: candidates[0], name, value: null, units: '', state: 'not_collected', last_clock: null, age_s: null, item_id: '', error: null };
+      const source = candidates.find(candidate => byKey.has(candidate.key));
+      metrics[name] = source
+        ? applySource(normalizeItem(byKey.get(source.key), at), source)
+        : { key: candidates[0].key, name, value: null, units: '', state: 'not_collected', last_clock: null, age_s: null, item_id: '', error: null, derived: null };
     }
     return { data: { host_id: hostId, metrics }, meta: combineMeta([call.meta], zabbix) };
   }

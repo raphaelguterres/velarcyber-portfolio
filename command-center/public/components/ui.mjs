@@ -61,7 +61,7 @@ export function kpi({ label, metric, value, unit, state, hint }) {
   const shown = metric ? metricValue(metric) : { value: value ?? '—', unit: unit ?? '' };
   const metricState = state || metric?.state || 'unknown';
   const title = metric
-    ? `${metric.name || label}\nChave: ${metric.key}\nEstado: ${STATE_LABEL[/** @type {keyof typeof STATE_LABEL} */ (metricState)] || metricState}${metric.last_clock ? `\nColetado: ${new Date(metric.last_clock).toLocaleString('pt-BR')}` : ''}${metric.error ? `\nErro: ${metric.error}` : ''}`
+    ? `${metric.name || label}\nChave: ${metric.key}${metric.derived === 'complement' ? '\nCalculado: 100 − valor da chave' : ''}\nEstado: ${STATE_LABEL[/** @type {keyof typeof STATE_LABEL} */ (metricState)] || metricState}${metric.last_clock ? `\nColetado: ${new Date(metric.last_clock).toLocaleString('pt-BR')}` : ''}${metric.error ? `\nErro: ${metric.error}` : ''}`
     : hint || label;
   return h('div', { class: `kpi kpi--${TONE[/** @type {keyof typeof TONE} */ (metricState)] || 'unknown'}`, title, tabindex: '0' },
     h('span', { class: 'kpi__label' }, label),
