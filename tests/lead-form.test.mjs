@@ -1,6 +1,6 @@
 // Regressao do formulario de contato: so HTTP 201 com {"ok": true} confirma a
 // gravacao. Qualquer outra resposta preserva os campos e mostra erro.
-// Executar: node --test tests/
+// Executar: node --test "tests/**/*.test.mjs"
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
