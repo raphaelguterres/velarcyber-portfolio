@@ -60,9 +60,15 @@
         cache: "no-store"
       });
 
+      // So HTTP 201 com {"ok": true} confirma a gravacao. Um 200 inesperado
+      // (pagina de manutencao, fallback do proxy) nao pode apagar os campos.
+      const confirmation = response.status === 201
+        ? await response.json().catch(() => null)
+        : null;
+
       if (response.status === 429) {
         showStatus("Muitos envios em pouco tempo. Tente novamente mais tarde.", true);
-      } else if (!response.ok) {
+      } else if (confirmation?.ok !== true) {
         showStatus("Não foi possível concluir o envio. Revise os dados ou tente novamente.", true);
       } else {
         form.reset();
