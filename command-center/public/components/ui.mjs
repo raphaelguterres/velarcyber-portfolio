@@ -9,7 +9,7 @@ const TONE = {
   warning: 'warn', degraded: 'warn', stale: 'stale',
   critical: 'crit', unavailable: 'crit', auth_error: 'crit',
   no_data: 'unknown', not_collected: 'unknown', unsupported: 'unknown', not_configured: 'unknown', unknown: 'unknown',
-  fixture: 'info', info: 'info',
+  fixture: 'info', info: 'info', stopped: 'unknown',
 };
 
 /** @param {string} state @param {string} [label] */

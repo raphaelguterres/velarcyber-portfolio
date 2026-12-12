@@ -29,7 +29,10 @@ async function setup() {
       'host.get': [{ hostid: '10660', host: 'velar-vps', name: 'VELAR VPS', status: '0', active_available: '1' }],
       'problem.get': [{ eventid: '77', objectid: '5', name: '<img src=x onerror=alert(1)>', severity: '4', clock: String(Math.floor(Date.now() / 1000) - 60), acknowledged: '0', suppressed: '0', tags: [] }],
       'trigger.get': [{ triggerid: '5', hosts: [{ hostid: '10660', name: 'VELAR VPS' }] }],
-      'item.get': [{ itemid: '1', key_: 'system.cpu.util', name: 'CPU', lastvalue: '9.5', lastclock: String(Math.floor(Date.now() / 1000)), units: '%', value_type: '0', delay: '1m', state: '0' }],
+      'item.get': rpc.params?.search ? [
+        { itemid: '20', key_: 'velar.docker.state[web]', lastvalue: 'running', lastclock: String(Math.floor(Date.now() / 1000)), units: '', value_type: '1', delay: '0', state: '0' },
+        { itemid: '21', key_: 'velar.wazuh.status', lastvalue: 'disconnected', lastclock: String(Math.floor(Date.now() / 1000)), units: '', value_type: '1', delay: '0', state: '0' },
+      ] : [{ itemid: '1', key_: 'system.cpu.util', name: 'CPU', lastvalue: '9.5', lastclock: String(Math.floor(Date.now() / 1000)), units: '%', value_type: '0', delay: '1m', state: '0' }],
     };
     response.writeHead(200, { 'Content-Type': 'application/json' });
     response.end(JSON.stringify({ jsonrpc: '2.0', id: rpc.id, result: results[rpc.method] ?? [] }));
@@ -130,7 +133,7 @@ test('servidor: segurança, autenticação, papéis e dados', async t => {
   });
 
   await t.test('API sem sessão responde 401', async () => {
-    for (const path of ['/api/v1/overview', '/api/v1/problems', '/api/v1/admin/integrations', '/api/v1/auth/session', '/api/v1/stream']) {
+    for (const path of ['/api/v1/overview', '/api/v1/operations', '/api/v1/problems', '/api/v1/admin/integrations', '/api/v1/auth/session', '/api/v1/stream']) {
       assert.equal((/** @type {any} */ (await call(port, path))).status, 401, path);
     }
   });
@@ -191,6 +194,19 @@ test('servidor: segurança, autenticação, papéis e dados', async t => {
       assert.ok(!JSON.stringify(res.headers).includes(TOKEN), `token nos cabeçalhos de ${path}`);
     }
     assert.ok(!env.lines.some(line => line.includes(TOKEN)), 'token nos logs');
+  });
+
+  await t.test('operações: exige sessão e devolve Docker, backup e segurança', async () => {
+    assert.equal((/** @type {any} */ (await call(port, '/api/v1/operations'))).status, 401);
+    const { cookie } = await login(port, 'ana');
+    const res = /** @type {any} */ (await call(port, '/api/v1/operations', { headers: { Cookie: cookie } }));
+    assert.equal(res.status, 200);
+    assert.equal(res.json.meta.source, 'zabbix');
+    assert.equal(res.json.data.host_id, '10660');
+    assert.deepEqual(res.json.data.docker.containers.map((/** @type {any} */ c) => [c.name, c.status]), [['web', 'ok']]);
+    assert.equal(res.json.data.security.wazuh_agent.status, 'critical');
+    assert.equal(res.json.data.backups.local.status, 'not_collected');
+    assert.equal(res.json.data.backups.local.age_s, null);
   });
 
   await t.test('rota inexistente da API dá 404', async () => {

@@ -11,6 +11,7 @@ import { COOKIE, createSessionStore, parseCookies, safeEqual, sessionCookie } fr
 import { hasRole } from './auth/roles.mjs';
 import { dummyVerify, verifyPassword } from './auth/passwords.mjs';
 import { createMonitoringService, unavailableMeta } from './domain/monitoring.mjs';
+import { createOperationsService } from './domain/operations.mjs';
 import { SEVERITIES } from './integrations/zabbix/normalize.mjs';
 
 const VERSION = '0.1.0';
@@ -65,6 +66,15 @@ export function createApp({ config, users, logger, metrics, zabbix, now = Date.n
   const loginByClient = createRateLimiter({ limit: 20, windowMs: 10 * 60_000, now });
   const apiBySession = createRateLimiter({ limit: 120, windowMs: 60_000, now });
   const monitoring = createMonitoringService(zabbix, { hostIds: config.zabbix.hostIds, now });
+  const operations = createOperationsService(zabbix, { now });
+
+  /** Host principal: o primeiro do escopo configurado ou, sem escopo, o primeiro devolvido pelo Zabbix. */
+  async function primaryHostId() {
+    if (config.zabbix.hostIds.length) return config.zabbix.hostIds[0];
+    const first = (await monitoring.hosts()).data.items[0];
+    if (!first) throw new HttpError(404, 'not_found', 'Nenhum host no escopo do Zabbix.');
+    return first.id;
+  }
   const streams = new Set();
   const startedAt = now();
 
@@ -224,6 +234,10 @@ export function createApp({ config, users, logger, metrics, zabbix, now = Date.n
           throw new HttpError(404, 'not_found', 'Host fora do escopo configurado.');
         }
         return sendJson(response, 200, await guarded(() => monitoring.hostMetrics(hostId)));
+      }
+      if (path === '/api/v1/operations') {
+        requireRole(request, 'viewer');
+        return sendJson(response, 200, await guarded(async () => operations.snapshot(await primaryHostId())));
       }
       if (path === '/api/v1/admin/integrations') {
         requireRole(request, 'admin');

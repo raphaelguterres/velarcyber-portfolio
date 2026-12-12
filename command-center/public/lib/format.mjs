@@ -84,4 +84,5 @@ export const STATE_LABEL = {
   fixture: 'Dados de teste',
   available: 'Disponível',
   unknown: 'Desconhecido',
+  stopped: 'Parado',
 };

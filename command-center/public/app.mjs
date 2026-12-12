@@ -9,15 +9,16 @@ import * as infrastructure from './views/infrastructure.mjs';
 import * as alerts from './views/alerts.mjs';
 import * as admin from './views/admin.mjs';
 import { plannedView } from './views/planned.mjs';
+import { renderBackup, renderSecurity, renderServices } from './views/operations.mjs';
 
 /** @typedef {{ user: string, role: 'viewer'|'operator'|'admin', csrf: string, environment: string, version: string, fixtures: boolean }} Session */
 
 const ROUTES = [
   { id: 'overview', label: 'Command Center', icon: 'overview', render: overview.render, desc: 'Estado geral da infraestrutura com dados do Zabbix.' },
   { id: 'infrastructure', label: 'Infraestrutura', icon: 'server', render: infrastructure.render, desc: 'Hosts monitorados e métricas atuais.' },
-  { id: 'services', label: 'Docker & Serviços', icon: 'container', render: plannedView('services'), desc: 'Contêineres e serviços críticos.' },
-  { id: 'security', label: 'Operações de segurança', icon: 'shield', render: plannedView('security'), desc: 'Eventos e alertas de segurança.' },
-  { id: 'backup', label: 'Backup & Recuperação', icon: 'database', render: plannedView('backup'), desc: 'Proteção de dados e testes de restauração.' },
+  { id: 'services', label: 'Docker & Serviços', icon: 'container', render: renderServices, desc: 'Contêineres e serviços críticos, a partir do Zabbix.' },
+  { id: 'security', label: 'Operações de segurança', icon: 'shield', render: renderSecurity, desc: 'Agente Wazuh e controles da VPS. Eventos do Wazuh ainda não conectados.' },
+  { id: 'backup', label: 'Backup & Recuperação', icon: 'database', render: renderBackup, desc: 'Backups local, externo e do Zabbix.' },
   { id: 'alerts', label: 'Alertas', icon: 'bell', render: alerts.render, desc: 'Problemas ativos no Zabbix.' },
   { id: 'incidents', label: 'Histórico de incidentes', icon: 'history', render: plannedView('incidents'), desc: 'Registro de incidentes.' },
   { id: 'admin', label: 'Administração', icon: 'settings', render: admin.render, desc: 'Saúde do backend e das integrações.', role: 'admin' },

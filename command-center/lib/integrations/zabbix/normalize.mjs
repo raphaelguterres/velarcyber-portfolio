@@ -39,11 +39,12 @@ export function delayMs(delay) {
 /**
  * @param {any} item
  * @param {number} now
+ * @param {{ intervalMs?: number }} [options] intervalo esperado; necessário para itens dependentes (delay 0)
  * @returns {MetricValue}
  */
-export function normalizeItem(item, now) {
+export function normalizeItem(item, now, options = {}) {
   const last = clockMs(item.lastclock);
-  const interval = delayMs(item.delay) ?? 60_000;
+  const interval = options.intervalMs ?? delayMs(item.delay) ?? 60_000;
   const numeric = ['0', '3'].includes(String(item.value_type));
   const raw = item.lastvalue;
   const parsed = last === null || raw === undefined || raw === '' ? null : numeric ? Number(raw) : String(raw);
