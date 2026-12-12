@@ -39,7 +39,7 @@ Public case studies and operational dashboards use verifiable results from ident
 Each line summarizes an entry in the [Portuguese evidence log](ROADMAP-PTBR.md#pendências-do-escritório), which holds times, links and limits.
 
 - **1 December.** The scheduled maintenance reboot ran in the 20:00–20:30 BRT window. The Zabbix containers were started manually in order with the same volume, and all public and private endpoints returned HTTP 200. [Maintenance evidence](OPERATIONS.md#1-december-2026-maintenance-result)
-- **2 December.** `velar-firewall.service` loaded the nftables rules after boot. Fail2ban was active and SSH allowed key authentication only. The Office tunnel showed real Alerts, Backups and Docker readings. [Opening the Office](../escritorio/README.md#abrir-o-painel-da-vps-no-windows)
+- **2 December.** `velar-firewall.service` loaded the nftables rules after boot. Fail2ban was active and SSH allowed key authentication only. The Office tunnel showed real Alerts, Backups and Docker readings. [Opening the Office, now the Command Center](../command-center/README.md)
 - **2 December.** The Grafana Cloud form rule evaluated Cloudflare `429` counts every minute and passed a synthetic fire and recovery after the credential rotation. [Telemetry evidence](../infra/grafana-telemetry-pilot/README.md)
 - **2 December.** The Restic Object Lock drill passed on the private B2 lab bucket. PR #21 merged the Sprint 01 CI build correction into `main`. [Drill](REVISAO-PENDENCIAS-ESCRITORIO.md#ensaio-restic-para-o-b2) · [PR #21](https://github.com/raphaelguterres/velarcyber-website/pull/21)
 - **2 December.** After Kali was removed from the PC, `wazuh-agent` on the VPS was active but `pending`, with no `last_ack`. This started the SEC-06 central work. [Central plan](CONTINUOUS-MONITORING.md)
@@ -96,8 +96,8 @@ The Office's default source, the GitHub profile `main` branch, records **3 of 5 
 
 ## Phase 04 · Monitoring and detection — in progress
 - Private SOC health dashboard, metrics history and incident lifecycle.
-- [x] Implement the private 2.5D operations office with a live activity stream and read-only collectors. A separate daily priorities view shows the open roadmap task, its next step and the expected evidence. See the [office runbook](../escritorio/README.md).
-- [x] Validate read-only collection of Docker totals, last backup dates and open Zabbix alert totals by severity from the VPS. The local office receives aggregates over SSH. See the [collection scope](../escritorio/README.md#leitura-agregada-de-uma-vps).
+- [x] Implement the private 2.5D operations office with a live activity stream and read-only collectors. A separate daily priorities view shows the open roadmap task, its next step and the expected evidence. See the [office runbook, now the Command Center](../command-center/README.md).
+- [x] Validate read-only collection of Docker totals, last backup dates and open Zabbix alert totals by severity from the VPS. The local office receives aggregates over SSH. See the [collection scope, now the Command Center](../command-center/README.md).
 - [x] Install the operations office on the private host. On 24 November 2026, the enabled systemd service listened on loopback. The Windows SSH tunnel reached the health endpoint and the browser rendered live telemetry. The panel matched the VPS collectors with 8 of 13 containers running, none marked unhealthy, and local, B2 and Zabbix backups within the freshness window.
 - [x] Provision and validate the Zabbix API token on the monitored instance. On 30 November 2026, the service account's only API method was `problem.get` and its read permission covered only `VELAR VPS`. The token returned zero events for five other hosts where the administrative control saw one event. It was denied `host.get`, `item.get` and `event.get`. After the authorized Office restart, the new process loaded the token and the dashboard's live stream reported a successful Zabbix reading with no open alerts. [Validation evidence](REVISAO-PENDENCIAS-ESCRITORIO.md#escopo-do-token-do-zabbix)
 - Add application HTTP checks and Fail2ban checks.
@@ -183,7 +183,7 @@ The Office's default source, the GitHub profile `main` branch, records **3 of 5 
 
 Na conferência de 05/12/2026, a fonte padrão do Escritório, `main`, registra **3 de 5 marcos concluídos** (M0, M1 e M3). A rodada VELAR do M2 foi aceita e o marco continua em andamento na fonte publicada. O M4 está em **5 de 6 critérios** nessa mesma fonte. [Trilha publicada](https://github.com/raphaelguterres/raphaelguterres/blob/main/roadmaps/PROGRESSO.md)
 
-O [PR #13 da trilha](https://github.com/raphaelguterres/raphaelguterres/pull/13) segue em rascunho e reúne **5 de 5 critérios do M2**, **6 de 6 do M4** e o fechamento dos cinco marcos na branch. O Cost Explorer exibiu **US$ 0,00 para Ohio** no período de 01 a 25/11 em UTC. O Escritório seguirá lendo a fonte configurada. [Revisão técnica](M4-REVISAO-TECNICA.md) · [Roadmap do Escritório](../escritorio/README.md#roadmap-do-escritório)
+O [PR #13 da trilha](https://github.com/raphaelguterres/raphaelguterres/pull/13) segue em rascunho e reúne **5 de 5 critérios do M2**, **6 de 6 do M4** e o fechamento dos cinco marcos na branch. O Cost Explorer exibiu **US$ 0,00 para Ohio** no período de 01 a 25/11 em UTC. O Escritório seguirá lendo a fonte configurada. [Revisão técnica](M4-REVISAO-TECNICA.md) · [Roadmap do Escritório, now the Command Center](../command-center/README.md)
 
 ## Evidências do escritório
 

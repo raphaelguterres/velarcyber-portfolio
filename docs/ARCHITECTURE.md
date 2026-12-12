@@ -26,7 +26,7 @@ Internet -> Cloudflare DNS / TLS / reverse proxy
 
 The VPS pilot runs Zabbix alongside the site and portal, with a loopback frontend, dedicated PostgreSQL database and an independent external HTTPS monitor for outage alerts. Agent 2 sends active TLS-PSK checks to the Zabbix Server receiver on `127.0.0.1:10051`. A separate collector provides container states and health without giving Agent 2 access to the Docker socket. The standalone layout below remains an option if the production VPS lacks headroom.
 
-The operations office listens on loopback and uses read-only collectors for Docker totals, backup dates and Zabbix alert totals. The Office's token was provisioned and verified on the monitored Zabbix on 30 November 2026. Its sole permitted API method is `problem.get` and its read access covers only `VELAR VPS`. [Office collection scope](../escritorio/README.md#leitura-agregada-de-uma-vps) · [Token validation](REVISAO-PENDENCIAS-ESCRITORIO.md#escopo-do-token-do-zabbix)
+The operations office listens on loopback and uses read-only collectors for Docker totals, backup dates and Zabbix alert totals. The Office's token was provisioned and verified on the monitored Zabbix on 30 November 2026. Its sole permitted API method is `problem.get` and its read access covers only `VELAR VPS`. [Office collection scope, now the Command Center](../command-center/README.md) · [Token validation](REVISAO-PENDENCIAS-ESCRITORIO.md#escopo-do-token-do-zabbix)
 
 ```text
 Independent monitoring host

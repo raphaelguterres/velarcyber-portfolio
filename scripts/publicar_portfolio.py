@@ -5,7 +5,8 @@ historico com git-filter-repo e confere o resultado antes de qualquer envio:
 
 - autor e committer com e-mail pessoal passam para o noreply do GitHub;
 - textos sensiveis sao substituidos em todas as versoes e mensagens;
-- docs/ACESSOS.md sai de todos os commits;
+- os caminhos listados em privado/caminhos-removidos.txt saem de todos os
+  commits (mapa de acessos e inventario da VPS);
 - versoes antigas de prints com dados internos viram a versao com tarja.
 
 As regras ficam em privado/, fora do Git, porque contem os valores a remover.
@@ -26,16 +27,17 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RULES = MAILMAP = BLOBS = REDACTED = Path()
+RULES = MAILMAP = BLOBS = REDACTED = PATHS = Path()
 
 
 def configure(private: Path) -> None:
-    global RULES, MAILMAP, BLOBS, REDACTED
+    global RULES, MAILMAP, BLOBS, REDACTED, PATHS
     RULES = private / "regras-publicacao.txt"
     MAILMAP = private / "mailmap-publicacao.txt"
     BLOBS = private / "blobs-print-original.txt"
     REDACTED = private / "print-wazuh-5710-oculto.jpg"
-REMOVED_PATHS = ["docs/ACESSOS.md"]
+    PATHS = private / "caminhos-removidos.txt"
+REMOVED_PATHS: list[str] = []
 
 
 def run(*args, cwd=None, capture=False):
@@ -89,10 +91,14 @@ def main() -> int:
     args = parser.parse_args()
     configure(args.privado)
 
-    for required in (RULES, MAILMAP, BLOBS, REDACTED):
+    for required in (RULES, MAILMAP, BLOBS, REDACTED, PATHS):
         if not required.is_file():
             print(f"Falta {required}", file=sys.stderr)
             return 2
+    REMOVED_PATHS.extend(line.strip() for line in PATHS.read_text(encoding="utf-8").splitlines() if line.strip())
+    if not REMOVED_PATHS:
+        print(f"{PATHS} esta vazio", file=sys.stderr)
+        return 2
 
     work = Path(tempfile.mkdtemp(prefix="velar-publico-"))
     repo = work / "repo"
