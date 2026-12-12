@@ -62,7 +62,7 @@ jobs:
           "$RUNNER_TEMP/semgrep/bin/pip" install --disable-pip-version-check 'semgrep==1.185.0'
           "$RUNNER_TEMP/semgrep/bin/semgrep" scan --config .github/semgrep.yml \
             --metrics off --disable-version-check --disable-nosem --strict --error \
-            --exclude 'site/assets/vendor/**' site deploy command-center escritorio
+            --exclude 'site/assets/vendor/**' site deploy command-center
 
   build-sprint01-images:
     name: Build Sprint 01 images
@@ -201,7 +201,7 @@ jobs:
           bash infra/test-sprint01.sh --no-build
 
   command-center-tests:
-    name: Command Center and Office tests
+    name: Command Center tests
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -214,10 +214,9 @@ jobs:
       - name: Syntax, zero runtime dependencies and tests
         run: |
           set -euo pipefail
-          find command-center escritorio -name '*.mjs' -print0 | xargs -0 -n1 node --check
+          find command-center -name '*.mjs' -print0 | xargs -0 -n1 node --check
           node -e 'const p=require("./command-center/package.json"); if (p.dependencies && Object.keys(p.dependencies).length) { console.error("Runtime dependencies are not allowed"); process.exit(1); }'
           (cd command-center && node --test "tests/**/*.test.mjs")
-          node --test escritorio/tests/*.test.mjs
 
   gate:
     name: VELAR DevSecOps gate

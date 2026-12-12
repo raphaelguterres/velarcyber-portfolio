@@ -1,9 +1,9 @@
 # VELAR Command Center
 
-Central privada de operações da VELAR. Evolução do Escritório (`escritorio/`), com o Zabbix como backend de monitoramento.
+Central privada de operações da VELAR. Substitui o antigo Escritório de operações (removido do repositório), com o Zabbix como backend de monitoramento.
 Arquitetura, segurança e roadmap: [`docs/command-center/`](../docs/command-center/).
 
-**Estado:** Fase 1 (Foundation) e o cliente da Fase 2 (Zabbix) implementados e testados localmente. **Nada foi implantado na VPS.**
+**Estado:** Fase 1 (Foundation), cliente Zabbix da Fase 2 e as telas Docker & Serviços, Segurança e Backup (com os itens que o Zabbix já coleta) implementados e testados localmente. **Nada foi implantado na VPS.** Próximos passos: [`VELAR_PROXIMOS_PASSOS.md`](../docs/command-center/VELAR_PROXIMOS_PASSOS.md).
 
 ## Princípios
 

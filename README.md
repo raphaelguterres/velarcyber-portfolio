@@ -46,7 +46,7 @@ Open `http://127.0.0.1:8000`. The contact form API needs a configured local back
 
 The [local operations MCP](infra/MCP-OPERACOES.md) checks the public website and lists open roadmap checkboxes from this workspace.
 
-The [private 2.5D operations office](escritorio/README.md) brings the security roadmap and connected telemetry together in a live dashboard.
+The [VELAR Command Center](command-center/README.md) is the private operations dashboard that replaces the former 2.5D office. It reads Zabbix through a least-privilege API account.
 
 ## Security principle
 All changes must pass review, configuration validation, a production-safe smoke test and rollback planning. Never commit production secrets or customer information.
