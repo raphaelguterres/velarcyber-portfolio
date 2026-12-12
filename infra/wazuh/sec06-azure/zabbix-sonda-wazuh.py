@@ -85,8 +85,10 @@ dependente("velar.wazuh.status", "Wazuh agente: estado da conexao", 1, "$.status
 dependente("velar.wazuh.service", "Wazuh agente: servico", 1, "$.service")
 dependente("velar.wazuh.last_ack_age", "Wazuh agente: segundos desde a ultima confirmacao", 0, "$.last_ack_age")
 
+# A conexao so conta como perdida sem nenhuma leitura "connected" em 3 min: o caminho do NetBird
+# oscilou por 20 a 40 s tres vezes em 12/12/2026 e cada queda curta virava um alerta.
 expr = (f'last(/{HOST}/velar.wazuh.service)<>"active"'
-        f' or last(/{HOST}/velar.wazuh.status)<>"connected"'
+        f' or count(/{HOST}/velar.wazuh.status,3m,"eq","connected")=0'
         f' or last(/{HOST}/velar.wazuh.last_ack_age)>180'
         f' or nodata(/{HOST}/velar.wazuh.snapshot,5m)=1')
 achado = api("trigger.get", {"hostids": hostid, "filter": {"description": TRIGGER}, "output": ["triggerid"]})
@@ -96,8 +98,9 @@ if achado:
 else:
     triggerid = api("trigger.create", {
         "description": TRIGGER, "expression": expr, "priority": 4, "manual_close": 0,
-        "comments": "SEC-06. Servico parado, conexao diferente de connected, confirmacao da central "
-                    "com mais de 3 min ou resumo ausente por 5 min.",
+        "comments": "SEC-06. Servico parado (imediato), nenhuma leitura connected nos ultimos 3 min "
+                    "(tolera quedas curtas do NetBird), confirmacao da central com mais de 3 min "
+                    "ou resumo ausente por 5 min.",
         "tags": [{"tag": "component", "value": "wazuh"}]})["triggerids"][0]
     print("regra: criada")
 
