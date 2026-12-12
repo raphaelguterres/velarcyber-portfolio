@@ -1,0 +1,16 @@
+{
+  "environment": "production",
+  "bind": "127.0.0.1",
+  "port": 8790,
+  "secureCookies": true,
+  "usersFile": "/etc/velar-command-center/users.json",
+  "session": {
+    "idleMinutes": 30,
+    "absoluteHours": 8
+  },
+  "zabbix": {
+    "url": "http://127.0.0.1:18080/api_jsonrpc.php",
+    "hostIds": ["10821", "10818"],
+    "timeoutMs": 5000
+  }
+}

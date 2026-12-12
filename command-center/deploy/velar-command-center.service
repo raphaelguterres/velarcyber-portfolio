@@ -1,0 +1,43 @@
+# VELAR Command Center — unidade systemd (proposta; instalação exige autorização).
+# Ver docs/command-center/VELAR_DEPLOYMENT_PLAN.md.
+[Unit]
+Description=VELAR Command Center
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+SupplementaryGroups=velar-cc
+WorkingDirectory=/opt/velar-command-center/current
+ExecStart=/opt/velar-command-center/runtime/node /opt/velar-command-center/current/server.mjs
+Environment=CC_CONFIG=/etc/velar-command-center/config.json
+LoadCredential=zabbix-token:/etc/velar-command-center/credentials/zabbix-token
+StateDirectory=velar-command-center
+Restart=on-failure
+RestartSec=5s
+MemoryHigh=96M
+MemoryMax=128M
+CPUQuota=25%
+OOMScoreAdjust=500
+TasksMax=64
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,55 @@
+/* VELAR Command Center — tokens (docs/command-center/VELAR_DESIGN_SYSTEM.md §2–4). */
+:root {
+  color-scheme: dark;
+
+  /* Superfícies — herdadas da base monocromática de site/home.css */
+  --vc-bg: #0a0a0b;
+  --vc-surface-1: #111112;
+  --vc-surface-2: #1b1b1c;
+  --vc-surface-3: #242426;
+  --vc-line: #2e2e31;
+  --vc-line-strong: #3a3a3a;
+
+  /* Texto */
+  --vc-text: #f1f1ef;
+  --vc-text-muted: #a6a6a3;
+  --vc-text-faint: #7a7a77;
+
+  /* Marca */
+  --vc-brand: #e5262f;
+  --vc-brand-dim: #3a1012;
+
+  /* Estados operacionais */
+  --vc-ok: #2fbf71;
+  --vc-warn: #f2b134;
+  --vc-crit: #ff4d4f;
+  --vc-info: #6aa8ff;
+  --vc-unknown: #8a8a8f;
+  --vc-stale: #b48cff;
+
+  /* Severidades Zabbix */
+  --vc-sev-not_classified: #8a8a8f;
+  --vc-sev-information: #6aa8ff;
+  --vc-sev-warning: #f2d034;
+  --vc-sev-average: #f2a134;
+  --vc-sev-high: #ff6a3d;
+  --vc-sev-disaster: #ff2d55;
+
+  /* Tipografia */
+  --vc-font: "Inter", "Segoe UI", Arial, Helvetica, sans-serif;
+  --vc-mono: "JetBrains Mono", "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+
+  /* Espaçamento (base 4 px) */
+  --vc-s1: 4px;
+  --vc-s2: 8px;
+  --vc-s3: 12px;
+  --vc-s4: 16px;
+  --vc-s5: 24px;
+  --vc-s6: 32px;
+
+  --vc-radius: 4px;
+  --vc-radius-sm: 2px;
+  --vc-shadow-float: 0 8px 24px rgb(0 0 0 / .5);
+  --vc-ease: 140ms ease-out;
+  --vc-sidebar: 232px;
+}

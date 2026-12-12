@@ -154,7 +154,9 @@ Valores ausentes são `null` com motivo, **nunca** `0`:
 
 ## 7. Mapeamento de métricas
 
-Os nomes de chave abaixo são os padrões do template *Linux by Zabbix agent active* e dos itens personalizados documentados. **Precisam ser confirmados** com `item.get` na VPS antes da implementação [?].
+> **Confirmado em 12/12/2026** (inventário privado): o host usa `system.cpu.util[,idle,avg1]` e `vm.memory.size[pavailable]` (o Command Center calcula 100 − valor) e **não coleta** uptime, load nem rede. A tabela abaixo é a hipótese original, mantida como referência.
+
+Os nomes de chave abaixo são os padrões do template *Linux by Zabbix agent active* e dos itens personalizados documentados.
 
 | Métrica | Chave provável |
 | --- | --- |
