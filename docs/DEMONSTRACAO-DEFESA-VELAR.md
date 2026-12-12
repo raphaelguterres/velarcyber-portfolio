@@ -4,7 +4,7 @@
 
 ## Ver a operação lado a lado
 
-Abra o Escritório ou o Zabbix pelo atalho com túnel SSH. Em outra janela, abra o Microsoft Sentinel para conferir a chegada de SSH e heartbeat da VPS ao piloto educacional. Para mostrar a telemetria de HTTP 429 da Cloudflare, abra a regra dedicada no Grafana Cloud. No Windows, encaixe as janelas lado a lado. [Central de acessos](ACESSOS.md)
+Abra o Escritório ou o Zabbix pelo atalho com túnel SSH. Em outra janela, abra o Microsoft Sentinel para conferir a chegada de SSH e heartbeat da VPS ao piloto educacional. Para mostrar a telemetria de HTTP 429 da Cloudflare, abra a regra dedicada no Grafana Cloud. No Windows, encaixe as janelas lado a lado. Os links dos consoles ficam num mapa de acessos mantido fora do repositório.
 
 ## O que mostrar no LinkedIn
 

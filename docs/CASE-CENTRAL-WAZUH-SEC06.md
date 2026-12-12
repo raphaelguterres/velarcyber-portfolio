@@ -22,6 +22,8 @@ A detecção da VPS da VELAR dependia de um Wazuh Manager rodando no meu PC. Se 
 
 ![Alerta 5710 do agente velar-vps-ssh indexado na central Wazuh do Azure em 12/12/2026](img/sec06-wazuh-alerta-5710-2026-12-12.jpg)
 
+*O hostname do servidor e os IPs da rede privada NetBird foram ocultados no print.*
+
 ## Resultados
 
 | Verificação | Resultado observado |

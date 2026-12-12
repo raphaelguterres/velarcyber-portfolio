@@ -106,7 +106,7 @@ The sections below record the November recovery drills and their original enviro
 
 ## Verified acceptance record — 17 November 2026
 
-- Bucket: private `velarcyber-backup-<servidor>`, S3 endpoint `s3.us-east-005.backblazeb2.com`; restricted standard application key. The key and Restic password are not recorded here.
+- Bucket: private and dedicated to this VPS, reached through the B2 S3 endpoint in the US East region; restricted standard application key. The key and Restic password are not recorded here.
 - Local source: `/var/backups/velar/20261116T062656Z`; remote Restic repository `65b705d1`, snapshot `bb6ad767` (tagged `velar-production,automated`). Manual upload returned `B2_UPLOAD_OK`.
 - `restic check --read-data`: all 14 packs read, no errors. Isolated restore: 11 files/directories, 218.428 MiB, `diff -qr` identical to the local source. Manifest SHA-256, `files.tar.gz`, SQLite `PRAGMA integrity_check`, compressed PostgreSQL dump and isolated PostgreSQL 17 import with `ON_ERROR_STOP=1` passed.
 - Preflight now checks that the latest local backup path has a matching remote snapshot: `remote_upload=latest_snapshot_verified`. Secrets remain outside output.
