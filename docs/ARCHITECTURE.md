@@ -61,7 +61,7 @@ Until the collector was disabled on 11 December, Sentinel evaluated two rules sc
 - Only the website is fronted by Cloudflare. Direct requests to the origin with the official hostname were tested and returned HTTP 403.
 - The official site has valid HTTPS on the origin; authenticated origin pulls and complete Cloudflare configuration review remain pending.
 - SSH is key-based, direct root login is disabled, and a dedicated administrator account is used.
-- The hardened static Nginx runs as UID 101, with a read-only filesystem, dropped capabilities, no privilege escalation and resource limits.
+- The hardened static Nginx runs as UID 101, with a read-only filesystem, dropped capabilities, no privilege escalation and resource limits. Since 12 December it uses the in-house `velar-nginx:1.30.9-patched` image built from [`infra/Dockerfile.nginx-patched`](../infra/Dockerfile.nginx-patched). [Nginx runbook](RUNBOOK-NGINX-PRODUCAO.md)
 - Portal and PostgreSQL remain separate from this repository and aren't directly exposed to public interfaces.
 - Local SOC dashboard is not publicly routed. On 11 December, the Wazuh agent connected to the temporary central over NetBird and a real SSH event was indexed. The rest of the SEC-06 acceptance and 24×7 operation remain open. [Accepted risk](PENDENCIAS-SEGURANCA.md#risco-aceito-do-sec-06)
 
