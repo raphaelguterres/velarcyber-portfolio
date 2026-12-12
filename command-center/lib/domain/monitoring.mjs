@@ -20,12 +20,28 @@ export const METRIC_KEYS = Object.freeze({
   uptime: [{ key: 'system.uptime' }],
 });
 
+// Um passo JavaScript "return 100 - value" no próprio item significa que o Zabbix já entrega
+// a porcentagem em uso. Na VPS, system.cpu.util[,idle,avg1] e vm.memory.size[pavailable] têm esse
+// passo (itens "CPU utilization" e "Memory utilization"); inverter de novo mostraria o ocioso/livre.
+const ALREADY_COMPLEMENTED = /return\s+100\s*-\s*(Number\s*\(\s*value\s*\)|parseFloat\s*\(\s*value\s*\)|value)\s*;?\s*$/;
+
+/**
+ * @param {any} item item bruto do item.get, com `preprocessing` quando pedido
+ * @returns {boolean}
+ */
+export function zabbixAlreadyComplements(item) {
+  return Array.isArray(item?.preprocessing) && item.preprocessing.some((/** @type {any} */ step) =>
+    String(step?.type) === '21' && ALREADY_COMPLEMENTED.test(String(step?.params || '').trim()));
+}
+
 /**
  * @param {import('../integrations/zabbix/normalize.mjs').MetricValue} metric
  * @param {MetricSource} source
+ * @param {any} [item] item bruto, para detectar inversão já feita pelo Zabbix
  */
-function applySource(metric, source) {
-  if (!source.complement || typeof metric.value !== 'number') return { ...metric, derived: source.complement ? 'complement' : null };
+function applySource(metric, source, item) {
+  const complement = !!source.complement && !zabbixAlreadyComplements(item);
+  if (!complement || typeof metric.value !== 'number') return { ...metric, derived: complement ? 'complement' : null };
   return { ...metric, value: Math.min(100, Math.max(0, 100 - metric.value)), derived: 'complement' };
 }
 
@@ -120,6 +136,7 @@ export function createMonitoringService(zabbix, { hostIds, now = Date.now }) {
       hostids: [hostId],
       filter: { key_: keys },
       output: ['itemid', 'key_', 'name', 'lastvalue', 'lastclock', 'units', 'value_type', 'delay', 'state', 'error'],
+      selectPreprocessing: ['type', 'params'],
     }, { ttlMs: 60_000 });
     const byKey = new Map((Array.isArray(call.result) ? call.result : []).map((/** @type {any} */ item) => [item.key_, item]));
     const at = now();
@@ -128,7 +145,7 @@ export function createMonitoringService(zabbix, { hostIds, now = Date.now }) {
     for (const [name, candidates] of Object.entries(METRIC_KEYS)) {
       const source = candidates.find(candidate => byKey.has(candidate.key));
       metrics[name] = source
-        ? applySource(normalizeItem(byKey.get(source.key), at), source)
+        ? applySource(normalizeItem(byKey.get(source.key), at), source, byKey.get(source.key))
         : { key: candidates[0].key, name, value: null, units: '', state: 'not_collected', last_clock: null, age_s: null, item_id: '', error: null, derived: null };
     }
     return { data: { host_id: hostId, metrics }, meta: combineMeta([call.meta], zabbix) };

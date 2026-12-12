@@ -190,6 +190,33 @@ test('CPU ociosa e memória disponível viram "em uso" (100 − valor)', async (
   assert.equal(data.metrics.memory_available.derived, null);
 });
 
+test('não inverte de novo quando o pré-processamento do Zabbix já faz 100 − valor', async () => {
+  const now = Date.now();
+  const clock = String(Math.floor(now / 1000));
+  const jaInvertido = [{ type: '21', params: 'return 100 - Number(value);' }];
+  const stub = {
+    configured: true,
+    status: () => ({ state: 'ok' }),
+    call: async (/** @type {string} */ method, /** @type {any} */ params) => {
+      assert.equal(method, 'item.get');
+      assert.deepEqual(params.selectPreprocessing, ['type', 'params']);
+      return {
+        result: [
+          // Itens reais da VPS em 12/12/2026: nomes "CPU utilization" e "Memory utilization".
+          { itemid: '72019', key_: 'system.cpu.util[,idle,avg1]', name: 'CPU utilization', lastvalue: '12.07', lastclock: clock, units: '%', value_type: '0', delay: '1m', state: '0', preprocessing: jaInvertido },
+          { itemid: '72020', key_: 'vm.memory.size[pavailable]', name: 'Memory utilization', lastvalue: '56.9', lastclock: clock, units: '%', value_type: '0', delay: '1m', state: '0', preprocessing: jaInvertido },
+        ],
+        meta: { source: 'zabbix', fetchedAt: now, cached: false, stale: false },
+      };
+    },
+  };
+  const { data } = await createMonitoringService(stub, { hostIds: ['10821'], now: () => now }).hostMetrics('10821');
+  assert.equal(data.metrics.cpu.value, 12.07);
+  assert.equal(data.metrics.cpu.derived, null);
+  assert.equal(data.metrics.memory_used_pct.value, 56.9);
+  assert.equal(data.metrics.memory_used_pct.derived, null);
+});
+
 test('chave direta tem prioridade sobre a calculada', async () => {
   const now = Date.now();
   const stub = {

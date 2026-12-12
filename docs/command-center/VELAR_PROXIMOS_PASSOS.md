@@ -11,7 +11,7 @@ Ordem recomendada: 1 → 2 → 3 → 4 (Escritório só sai depois que o Command
    - Tipo: **Usuário** (não Admin nem Super admin)
    - Acesso à interface: desmarque tudo
    - Acesso à API: **habilitado**, modo **Permitir lista**, com exatamente estes métodos:
-     `apiinfo.version`, `host.get`, `item.get`, `problem.get`, `trigger.get`
+     `host.get`, `item.get`, `problem.get`, `trigger.get` (o `apiinfo.version` não entra: o Zabbix o atende sem login e recusa o método na lista)
    - Ações: desmarque tudo
 2. **Usuários → Grupos de usuários → Criar**
    - Nome: `velar-command-center`
@@ -25,15 +25,17 @@ Ordem recomendada: 1 → 2 → 3 → 4 (Escritório só sai depois que o Command
    - Defina **data de expiração** (sugestão: 90 dias) e anote a data para renovar
    - Copie o token uma única vez. **Não cole no chat, em issue nem em arquivo do repositório.**
 
+**Atalho para os passos 1 e 2.** Em vez da interface, rode como root na VPS o script [`command-center/deploy/criar-conta-zabbix.py`](../../command-center/deploy/criar-conta-zabbix.py). Ele cria pela API local o grupo de hosts, a função, o grupo de usuários, o usuário e o token com validade de 90 dias. Grava o token direto no arquivo abaixo, sem mostrá-lo, e testa se o token vê só os 2 hosts e se `user.get` é recusado. Use `--renovar` para gerar um token novo.
+
 ## 2. Guardar o token na VPS (você, por SSH)
 
 ```bash
-sudo install -d -m 0750 -o root -g root /etc/velar-command-center
-sudo sh -c 'umask 077; cat > /etc/velar-command-center/zabbix-token'   # cole o token, Enter, Ctrl+D
-sudo chmod 0400 /etc/velar-command-center/zabbix-token
+sudo install -d -m 0750 -o root -g root /etc/velar-command-center /etc/velar-command-center/credentials
+sudo sh -c 'umask 077; cat > /etc/velar-command-center/credentials/zabbix-token'   # cole o token, Enter, Ctrl+D
+sudo chmod 0400 /etc/velar-command-center/credentials/zabbix-token
 ```
 
-A unidade systemd lê o arquivo via `LoadCredential=zabbix-token:/etc/velar-command-center/zabbix-token`. O serviço nunca recebe o token por variável de ambiente.
+A unidade systemd lê o arquivo via `LoadCredential=zabbix-token:/etc/velar-command-center/credentials/zabbix-token`. O serviço nunca recebe o token por variável de ambiente.
 
 ## 3. Instalar o Command Center (exige autorização)
 
