@@ -29,6 +29,8 @@ Current operational references include the [technical changelog](CHANGELOG.md), 
 
 Zabbix and the private Office cover VPS health, services and backup freshness. UptimeRobot checks the public site from outside the VPS. On 9 December, continuous delivery of sanitized SSH events and five-minute heartbeats from the VELAR VPS was verified in the Azure for Students Sentinel pilot. Two scheduled rules cover a burst of three distinct SSH failures in five minutes and more than 15 minutes without a valid heartbeat. Both alerts fired in synthetic homologation, and the KQL checks returned zero matches after simulated recovery. The Grafana Cloud rule for Cloudflare `429` has a separate transition plan. [Sentinel deployment and alert evidence](docs/RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Form telemetry proposal](docs/DECISAO-TELEMETRIA-GRAFANA.md)
 
+**Case study · Wazuh central outside the operator's PC (SEC-06).** A temporary Wazuh central on Azure, with no public IP and reachable only through NetBird, indexed a controlled SSH login attempt with a non-existent user on the VPS as rule 5710 in about 2 seconds. [Estudo de caso com evidência](docs/CASE-CENTRAL-WAZUH-SEC06.md)
+
 ## Segurança gerenciada para sites de clientes
 
 A arquitetura da VELAR é a referência para sites hospedados pela VELAR ou na VPS do cliente. O piloto educacional do Microsoft Sentinel recebe logs SSH sanitizados da própria VPS da VELAR. A expansão comercial e o isolamento por cliente têm critérios de aceite próprios. [Padrão de operação e etapas de produção](docs/ROADMAP-HISTORICO.md#operação-de-segurança-para-sites-de-clientes)
