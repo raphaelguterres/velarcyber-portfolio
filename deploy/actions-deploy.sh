@@ -33,29 +33,28 @@ ssh_options=(
   -o LogLevel=ERROR
 )
 # Keep the existing pinned SSH host identity while switching to the NetBird
-# address. Require the overlay interface so an unavailable VPN fails closed.
-target="$VELAR_DEPLOY_HOST"
-if [[ -n "${VELAR_DEPLOY_PRIVATE_HOST:-}" ]]; then
-  private_host="$VELAR_DEPLOY_PRIVATE_HOST"
-  if ! [[ "$private_host" =~ ^100\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] ||
-     ! (( 10#${BASH_REMATCH[1]} >= 64 && 10#${BASH_REMATCH[1]} <= 127 &&
-          10#${BASH_REMATCH[2]} <= 255 && 10#${BASH_REMATCH[3]} <= 255 )); then
-    echo "Expected a NetBird IPv4 address in 100.64.0.0/10" >&2
-    exit 2
-  fi
-  route="$(ip -o -4 route get "$private_host")"
-  [[ " $route " == *" dev wt0 "* ]] || {
-    echo "The VPS is not reachable through the NetBird interface" >&2
-    exit 2
-  }
-  host_key_alias="$VELAR_DEPLOY_HOST"
-  if (( 10#$port != 22 )); then
-    host_key_alias="[$host_key_alias]:$port"
-  fi
-  ssh_options+=(-o "HostKeyAlias=$host_key_alias" -o BindInterface=wt0)
-  target="$private_host"
-  port=22
+# address. The private transport is mandatory: an absent variable or an
+# unavailable VPN stops the operation instead of falling back to the public host.
+: "${VELAR_DEPLOY_PRIVATE_HOST:?Environment variable missing: VELAR_DEPLOY_PRIVATE_HOST (NetBird transport is required)}"
+private_host="$VELAR_DEPLOY_PRIVATE_HOST"
+if ! [[ "$private_host" =~ ^100\.([0-9]{1,3})\.([0-9]{1,3})\.([0-9]{1,3})$ ]] ||
+   ! (( 10#${BASH_REMATCH[1]} >= 64 && 10#${BASH_REMATCH[1]} <= 127 &&
+        10#${BASH_REMATCH[2]} <= 255 && 10#${BASH_REMATCH[3]} <= 255 )); then
+  echo "Expected a NetBird IPv4 address in 100.64.0.0/10" >&2
+  exit 2
 fi
+route="$(ip -o -4 route get "$private_host")"
+[[ " $route " == *" dev wt0 "* ]] || {
+  echo "The VPS is not reachable through the NetBird interface" >&2
+  exit 2
+}
+host_key_alias="$VELAR_DEPLOY_HOST"
+if (( 10#$port != 22 )); then
+  host_key_alias="[$host_key_alias]:$port"
+fi
+ssh_options+=(-o "HostKeyAlias=$host_key_alias" -o BindInterface=wt0)
+target="$private_host"
+port=22
 remote="${VELAR_DEPLOY_USER}@${target}"
 
 if [[ "$operation" == "transport-check" ]]; then
