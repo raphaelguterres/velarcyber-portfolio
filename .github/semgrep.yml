@@ -8,6 +8,19 @@ rules:
       - pattern: new Function(...)
       - pattern: Function(...)
 
+  - id: velar-js-unsafe-dom
+    languages: [javascript]
+    severity: ERROR
+    message: Monte o DOM com textContent ou createElement; HTML dinâmico abre espaço para XSS.
+    paths:
+      include:
+        - command-center/**
+    pattern-either:
+      - pattern: $EL.innerHTML = $X
+      - pattern: $EL.outerHTML = $X
+      - pattern: $EL.insertAdjacentHTML(...)
+      - pattern: document.write(...)
+
   - id: velar-python-dynamic-code
     languages: [python]
     severity: ERROR

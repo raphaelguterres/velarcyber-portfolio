@@ -1,6 +1,17 @@
 # VELAR Command Center — Roadmap de implementação
 
-**Data:** 12/12/2026. Nenhuma fase iniciada. Cada fase começa somente após autorização.
+**Data:** 12/12/2026. Cada fase que altera a VPS começa somente após autorização.
+
+## Estado em 12/12/2026 (branch `feat/command-center`)
+
+| Fase | Estado |
+| --- | --- |
+| 1 — Foundation | **Implementada localmente** em `command-center/`: servidor, segurança HTTP, login scrypt, sessões, papéis, auditoria, layout, design system, 8 módulos (4 com dados, 4 em estado "não conectado"), `/healthz` e `/readyz`. TOTP ficou para a Fase 6. |
+| 2 — Zabbix Integration | **Cliente implementado e testado contra Zabbix simulado** (lista de métodos, cache, single-flight, retry, breaker, limite de bytes, normalização). Falta: conta de serviço, token e confirmação das chaves reais na VPS. |
+| 3 — Infrastructure | Parcial: overview, hosts, métricas atuais e alertas já consomem a API. Faltam séries históricas, Docker detalhado e systemd. |
+| 4 a 6 | Não iniciadas. |
+
+Testes: 50 (`node --test "tests/**/*.test.mjs"` em `command-center/`), mais o job `command-center-tests` no `devsecops.yml`. Nada foi implantado.
 
 ## 0. Arquitetura escolhida
 

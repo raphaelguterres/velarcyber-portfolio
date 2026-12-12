@@ -62,7 +62,7 @@ jobs:
           "$RUNNER_TEMP/semgrep/bin/pip" install --disable-pip-version-check 'semgrep==1.185.0'
           "$RUNNER_TEMP/semgrep/bin/semgrep" scan --config .github/semgrep.yml \
             --metrics off --disable-version-check --disable-nosem --strict --error \
-            --exclude 'site/assets/vendor/**' site deploy
+            --exclude 'site/assets/vendor/**' site deploy command-center escritorio
 
   build-sprint01-images:
     name: Build Sprint 01 images
@@ -200,10 +200,29 @@ jobs:
           python3 -B -m unittest discover -s deploy -p 'test_*.py'
           bash infra/test-sprint01.sh --no-build
 
+  command-center-tests:
+    name: Command Center and Office tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - name: Syntax, zero runtime dependencies and tests
+        run: |
+          set -euo pipefail
+          find command-center escritorio -name '*.mjs' -print0 | xargs -0 -n1 node --check
+          node -e 'const p=require("./command-center/package.json"); if (p.dependencies && Object.keys(p.dependencies).length) { console.error("Runtime dependencies are not allowed"); process.exit(1); }'
+          (cd command-center && node --test "tests/**/*.test.mjs")
+          node --test escritorio/tests/*.test.mjs
+
   gate:
     name: VELAR DevSecOps gate
     if: ${{ always() }}
-    needs: [secret-scan, static-analysis, image-scan, configuration-tests]
+    needs: [secret-scan, static-analysis, image-scan, configuration-tests, command-center-tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -213,7 +232,8 @@ jobs:
           SAST: ${{ needs.static-analysis.result }}
           IMAGES: ${{ needs.image-scan.result }}
           TESTS: ${{ needs.configuration-tests.result }}
+          COMMAND_CENTER: ${{ needs.command-center-tests.result }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks=%s Semgrep=%s Trivy=%s configuration-tests=%s\n' "$SECRETS" "$SAST" "$IMAGES" "$TESTS"
-          [[ "$SECRETS" == success && "$SAST" == success && "$IMAGES" == success && "$TESTS" == success ]]
+          printf 'Gitleaks=%s Semgrep=%s Trivy=%s configuration-tests=%s command-center=%s\n' "$SECRETS" "$SAST" "$IMAGES" "$TESTS" "$COMMAND_CENTER"
+          [[ "$SECRETS" == success && "$SAST" == success && "$IMAGES" == success && "$TESTS" == success && "$COMMAND_CENTER" == success ]]
