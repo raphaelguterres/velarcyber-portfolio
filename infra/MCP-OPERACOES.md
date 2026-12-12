@@ -15,12 +15,14 @@ Na raiz do projeto, com Python 3.11 ou superior:
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r .\infra\requirements-mcp-operacoes.txt
+.\.venv\Scripts\python.exe -m pip install --require-hashes -r .\infra\requirements-mcp-operacoes.lock.txt
 $pythonVelarMcp = (Resolve-Path .\.venv\Scripts\python.exe).Path
 $servidorVelarMcp = (Resolve-Path .\infra\velar_operacoes_mcp.py).Path
 codex mcp add velar-operacoes -- $pythonVelarMcp $servidorVelarMcp
 codex mcp get velar-operacoes
 ```
+
+O arquivo `requirements-mcp-operacoes.lock.txt` fixa a versão exata e o hash de cada pacote, inclusive das dependências indiretas. Com `--require-hashes`, o pip recusa qualquer arquivo diferente do registrado. Para atualizar, edite os intervalos em `requirements-mcp-operacoes.txt` e gere o lockfile de novo com o comando anotado no topo dele.
 
 Em uma sessão que carregue a configuração, peça **“Verifique o site da VELAR e liste as pendências do roadmap.”**
 
