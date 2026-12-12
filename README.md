@@ -12,6 +12,7 @@ Projeto individual de **Raphael Guterres**. O site institucional [velarcyber.com
 | Continuidade | Partida automática do Zabbix pelo systemd, na ordem banco → servidor → painel | Monitoramento de volta 77 s após o reinício da VPS · [estudo de caso](docs/CASE-CONTINUIDADE-ZABBIX.md) |
 | Hardening de container | Nginx com usuário sem privilégio, disco somente leitura, `cap-drop ALL` e limites de memória e CPU; imagem fixada por digest | Troca em produção com candidato testado e reversão pronta; primeiro HTTP 200 em cerca de 0,6 s · [runbook](docs/RUNBOOK-NGINX-PRODUCAO.md) |
 | Backup e recuperação | Restic criptografado para o Backblaze B2 | Snapshot restaurado numa máquina isolada, com os seis hashes SHA-256 e os testes de banco, portal e site aprovados · [backup](docs/BACKUP-B2.md) |
+| Publicação segura | Cópia pública gerada por script que reescreve o histórico, remove dados internos e confere cada commit antes do envio | 233 commits publicados sem nenhum padrão proibido em nenhuma versão; sincronização sempre em fast-forward · [estudo de caso](docs/CASE-PUBLICACAO-PORTFOLIO.md) |
 | Cadeia de suprimentos | Semgrep, Gitleaks e Trivy antes do merge; o gate confere os pacotes de cada imagem pelos pins do Dockerfile | Versão antiga do Nginx proposta pelo Dependabot barrada no CI por musl, pcre2 e zlib vulneráveis · [runbook](docs/RUNBOOK-NGINX-PRODUCAO.md#estado-atual) |
 | Acesso administrativo | SSH só por chave e só pela rede privada NetBird; nftables e Fail2ban na borda do host | [Arquitetura e fronteiras de rede](docs/ARCHITECTURE.md) |
 
@@ -33,7 +34,7 @@ Das dez pendências de segurança do projeto, seis estão concluídas. A central
 - [Operação, monitoramento e rollback](docs/OPERATIONS.md), [recuperação externa com Restic e B2](docs/BACKUP-B2.md) e [aceite da recuperação do Zabbix](infra/MCP-ZABBIX-RECOVERY.md).
 - [Pendências e evidências do Escritório](docs/REVISAO-PENDENCIAS-ESCRITORIO.md), [validação do formulário em homologação](docs/M2-FLUXO-FORMULARIO-AVALIACAO.md) e [revisão técnica do laboratório AWS](docs/M4-REVISAO-TECNICA.md).
 
-- Estudos de caso: [central Wazuh fora do PC (SEC-06)](docs/CASE-CENTRAL-WAZUH-SEC06.md) e [recuperação automática do Zabbix](docs/CASE-CONTINUIDADE-ZABBIX.md).
+- Estudos de caso: [central Wazuh fora do PC (SEC-06)](docs/CASE-CENTRAL-WAZUH-SEC06.md), [recuperação automática do Zabbix](docs/CASE-CONTINUIDADE-ZABBIX.md) e [publicação do repositório sem vazar a operação](docs/CASE-PUBLICACAO-PORTFOLIO.md).
 - Revisões de segurança: [diferencial do PR #32](docs/revisoes/REVISAO-DIFERENCIAL-PR32.md), [sharp-edges do PR #32](docs/revisoes/SHARP-EDGES-PR32.md) e [cadeia de suprimentos do MCP](docs/revisoes/SUPPLY-CHAIN-MCP-OPERACOES-2026-12-11.md). Ferramentas usadas: [mapa das skills do Claude Code](docs/MAPA-SKILLS-CLAUDE-CODE.md).
 
 **Not included:** the client portal source, PostgreSQL/SQLite databases, API tokens, passwords, SSH keys, configuration secrets, raw SOC logs, backups or customer data. The portal lives in a separate private repository.
