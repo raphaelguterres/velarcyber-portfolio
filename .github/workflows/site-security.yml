@@ -20,6 +20,8 @@ jobs:
           test -s site/style.css
           test -s site/v7-form.js
           test -s docs/SECURITY.md
+      - name: Test the contact form confirmation
+        run: node --test tests/*.test.mjs
       - name: Reject accidental secrets and data files
         run: |
           python3 - <<'PY'
