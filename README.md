@@ -1,8 +1,29 @@
-# VELAR CYBER — Institutional Website
+# VELAR Cyber · segurança e operação de uma VPS em produção
 
-**Documentation reviewed 11 December 2026.** The architecture covers the production VPS, its external dependencies, live detection with Wazuh and the Sentinel lab.
+Projeto individual de **Raphael Guterres**. O site institucional [velarcyber.com](https://velarcyber.com) roda numa VPS própria, e este repositório reúne o código, a infraestrutura e a documentação da defesa dessa VPS. Cada controle tem evidência datada: o que foi feito, como foi testado e o que o teste mostrou.
 
-**Private production source and defensive engineering documentation** for [velarcyber.com](https://velarcyber.com).
+> **Repositório público.** O [velarcyber-portfolio](https://github.com/raphaelguterres/velarcyber-portfolio) é uma cópia do repositório privado de operação. Antes de publicar, o [script de publicação](scripts/publicar_portfolio.py) reescreve o histórico para tirar dados internos (endereços privados, nomes de servidor, mapa de acessos e inventário da VPS) e confere cada commit. Bancos, backups e dados de clientes não fazem parte do repositório, e o Gitleaks não encontrou segredos no histórico.
+
+## O que este projeto demonstra
+
+| Área | O que foi feito | Resultado medido |
+|---|---|---|
+| Detecção | Central Wazuh no Azure sem IP público, acessível só pela rede privada NetBird | Tentativa de SSH com usuário inexistente indexada como regra 5710 em cerca de 1,7 s · [estudo de caso](docs/CASE-CENTRAL-WAZUH-SEC06.md) |
+| Continuidade | Partida automática do Zabbix pelo systemd, na ordem banco → servidor → painel | Monitoramento de volta 77 s após o reinício da VPS · [estudo de caso](docs/CASE-CONTINUIDADE-ZABBIX.md) |
+| Hardening de container | Nginx com usuário sem privilégio, disco somente leitura, `cap-drop ALL` e limites de memória e CPU; imagem fixada por digest | Troca em produção com candidato testado e reversão pronta; primeiro HTTP 200 em cerca de 0,6 s · [runbook](docs/RUNBOOK-NGINX-PRODUCAO.md) |
+| Backup e recuperação | Restic criptografado para o Backblaze B2 | Snapshot restaurado numa máquina isolada, com os seis hashes SHA-256 e os testes de banco, portal e site aprovados · [backup](docs/BACKUP-B2.md) |
+| Cadeia de suprimentos | Semgrep, Gitleaks e Trivy antes do merge; o gate confere os pacotes de cada imagem pelos pins do Dockerfile | Versão antiga do Nginx proposta pelo Dependabot barrada no CI por musl, pcre2 e zlib vulneráveis · [runbook](docs/RUNBOOK-NGINX-PRODUCAO.md#estado-atual) |
+| Acesso administrativo | SSH só por chave e só pela rede privada NetBird; nftables e Fail2ban na borda do host | [Arquitetura e fronteiras de rede](docs/ARCHITECTURE.md) |
+
+## Estado atual e limitações
+
+Das dez pendências de segurança do projeto, seis estão concluídas. A central Wazuh ainda está em aceite numa VM temporária, a recuperação completa ainda não tem RTO e RPO definidos, e a proteção de branch no repositório privado depende de um plano pago do GitHub. Cada uma tem o motivo e o próximo passo no [painel de pendências](docs/PENDENCIAS-SEGURANCA.md).
+
+**Por onde começar:** o [estudo de caso do Wazuh](docs/CASE-CENTRAL-WAZUH-SEC06.md), a [arquitetura](docs/ARCHITECTURE.md) e o [runbook do Nginx](docs/RUNBOOK-NGINX-PRODUCAO.md).
+
+---
+
+**Documentation reviewed 12 December 2026.** The architecture covers the production VPS, its external dependencies, live detection with Wazuh and the Sentinel lab.
 
 ## Repository scope
 - `site/` — current institutional website (HTML, CSS, JavaScript, SVG and versioned third-party frontend assets).
