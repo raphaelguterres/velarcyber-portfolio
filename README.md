@@ -6,7 +6,6 @@
 
 ## Repository scope
 - `site/` — current institutional website (HTML, CSS, JavaScript, SVG and versioned third-party frontend assets).
-- [Central de acessos da VELAR](docs/ACESSOS.md), com links dos consoles e o atalho privado do Zabbix e do Escritório.
 - [Arquitetura e fronteiras de rede](docs/ARCHITECTURE.md) e [controles de segurança](docs/SECURITY.md).
 - [Roadmap histórico da VELAR](docs/ROADMAP-HISTORICO.md), da linha de base de produção à ingestão no Sentinel.
 - [Roadmap em português](docs/ROADMAP-PTBR.md) e [roadmap técnico do Escritório e do MCP](docs/ROADMAP.md).
