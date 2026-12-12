@@ -26,7 +26,9 @@ atualização em produção estão no [caso VELAR-SEC-001](VELAR-SEC-001.md).
 ### Build de homologação
 
 `infra/Dockerfile.caddy-patched` fixa os digests das imagens de build e
-runtime do Caddy e recompila o binário com `golang.org/x/net` v0.62.0.
+runtime do Caddy e recompila o binário com `golang.org/x/net` v0.62.0 e
+`github.com/klauspost/compress` v1.20.2 (CVE-2026-116591, negação de serviço
+por entrada zstd forjada, reportada pelo Trivy em 11/12/2026).
 As imagens do Compose seguem fixadas pelos digests que o gate inspeciona.
 Para reproduzir o ensaio em Linux com Docker e Trivy v0.76.2:
 
