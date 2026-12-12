@@ -67,6 +67,7 @@
               <li><span>NetBird</span><small>acesso administrativo e deploy</small></li>
               <li><span>Zabbix e Wazuh</span><small>observam o servidor</small></li>
               <li><span>Backblaze B2</span><small>cópia externa diária</small></li>
+              <li><span>Command Center</span><small>painel privado de operações</small></li>
             </ul>
           </div>
         </div>
@@ -115,10 +116,10 @@
             <p class="pv-num">04</p>
             <div class="pv-layer__body">
               <h3>Monitoramento</h3>
-              <p>O Zabbix acompanha CPU, memória, disco, serviços, contêineres e a idade dos backups, e avisa pelo ntfy. O UptimeRobot verifica o site de fora do servidor, a cada cinco minutos.</p>
+              <p>O Zabbix acompanha CPU, memória, disco, serviços, contêineres e a idade dos backups, e avisa pelo ntfy. O UptimeRobot verifica o site de fora do servidor, a cada cinco minutos. O VELAR Command Center reúne tudo numa tela privada, aberta só por túnel.</p>
             </div>
             <div class="pv-proof">
-              <p><strong>Evidência.</strong> Reboot autorizado em 05/12: leitura nova 77 s após a partida. Pares de problema e recuperação de HTTPS e backup registrados no ntfy. Queda e volta do site confirmadas por e-mail.</p>
+              <p><strong>Evidência.</strong> Reboot autorizado em 05/12: leitura nova 77 s após a partida. Pares de problema e recuperação de HTTPS e backup registrados no ntfy. Queda e volta do site confirmadas por e-mail. Command Center em produção desde 12/12, lendo o Zabbix com um token só de leitura e com validade. Dado que falta aparece como ausente, nunca como zero.</p>
             </div>
           </li>
           <li>
@@ -128,7 +129,7 @@
               <p>O agente Wazuh envia os eventos do servidor para uma central sem IP público, acessível só pela rede privada. Em paralelo, um piloto no Microsoft Sentinel recebe logs de SSH sanitizados.</p>
             </div>
             <div class="pv-proof">
-              <p><strong>Evidência.</strong> Login com usuário inexistente virou alerta indexado em cerca de 2 s (12/12). No Sentinel, as regras de rajada de falhas SSH e de ausência de heartbeat dispararam em teste e voltaram a zero após a recuperação (09/12).</p>
+              <p><strong>Evidência.</strong> Login com usuário inexistente virou alerta indexado em cerca de 2 s. Com o agente parado de propósito, o aviso chegou ao celular em 42 s (11/12). Três quedas curtas do túnel foram rastreadas até a causa, e o alerta passou a tolerar 3 minutos para não gerar alarme falso (12/12). No Sentinel, as regras de rajada de falhas SSH e de ausência de heartbeat dispararam em teste e voltaram a zero após a recuperação (09/12).</p>
             </div>
           </li>
           <li>
@@ -138,7 +139,7 @@
               <p>Backup local diário e cópia externa criptografada no Backblaze B2 com Restic. Backup que nunca foi restaurado não conta: a recuperação é testada em ambiente isolado.</p>
             </div>
             <div class="pv-proof">
-              <p><strong>Evidência.</strong> Restore do B2 em Ubuntu isolado com seis verificações SHA-256 e testes de PostgreSQL, SQLite, portal, site e API (23/11). Restore do banco do Zabbix com 230 tabelas (25/11). Ensaio de Object Lock com recuperação por versão (02/12).</p>
+              <p><strong>Evidência.</strong> Restore do B2 em Ubuntu isolado com seis verificações SHA-256 e testes de PostgreSQL, SQLite, portal, site e API (23/11). Restore do banco do Zabbix com 230 tabelas (25/11). Ensaio de Object Lock com recuperação por versão (02/12). Verificação semanal de integridade do repositório no B2, com alerta no Zabbix se falhar ou atrasar: a primeira execução conferiu 22 snapshots sem erro (12/12).</p>
             </div>
           </li>
           <li>
@@ -162,11 +163,9 @@
           <p class="pv-open__lead">Um relatório que só mostra o que deu certo não ajuda ninguém a decidir. Estes pontos estão registrados e têm critério de aceite.</p>
         </div>
         <ul class="pv-open__list" role="list">
-          <li><strong>Verificação periódica do B2.</strong> O upload e a retenção rodam todos os dias. A checagem agendada de integridade do repositório ainda não existe.</li>
-          <li><strong>Operação 24×7 da detecção.</strong> A central Wazuh atual é temporária. Faltam 24 horas de operação contínua e a recriação a partir do backup.</li>
+                    <li><strong>Operação 24×7 da detecção.</strong> A central Wazuh atual é temporária. A janela de 24 horas de operação contínua começou em 12/12. Falta recriar a central a partir do backup e escolher onde fica a central definitiva.</li>
           <li><strong>Autenticação da origem.</strong> A validação por certificado entre Cloudflare e servidor (mTLS) ainda não foi homologada.</li>
-          <li><strong>Painel de operações.</strong> O VELAR Command Center, que reúne monitoramento, detecção e backup numa tela, está em instalação.</li>
-        </ul>
+                  </ul>
       </div>
     </section>
 
