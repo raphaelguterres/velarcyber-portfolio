@@ -64,7 +64,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         self.addCleanup(scratch.cleanup)
         self.path = Path(scratch.name)
         self.key = self.path / "key"
-        self.key.write_bytes(b"42" * 32 + b"\n")
+        self.key.write_bytes(bytes(range(32)).hex().encode() + b"\n")
 
     def origin(self, *records, key=None):
         return run_cli(
@@ -82,7 +82,7 @@ class SentinelEventIdPipelineTests(unittest.TestCase):
         same_time = journal_record(100, "s=fixture;i=two")
         other_host = first | {"_MACHINE_ID": "abcdef1234567890abcdef1234567890"}
         other_key = self.path / "other-key"
-        other_key.write_bytes(b"43" * 32)
+        other_key.write_bytes(bytes(range(32, 64)).hex().encode())
 
         first_run = self.sanitized(first, same_time, other_host)
         second_run = self.sanitized(first)

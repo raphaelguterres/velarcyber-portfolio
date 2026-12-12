@@ -373,6 +373,8 @@ def collect_file(db, machine, key, now, metrics, source):
     inode, offset = saved if saved else (None, 0)
     result = read_new_lines(source.path, inode, offset, MAX_FILE_SCAN)
     if result is None:
+        # A moved or never-created log would silently stop that detection source.
+        metrics["source_missing"] = 1
         return
     if result.status == "initialized":
         metrics["initialized"] = 1
@@ -569,7 +571,7 @@ def new_metrics():
     return dict.fromkeys(("initialized", "dry_run", "cursor_reset", "scan_limited", "read", "queued",
                           "dropped", "uncertain", "pending", "sent", "attempts", "http_status",
                           "quota_limited", "retry_pending", "http_capped", "file_rotated",
-                          "source_error", "error"), 0)
+                          "source_error", "source_missing", "error"), 0)
 
 
 def main():
@@ -616,7 +618,7 @@ def main():
         metrics["error"] = 1
     print(json.dumps(metrics, separators=(",", ":")))
     return int(bool(metrics["error"] or metrics["uncertain"] or metrics["cursor_reset"]
-                    or metrics["source_error"] or (metrics["attempts"] and not metrics["sent"])))
+                    or metrics["source_error"] or metrics["source_missing"] or (metrics["attempts"] and not metrics["sent"])))
 
 
 if __name__ == "__main__":

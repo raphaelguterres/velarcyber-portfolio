@@ -49,3 +49,16 @@ foreach ($tamanho in $tamanhos) {
     }
     $saida | Select-String 'Code: SkuNotAvailable|QuotaExceeded' | Select-Object -First 1
 }
+
+# A rede privada depende de o az receber '""' como vazio. Isso vale no PowerShell 5.1, mas a
+# passagem de argumentos mudou no PowerShell 7.3+, e um argumento perdido faz o az criar IP
+# publico e um NSG com a porta 22 aberta. Por isso o resultado e conferido, nao presumido.
+$ipPublico = (& $az vm show -d -g $rg -n $vm --query publicIps -o tsv) -join ''
+$nsgDaNic  = (& $az network nic list -g $rg --query "[?virtualMachine && ends_with(virtualMachine.id, '/$vm')].networkSecurityGroup.id" -o tsv) -join ''
+$entradas  = (& $az network nsg rule list -g $rg --nsg-name nsg-velar-wazuh-sec06 --query "length([?direction=='Inbound' && access=='Allow'])" -o tsv) -join ''
+if ($ipPublico.Trim() -or $nsgDaNic.Trim() -or $entradas.Trim() -ne '0') {
+    throw ("A central NAO ficou privada (IP publico: '$ipPublico'; NSG na NIC: '$nsgDaNic'; " +
+           "regras de entrada liberadas: '$entradas'). Apague a VM e o IP publico antes de seguir: " +
+           "az vm delete -g $rg -n $vm --yes")
+}
+Write-Output 'Conferido: sem IP publico, sem NSG na NIC e sem regra de entrada liberada.'

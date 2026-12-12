@@ -38,7 +38,11 @@ def read_key(path):
         raise ValueError("could not read the EventId key file") from None
     if not KEY_HEX.fullmatch(content):
         raise ValueError("EventId key file must contain 32 bytes encoded as hexadecimal")
-    return bytes.fromhex(content.decode("ascii"))
+    key = bytes.fromhex(content.decode("ascii"))
+    if len(set(key)) == 1:
+        # Placeholders such as 00…00 make the opaque EventIds predictable.
+        raise ValueError("EventId key looks like a placeholder; generate it with `openssl rand -hex 32`")
+    return key
 
 
 def sanitize_record(record, environment, key):

@@ -102,6 +102,21 @@ class SudoClassificationTests(unittest.TestCase):
         self.assertEqual(command[-1], "--lines=1")
 
 
+class EventIdKeyTests(unittest.TestCase):
+    def test_key_with_a_single_repeated_byte_is_rejected(self):
+        from sanitize_ssh_journal import read_key
+
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory, "key")
+            for weak in ("00" * 32, "42" * 32, "ff" * 32):
+                with self.subTest(key=weak[:4]):
+                    path.write_text(weak + "\n", encoding="ascii")
+                    with self.assertRaises(ValueError):
+                        read_key(path)
+            path.write_text(bytes(range(32)).hex() + "\n", encoding="ascii")
+            self.assertEqual(read_key(path), bytes(range(32)))
+
+
 class LineParserTests(unittest.TestCase):
     def test_caddy_keeps_only_error_classes(self):
         self.assertIsNone(vps_sources.parse_caddy(caddy(200)))
@@ -269,6 +284,16 @@ class FileCollectionTests(unittest.TestCase):
             target.write(caddy(500, ts=now))
         collector.collect_files(self.db, self.machine, self.key, now, self.metrics, (broken, *self.sources))
         self.assertEqual(self.metrics["source_error"], 1)
+        self.assertEqual([event["Event"] for event in self.outbox()], ["http_5xx"])
+
+    def test_missing_source_is_reported_without_stopping_others(self):
+        now = int(time.time())
+        self.collect(now)
+        missing = vps_sources.FileSource("fail2ban-moved", self.dir / "absent.log", vps_sources.parse_fail2ban)
+        with self.access.open("ab") as target:
+            target.write(caddy(500, ts=now))
+        collector.collect_files(self.db, self.machine, self.key, now, self.metrics, (missing, *self.sources))
+        self.assertEqual(self.metrics["source_missing"], 1)
         self.assertEqual([event["Event"] for event in self.outbox()], ["http_5xx"])
 
     def test_old_lines_after_rotation_are_dropped_by_age(self):
