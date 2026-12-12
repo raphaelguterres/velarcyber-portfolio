@@ -118,7 +118,9 @@ def main():
                 raise RuntimeError(
                     f"A porta local {LOCAL_PORT} já está em uso. Se for o Escritório local "
                     "ou outro túnel, encerre-o pelo terminal em que foi iniciado e tente novamente. "
-                    "Para manter os dois acessos, consulte a alternativa IPv6 em escritorio/README.md."
+                    "Para manter os dois acessos, use a alternativa IPv6: "
+                    "ssh -N -L '[::1]:8781:127.0.0.1:8781' <operador>@<host-privado> "
+                    "e acesse http://localhost:8781/."
                 )
         if args.paineis:
             with socket.socket() as port:

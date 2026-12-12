@@ -238,10 +238,27 @@ jobs:
           node -e 'const p=require("./command-center/package.json"); if (p.dependencies && Object.keys(p.dependencies).length) { console.error("Runtime dependencies are not allowed"); process.exit(1); }'
           (cd command-center && node --test "tests/**/*.test.mjs")
 
+  python-tool-tests:
+    name: Recovery drill and office launcher tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Syntax and unit tests (no network, Docker or credentials)
+        run: |
+          set -euo pipefail
+          python3 -B -m py_compile infra/recovery-drill/ensaio.py scripts/recovery/*.py escritorio/abrir_escritorio.py
+          sh -n infra/recovery-drill/ensaio.sh
+          sh -n infra/recovery-drill/preparar-vm.sh
+          python3 -B infra/recovery-drill/test_ensaio.py -v
+          python3 -B -m unittest -v escritorio/tests/test_abrir_escritorio.py
+
   gate:
     name: VELAR DevSecOps gate
     if: ${{ always() }}
-    needs: [secret-scan, static-analysis, image-scan, configuration-tests, command-center-tests]
+    needs: [secret-scan, static-analysis, image-scan, configuration-tests, command-center-tests, python-tool-tests]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -252,7 +269,8 @@ jobs:
           IMAGES: ${{ needs.image-scan.result }}
           TESTS: ${{ needs.configuration-tests.result }}
           COMMAND_CENTER: ${{ needs.command-center-tests.result }}
+          PYTHON_TOOLS: ${{ needs.python-tool-tests.result }}
         run: |
           set -euo pipefail
-          printf 'Gitleaks=%s Semgrep=%s Trivy=%s configuration-tests=%s command-center=%s\n' "$SECRETS" "$SAST" "$IMAGES" "$TESTS" "$COMMAND_CENTER"
-          [[ "$SECRETS" == success && "$SAST" == success && "$IMAGES" == success && "$TESTS" == success && "$COMMAND_CENTER" == success ]]
+          printf 'Gitleaks=%s Semgrep=%s Trivy=%s configuration-tests=%s command-center=%s python-tools=%s\n' "$SECRETS" "$SAST" "$IMAGES" "$TESTS" "$COMMAND_CENTER" "$PYTHON_TOOLS"
+          [[ "$SECRETS" == success && "$SAST" == success && "$IMAGES" == success && "$TESTS" == success && "$COMMAND_CENTER" == success && "$PYTHON_TOOLS" == success ]]
