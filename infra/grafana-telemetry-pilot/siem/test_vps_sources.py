@@ -52,6 +52,7 @@ class SudoClassificationTests(unittest.TestCase):
         record = {
             "__CURSOR": "s=abc;i=1", "__REALTIME_TIMESTAMP": "1765400000000000",
             "_SYSTEMD_UNIT": "session-12.scope", "_MACHINE_ID": "1" * 32, "SYSLOG_IDENTIFIER": "sudo",
+            "_UID": "0", "_COMM": "sudo",
             "MESSAGE": "private-user : TTY=pts/0 ; PWD=/ ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow",
         }
         row = collector.sanitize_record(record, "vps-pilot", bytes(32))
@@ -60,6 +61,26 @@ class SudoClassificationTests(unittest.TestCase):
         encoded = json.dumps(row).encode()
         for marker in SECRET_MARKERS:
             self.assertNotIn(marker, encoded)
+
+    def test_sudo_identifier_written_by_another_process_is_ignored(self):
+        # Any local user can run `logger -t sudo ...`; only journald's trusted fields prove the sender.
+        base = {
+            "__CURSOR": "s=abc;i=3", "__REALTIME_TIMESTAMP": "1765400000000000",
+            "_SYSTEMD_UNIT": "session-12.scope", "_MACHINE_ID": "1" * 32, "SYSLOG_IDENTIFIER": "sudo",
+            "MESSAGE": "pam_unix(sudo:auth): authentication failure; logname=x uid=1000 euid=0 tty=/dev/pts/0 "
+                       "ruser=x rhost=  user=x",
+        }
+        forged = (
+            {"_UID": "1000", "_COMM": "logger"},
+            {"_UID": "1000", "_COMM": "sudo"},
+            {"_UID": "0", "_COMM": "logger"},
+            {},
+        )
+        for trusted in forged:
+            with self.subTest(trusted=trusted):
+                self.assertIsNone(collector.sanitize_record({**base, **trusted}, "vps-pilot", bytes(32)))
+        genuine = collector.sanitize_record({**base, "_UID": "0", "_COMM": "sudo"}, "vps-pilot", bytes(32))
+        self.assertEqual(genuine["Event"], "sudo_auth_failure")
 
     def test_sudo_identifier_from_ssh_unit_still_requires_ssh_format(self):
         record = {
@@ -71,8 +92,9 @@ class SudoClassificationTests(unittest.TestCase):
 
     def test_journal_query_adds_sudo_as_an_alternative_match(self):
         command = collector.journal_command(["--lines=1"])
-        self.assertIn("SYSLOG_IDENTIFIER", command[command.index("--output-fields=MESSAGE,_SYSTEMD_UNIT,"
-                                                                 "_MACHINE_ID,SYSLOG_IDENTIFIER")])
+        fields = next(item for item in command if item.startswith("--output-fields="))
+        self.assertEqual(set(fields.split("=", 1)[1].split(",")),
+                         {"MESSAGE", "_SYSTEMD_UNIT", "_MACHINE_ID", "SYSLOG_IDENTIFIER", "_UID", "_COMM"})
         plus = command.index("+")
         self.assertEqual(command[plus + 1], "SYSLOG_IDENTIFIER=sudo")
         self.assertIn("_SYSTEMD_UNIT=ssh.service", command[:plus])

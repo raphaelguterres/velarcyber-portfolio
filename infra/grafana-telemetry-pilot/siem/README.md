@@ -211,6 +211,8 @@ A revisão de 09/12 confirmou os alertas agendados da rajada e do heartbeat pers
 
 O [coletor da VPS](collect_sentinel_vps.py) envia SSH sanitizado e heartbeats por uma [DCR dedicada](sentinel-dcr-vps-pilot.template.json) no Azure for Students. O [timer do systemd](velar-sentinel-vps.timer) roda a cada cinco minutos e o coletor reserva a cota diária em estado local persistente. O workspace confirmou dois logins reais e dois heartbeats em rodadas distintas. As regras ativas do Sentinel consultam somente o fluxo `velar-ssh-journal/vps-pilot`. Os dois disparos de homologação apareceram em `SecurityAlert` e as consultas sintéticas retornaram zero após a recuperação. [Coleta e orçamento](../../../docs/SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Evidência e reversão](../../../docs/RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students)
 
+Eventos de sudo só são aceitos quando os campos confiáveis do journal mostram o binário do sudo (`_UID=0` e `_COMM=sudo`). Um usuário comum pode escrever `SYSLOG_IDENTIFIER=sudo` com `logger -t sudo`, mas não consegue forjar esses campos. Logins SSH bem-sucedidos e eventos de sudo têm prioridade: saem antes do ruído (falhas de SSH, Fail2ban e erros HTTP), podem tirar ruído de uma fila cheia e contam com uma reserva de 400 eventos da cota diária que o ruído não consome.
+
 Os comandos abaixo geram os corpos das regras desabilitadas para revisão e a matriz nativa de homologação.
 
 ```powershell

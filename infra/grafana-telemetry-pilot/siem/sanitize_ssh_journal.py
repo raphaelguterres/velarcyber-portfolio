@@ -55,7 +55,10 @@ def sanitize_record(record, environment, key):
         event = AUTH_EVENT[match[1]]
     elif unit == HEARTBEAT_UNIT and message == "event=collector_heartbeat":
         event = "collector_heartbeat"
-    elif unit != HEARTBEAT_UNIT and record.get("SYSLOG_IDENTIFIER") == SUDO_IDENTIFIER:
+    elif (unit != HEARTBEAT_UNIT and record.get("SYSLOG_IDENTIFIER") == SUDO_IDENTIFIER
+          # SYSLOG_IDENTIFIER is chosen by the sender (`logger -t sudo`). The trusted fields,
+          # set by journald, prove the line came from the setuid sudo binary.
+          and record.get("_UID") == "0" and record.get("_COMM") == SUDO_IDENTIFIER):
         event = classify_sudo(message)
         if event is None:
             return None

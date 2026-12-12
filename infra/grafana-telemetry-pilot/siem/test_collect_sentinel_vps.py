@@ -130,6 +130,50 @@ class ContinuousCollectorTests(unittest.TestCase):
         self.assertFalse(reserve_quota(self.path, 1, 1, collector.DAILY_BYTES, collector.DAILY_EVENTS))
         self.assertEqual(collector.select_batch(self.db, self.now, self.today), ([], 0))
 
+    def failure(self, cursor):
+        record = self.source(cursor)
+        record["MESSAGE"] = "Failed password for private-user from 192.0.2.9 port 45100 ssh2"
+        return record
+
+    def queued_events(self, items):
+        return [json.loads(payload)["Event"] for _, payload in items]
+
+    def test_priority_signals_are_sent_before_older_noise(self):
+        self.stage(*(self.failure(f"fail-{n}") for n in range(5)), self.source("login"))
+        with self.db:
+            self.db.execute("INSERT INTO auth_usage VALUES (?, ?)",
+                            (self.today, collector.NOISE_EVENTS_PER_DAY - 1))
+        items, count = collector.select_batch(self.db, self.now, self.today)
+        self.assertEqual(count, 2)
+        self.assertEqual(self.queued_events(items), ["ssh_auth_success", "ssh_auth_failure"])
+
+    def test_noise_cannot_spend_the_reserve_kept_for_priority_signals(self):
+        self.stage(*(self.failure(f"fail-{n}") for n in range(3)))
+        with self.db:
+            self.db.execute("INSERT INTO auth_usage VALUES (?, ?)", (self.today, collector.NOISE_EVENTS_PER_DAY))
+        self.assertEqual(collector.select_batch(self.db, self.now, self.today), ([], 0))
+        self.stage(self.source("login"))
+        items, count = collector.select_batch(self.db, self.now, self.today)
+        self.assertEqual((self.queued_events(items), count), (["ssh_auth_success"], 1))
+
+    def test_full_outbox_evicts_noise_to_keep_a_priority_signal(self):
+        stamp = self.now * 1_000_000
+        size = 0
+        with self.db:
+            for n in range(collector.MAX_OUTBOX):
+                size = collector.enqueue(self.db, {"EventId": f"j1_noise{n}", "Event": "http_4xx"},
+                                         stamp, self.now, size, self.metrics)
+            noise = collector.enqueue(self.db, {"EventId": "j1_more", "Event": "http_4xx"},
+                                      stamp, self.now, size, self.metrics)
+            kept = collector.enqueue(self.db, {"EventId": "j1_login", "Event": "ssh_auth_success"},
+                                     stamp, self.now, size, self.metrics)
+        self.assertEqual((noise, kept), (collector.MAX_OUTBOX, collector.MAX_OUTBOX))
+        events = dict(self.db.execute("SELECT event_id, event_type FROM outbox"))
+        self.assertNotIn("j1_more", events)
+        self.assertEqual(events["j1_login"], "ssh_auth_success")
+        self.assertNotIn("j1_noise0", events)
+        self.assertEqual(len(events), collector.MAX_OUTBOX)
+
     def test_bearer_exists_only_in_transport_headers(self):
         self.stage(self.source("login"), self.source("heartbeat", "collector_heartbeat"))
         config = collector.Config(

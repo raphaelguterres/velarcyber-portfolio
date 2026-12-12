@@ -55,6 +55,13 @@ DAILY_EVENTS = 4000
 DAILY_BYTES = 1_048_576
 SIGNAL_EVENTS_PER_DAY = 2400
 HTTP_EVENTS_PER_DAY = 1200
+# Signals an outsider cannot mass-produce and that mean access was used. They are sent
+# first, may evict noise from a full outbox, and keep a share of the daily quota that
+# noise (SSH failures, Fail2ban, HTTP errors) cannot spend.
+PRIORITY_EVENTS = ("ssh_auth_success", "sudo_command", "sudo_denied", "sudo_auth_failure")
+PRIORITY_RESERVE = 400
+NOISE_EVENTS_PER_DAY = SIGNAL_EVENTS_PER_DAY - PRIORITY_RESERVE
+PRIORITY_SQL = "event_type IN ({})".format(", ".join(f"'{event}'" for event in PRIORITY_EVENTS))
 MAX_SCAN = 1024
 MAX_FILE_SCAN = 1024
 MAX_OUTBOX = 2048
@@ -205,7 +212,7 @@ def access_token(config):
 
 def journal_command(options):
     command = ["journalctl", "--quiet", "--no-pager", "--output=json",
-               "--output-fields=MESSAGE,_SYSTEMD_UNIT,_MACHINE_ID,SYSLOG_IDENTIFIER"]
+               "--output-fields=MESSAGE,_SYSTEMD_UNIT,_MACHINE_ID,SYSLOG_IDENTIFIER,_UID,_COMM"]
     # Matches on one field are ORed; "+" adds the sudo identifier as an alternative.
     command.extend(f"_SYSTEMD_UNIT={unit}" for unit in (*SSH_UNITS, HEARTBEAT_UNIT))
     command.extend(("+", f"SYSLOG_IDENTIFIER={SUDO_IDENTIFIER}"))
@@ -308,10 +315,17 @@ def enqueue(db, event, stamp, now, size, metrics):
         return size
     if size >= MAX_OUTBOX:
         metrics["dropped"] += 1
-        if event_type != "collector_heartbeat":
+        if event_type == "collector_heartbeat":
+            # Make room by dropping the oldest noise, then the oldest heartbeat; never a priority signal.
+            victim = (f"SELECT sequence FROM outbox WHERE NOT {PRIORITY_SQL} "
+                      "ORDER BY (event_type = 'collector_heartbeat'), sequence LIMIT 1")
+        elif event_type in PRIORITY_EVENTS:
+            victim = (f"SELECT sequence FROM outbox WHERE NOT {PRIORITY_SQL} "
+                      "AND event_type <> 'collector_heartbeat' ORDER BY sequence LIMIT 1")
+        else:
             return size
-        db.execute("DELETE FROM outbox WHERE sequence = (SELECT sequence FROM outbox "
-                   "ORDER BY (event_type = 'collector_heartbeat'), sequence LIMIT 1)")
+        if not db.execute(f"DELETE FROM outbox WHERE sequence = ({victim})").rowcount:
+            return size
         size -= 1
     payload = json.dumps(event, separators=(",", ":")).encode("ascii")
     db.execute("INSERT INTO outbox (event_id, event_type, payload, source_us) VALUES (?, ?, ?, ?)",
@@ -429,7 +443,9 @@ def recover_queue(db, now, metrics):
 
 def select_batch(db, now, today):
     auth_used = db.execute("SELECT reserved_records FROM auth_usage WHERE utc_day=?", (today,)).fetchone()
-    auth_remaining = max(0, SIGNAL_EVENTS_PER_DAY - (auth_used[0] if auth_used else 0))
+    signals_used = auth_used[0] if auth_used else 0
+    auth_remaining = max(0, SIGNAL_EVENTS_PER_DAY - signals_used)
+    noise_remaining = max(0, NOISE_EVENTS_PER_DAY - signals_used)
     usage = None
     if db.execute("SELECT 1 FROM sqlite_master WHERE name='daily_usage' AND type='table'").fetchone():
         usage = db.execute("SELECT reserved_bytes, reserved_records FROM daily_usage WHERE utc_day=?",
@@ -442,9 +458,13 @@ def select_batch(db, now, today):
     heartbeats = db.execute("SELECT sequence, payload FROM outbox WHERE sending=0 "
                             "AND not_before <= ? AND event_type='collector_heartbeat' "
                             "ORDER BY sequence DESC LIMIT ?", (now, remaining_events)).fetchall()
-    auth = db.execute("SELECT sequence, payload FROM outbox WHERE sending=0 AND not_before <= ? "
-                      "AND event_type<>'collector_heartbeat' ORDER BY sequence LIMIT ?",
-                      (now, min(auth_remaining, remaining_events - len(heartbeats)))).fetchall()
+    signal_slots = min(auth_remaining, remaining_events - len(heartbeats))
+    priority = db.execute("SELECT sequence, payload FROM outbox WHERE sending=0 AND not_before <= ? "
+                          f"AND {PRIORITY_SQL} ORDER BY sequence LIMIT ?", (now, signal_slots)).fetchall()
+    noise = db.execute("SELECT sequence, payload FROM outbox WHERE sending=0 AND not_before <= ? "
+                       f"AND event_type<>'collector_heartbeat' AND NOT {PRIORITY_SQL} ORDER BY sequence LIMIT ?",
+                       (now, min(noise_remaining, signal_slots - len(priority)))).fetchall()
+    auth = priority + noise
     batch = []
     size = 1  # JSON array overhead is one net byte after counting each row delimiter.
     for item in heartbeats + auth:
