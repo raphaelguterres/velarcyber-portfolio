@@ -111,11 +111,19 @@ jobs:
           output="$RUNNER_TEMP/sprint01-images"
           mkdir "$output"
           printf '### Built image IDs and runtime packages\n\n```text\n' >> "$GITHUB_STEP_SUMMARY"
-          for image in "$VELAR_CADDY_IMAGE" "$VELAR_NGINX_IMAGE"; do
+          # Each image checks the apk pins of its own Dockerfile: the Caddy and
+          # Nginx bases can sit on different Alpine branches.
+          for pair in "$VELAR_CADDY_IMAGE infra/Dockerfile.caddy-patched" \
+            "$VELAR_NGINX_IMAGE infra/Dockerfile.nginx-patched"; do
+            read -r image dockerfile <<< "$pair"
             docker image inspect --format '{{index .RepoTags 0}} {{.Id}}' "$image" | tee -a "$GITHUB_STEP_SUMMARY"
             packages=$(docker run --rm --network none --entrypoint apk "$image" info -v)
-            for expected in libcrypto3-3.5.10-r0 libssl3-3.5.10-r0 \
-              busybox-1.37.0-r32 busybox-binsh-1.37.0-r32 ssl_client-1.37.0-r32; do
+            mapfile -t pinned < <(grep -oE "'[a-z0-9_-]+=[^']+'" "$dockerfile" | tr -d "'" | sed 's/=/-/')
+            if [ "${#pinned[@]}" -lt 5 ]; then
+              echo "$dockerfile: expected at least 5 apk pins, found ${#pinned[@]}" >&2
+              exit 1
+            fi
+            for expected in "${pinned[@]}"; do
               grep -Fx -- "$expected" <<< "$packages" | tee -a "$GITHUB_STEP_SUMMARY"
             done
           done
