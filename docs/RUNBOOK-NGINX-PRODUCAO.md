@@ -13,7 +13,7 @@
 | Volumes | `/srv/velar-v2` (site) e `/etc/velar-nginx/nginx.conf`, ambos somente leitura |
 | Restrições | UID 101, sistema de arquivos somente leitura, `cap-drop ALL`, `no-new-privileges`, `/tmp` em tmpfs `noexec` de 16 MB, 128 MB de memória, 0,5 CPU, 80 processos |
 
-**Linha estável.** O Nginx de produção acompanha a linha estável (minor par). O Dependabot ignora a mainline (minor ímpar) desde o PR #45. A tag `1.31.0` proposta por ele era de maio de 2026, anterior à 1.30.8, e trazia musl, pcre2 e zlib com 7 achados HIGH no Trivy.
+**Linha estável.** O Nginx de produção acompanha a linha estável (minor par). O Dependabot propõe só patches do Nginx. O filtro do PR #45 por versão (`1.31.x`) não casou com tags com sufixo (`1.31.0-alpine-slim`), então a regra passou a ignorar saltos de minor e de major. A troca para a próxima linha estável (1.32) é manual. A tag `1.31.0` proposta por ele era de maio de 2026, anterior à 1.30.8, e trazia musl, pcre2 e zlib com 7 achados HIGH no Trivy.
 
 ## Troca de 12/12/2026
 
