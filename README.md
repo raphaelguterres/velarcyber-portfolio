@@ -13,6 +13,9 @@
 - [Operação, monitoramento e rollback](docs/OPERATIONS.md), [recuperação externa com Restic e B2](docs/BACKUP-B2.md) e [aceite da recuperação do Zabbix](infra/MCP-ZABBIX-RECOVERY.md).
 - [Pendências e evidências do Escritório](docs/REVISAO-PENDENCIAS-ESCRITORIO.md), [validação do formulário em homologação](docs/M2-FLUXO-FORMULARIO-AVALIACAO.md) e [revisão técnica do laboratório AWS](docs/M4-REVISAO-TECNICA.md).
 
+- Estudos de caso: [central Wazuh fora do PC (SEC-06)](docs/CASE-CENTRAL-WAZUH-SEC06.md) e [recuperação automática do Zabbix](docs/CASE-CONTINUIDADE-ZABBIX.md).
+- Revisões de segurança: [diferencial do PR #32](docs/revisoes/REVISAO-DIFERENCIAL-PR32.md), [sharp-edges do PR #32](docs/revisoes/SHARP-EDGES-PR32.md) e [cadeia de suprimentos do MCP](docs/revisoes/SUPPLY-CHAIN-MCP-OPERACOES-2026-12-11.md). Ferramentas usadas: [mapa das skills do Claude Code](docs/MAPA-SKILLS-CLAUDE-CODE.md).
+
 **Not included:** the client portal source, PostgreSQL/SQLite databases, API tokens, passwords, SSH keys, configuration secrets, raw SOC logs, backups or customer data. The portal lives in a separate private repository.
 
 ## Production overview
