@@ -74,6 +74,7 @@ h3 { font-size: clamp(1.25rem, 2.15vw, 1.9rem); font-weight: 500; }
 .stack-proof { margin-top: 1.5rem; }
 .stack-proof p { max-width: 60ch; }
 .stack-proof .text-link { margin-top: .4rem; }
+.stack-proof .text-link + .text-link { margin-left: 1.5rem; }
 
 .offer-grid, .contact-layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
 .contact-copy > p { margin-top: 1rem; }
