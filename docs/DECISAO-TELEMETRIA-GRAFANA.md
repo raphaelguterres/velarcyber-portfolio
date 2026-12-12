@@ -11,7 +11,7 @@ O Zabbix cobre a VPS, os serviços e a saúde dos backups. A regra do Grafana Cl
 
 ## Estado em 09/12/2026
 
-O Sentinel confirmou alertas agendados em homologação e passou a receber eventos SSH sanitizados e heartbeats reais da VPS no piloto educacional. O Zabbix segue com a saúde da VPS, dos serviços e dos backups. A regra do formulário no Grafana tem aceite próprio para qualquer transição. Para retirar a regra, valide no substituto a coleta agendada do HTTP 429, o disparo, a recuperação e a distinção entre zero e falha de leitura. [Coleta no Sentinel](SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Telemetria do formulário](ROADMAP-PTBR.md#pendências-do-escritório)
+O Sentinel confirmou alertas agendados em homologação e no piloto educacional, e em 11/12 ficou restrito ao laboratório. O Wazuh é o responsável ao vivo pelos eventos de segurança da VPS. O Zabbix segue com a saúde da VPS, dos serviços e dos backups. A regra do formulário no Grafana tem aceite próprio para qualquer transição. Para retirar a regra, valide no substituto a coleta agendada do HTTP 429, o disparo, a recuperação e a distinção entre zero e falha de leitura. [Coleta no Sentinel](SENTINEL-PRODUCAO.md#coleta-contínua-da-vps) · [Telemetria do formulário](ROADMAP-PTBR.md#pendências-do-escritório)
 
 ## Aceite, retirada e reversão
 
