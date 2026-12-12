@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <meta name="description" content="Como a VELAR protege a própria VPS: borda, servidor, acesso administrativo, monitoramento, detecção, backup e CI, com evidência datada de cada controle.">
+  <title>VELAR | Como protegemos a nossa VPS</title>
+  <link rel="icon" type="image/svg+xml" href="velar-original-trace-mark.svg">
+  <link rel="stylesheet" href="home.css?v=20261212">
+  <link rel="stylesheet" href="protecao-vps.css?v=20261212">
+</head>
+<body>
+  <a class="skip" href="#main">Pular para conteúdo</a>
+  <header class="header">
+    <div class="frame nav">
+      <a class="brand" href="index.html" aria-label="VELAR, página inicial">
+        <img src="velar-original-trace-mark.svg" width="27" height="27" alt="">
+        <img class="wordmark" src="velar-original-trace-wordmark.svg" width="96" alt="">
+      </a>
+      <nav class="navlinks pv-nav" aria-label="Navegação da página">
+        <a href="index.html">Voltar ao site</a>
+        <a class="nav-contact" href="index.html#contato">Falar com a VELAR <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12l8-8M5 4h7v7"/></svg></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="pv-hero" aria-labelledby="pv-title">
+      <div class="frame pv-hero__grid">
+        <div>
+          <p class="pv-eyebrow">Caso próprio · Revisão de 12/12/2026</p>
+          <h1 id="pv-title">Como protegemos a nossa própria VPS</h1>
+        </div>
+        <div class="pv-hero__lead">
+          <p>Antes de oferecer segurança de infraestrutura a clientes, aplicamos o mesmo método ao servidor que hospeda a VELAR: site, formulário, portal, monitoramento e backups.</p>
+          <p>Cada controle abaixo tem uma evidência com data. O que ainda não foi comprovado aparece como pendente.</p>
+        </div>
+      </div>
+      <div class="frame">
+        <dl class="pv-facts">
+          <div><dt>Camadas de proteção</dt><dd>7</dd></div>
+          <div><dt>Do login SSH suspeito ao alerta</dt><dd>~2 s</dd></div>
+          <div><dt>Volta do monitoramento após reboot</dt><dd>77 s</dd></div>
+          <div><dt>Hashes conferidos no restore do B2</dt><dd>6/6</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section paper" aria-labelledby="pv-path-title">
+      <div class="frame">
+        <div class="section-intro">
+          <h2 id="pv-path-title">O caminho de uma requisição</h2>
+          <p>Quem acessa o site passa por quatro barreiras antes de chegar a qualquer dado. A administração usa outro caminho, que não fica exposto na internet.</p>
+        </div>
+        <div class="pv-path">
+          <ol class="pv-path__public" aria-label="Caminho público">
+            <li><span>Visitante</span><small>internet</small></li>
+            <li><span>Cloudflare</span><small>DNS, proxy e WAF</small></li>
+            <li><span>Caddy</span><small>TLS e origem restrita</small></li>
+            <li><span>Nginx</span><small>somente leitura, sem root</small></li>
+            <li><span>API e bancos</span><small>apenas em loopback</small></li>
+          </ol>
+          <div class="pv-path__side">
+            <p class="pv-path__label">Fora do caminho público</p>
+            <ul>
+              <li><span>NetBird</span><small>acesso administrativo e deploy</small></li>
+              <li><span>Zabbix e Wazuh</span><small>observam o servidor</small></li>
+              <li><span>Backblaze B2</span><small>cópia externa diária</small></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="pv-layers-title">
+      <div class="frame">
+        <div class="section-intro">
+          <h2 id="pv-layers-title">Sete camadas, cada uma com evidência</h2>
+          <p>Uma camada sozinha não protege um servidor. O valor está em cobrir a borda, o host, o acesso, a visibilidade, a recuperação e o código, e em provar que cada parte funciona.</p>
+        </div>
+
+        <ol class="pv-layers" role="list">
+          <li>
+            <p class="pv-num">01</p>
+            <div class="pv-layer__body">
+              <h3>Borda</h3>
+              <p>O tráfego público passa pela Cloudflare antes de chegar ao servidor. Requisições direto à origem são recusadas.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Leitura da zona de produção com WAF gerenciado ativo (24/11). Origem direta respondendo 403 (12/11). Em homologação, um Worker devolveu 429 ao envio excedente do formulário, que não chegou à API.</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">02</p>
+            <div class="pv-layer__body">
+              <h3>Servidor</h3>
+              <p>Só as portas web atendem a internet. API, banco, painéis e monitoramento escutam apenas dentro do servidor. Contêineres rodam sem root, com sistema de arquivos somente leitura e limites de memória.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Inventário de portas e contêineres em 12/12: serviços administrativos presos ao loopback. Firewall nftables com regras persistentes.</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">03</p>
+            <div class="pv-layer__body">
+              <h3>Acesso administrativo</h3>
+              <p>SSH só por chave, sem login de root e sem senha, com bloqueio automático após tentativas repetidas. Painéis e deploy usam a rede privada NetBird. O deploy recusa rodar fora dela.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> fail2ban com 5 tentativas em 10 minutos e bloqueio de 60 minutos. Exigência do NetBird no fluxo de deploy integrada em 11/12.</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">04</p>
+            <div class="pv-layer__body">
+              <h3>Monitoramento</h3>
+              <p>O Zabbix acompanha CPU, memória, disco, serviços, contêineres e a idade dos backups, e avisa pelo ntfy. O UptimeRobot verifica o site de fora do servidor, a cada cinco minutos.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Reboot autorizado em 05/12: leitura nova 77 s após a partida. Pares de problema e recuperação de HTTPS e backup registrados no ntfy. Queda e volta do site confirmadas por e-mail.</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">05</p>
+            <div class="pv-layer__body">
+              <h3>Detecção</h3>
+              <p>O agente Wazuh envia os eventos do servidor para uma central sem IP público, acessível só pela rede privada. Em paralelo, um piloto no Microsoft Sentinel recebe logs de SSH sanitizados.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Login com usuário inexistente virou alerta indexado em cerca de 2 s (12/12). No Sentinel, as regras de rajada de falhas SSH e de ausência de heartbeat dispararam em teste e voltaram a zero após a recuperação (09/12).</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">06</p>
+            <div class="pv-layer__body">
+              <h3>Backup e recuperação</h3>
+              <p>Backup local diário e cópia externa criptografada no Backblaze B2 com Restic. Backup que nunca foi restaurado não conta: a recuperação é testada em ambiente isolado.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Restore do B2 em Ubuntu isolado com seis verificações SHA-256 e testes de PostgreSQL, SQLite, portal, site e API (23/11). Restore do banco do Zabbix com 230 tabelas (25/11). Ensaio de Object Lock com recuperação por versão (02/12).</p>
+            </div>
+          </li>
+          <li>
+            <p class="pv-num">07</p>
+            <div class="pv-layer__body">
+              <h3>Código e entrega</h3>
+              <p>Toda mudança passa por varredura de segredos, análise estática e verificação de vulnerabilidades nas imagens antes de ser integrada. As dependências do CI são fixadas por hash.</p>
+            </div>
+            <div class="pv-proof">
+              <p><strong>Evidência.</strong> Gitleaks, Semgrep e Trivy num gate único do GitHub Actions. Revisões de segurança diferencial e de configuração arriscada encontraram quatro problemas no coletor de detecção, todos corrigidos com testes (12/12).</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section paper" aria-labelledby="pv-open-title">
+      <div class="frame pv-open">
+        <div>
+          <h2 id="pv-open-title">O que ainda está em aberto</h2>
+          <p class="pv-open__lead">Um relatório que só mostra o que deu certo não ajuda ninguém a decidir. Estes pontos estão registrados e têm critério de aceite.</p>
+        </div>
+        <ul class="pv-open__list" role="list">
+          <li><strong>Verificação periódica do B2.</strong> O upload e a retenção rodam todos os dias. A checagem agendada de integridade do repositório ainda não existe.</li>
+          <li><strong>Operação 24×7 da detecção.</strong> A central Wazuh atual é temporária. Faltam 24 horas de operação contínua e a recriação a partir do backup.</li>
+          <li><strong>Autenticação da origem.</strong> A validação por certificado entre Cloudflare e servidor (mTLS) ainda não foi homologada.</li>
+          <li><strong>Painel de operações.</strong> O VELAR Command Center, que reúne monitoramento, detecção e backup numa tela, está em instalação.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section pv-cta" aria-labelledby="pv-cta-title">
+      <div class="frame pv-cta__grid">
+        <h2 id="pv-cta-title">O mesmo método no seu servidor.</h2>
+        <div>
+          <p>Começamos por um diagnóstico do que existe hoje: exposição, acessos, monitoramento e backups. O resultado é uma lista priorizada, com evidência, do que corrigir primeiro.</p>
+          <a class="button" href="index.html#contato" data-lead-service="assessment">Pedir diagnóstico <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10m-4-4 4 4-4 4"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="frame footer">
+      <span>© 2026 VELAR Cyber</span>
+      <a class="text-link" href="#main">Voltar ao topo <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></a>
+    </div>
+  </footer>
+</body>
+</html>

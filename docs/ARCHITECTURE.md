@@ -1,6 +1,6 @@
 # VELAR Cyber — Production Architecture
 
-**Documentation reviewed 9 December 2026.** The co-located Zabbix pilot resumed automatically after the authorized reboot, with a fresh Office reading after 77 seconds. The educational Sentinel pilot receives continuous sanitized SSH telemetry from the VELAR VPS. [Operations evidence](OPERATIONS.md#5-december-2026-automatic-startup-result) · [Sentinel acceptance](RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students)
+**Documentation reviewed 11 December 2026.** The co-located Zabbix pilot resumed automatically after the authorized reboot, with a fresh Office reading after 77 seconds. Since 11 December, Wazuh is the live owner of VPS security events and Sentinel is restricted to the lab, with the VPS collector disabled. The diagram image below is from 9 December and still shows the Sentinel flow. [Operations evidence](OPERATIONS.md#5-december-2026-automatic-startup-result) · [SEC-06 run](CONTINUOUS-MONITORING.md#execução-em-11122026) · [Sentinel lab record](SENTINEL-PRODUCAO.md)
 
 ![Arquitetura da VELAR com site e operação privada, monitoramento externo, backups e detecção SSH no Sentinel](img/velar-arquitetura-vps-2026-12-09.png)
 
@@ -18,7 +18,8 @@ Internet -> Cloudflare DNS / TLS / reverse proxy
           |-- Private operations office (access through SSH)
           |-- Zabbix Agent 2 -> co-located Zabbix and dedicated PostgreSQL
           |-- Local backup timers -> Restic -> private Backblaze B2
-          +-- SSH journal -> sanitized collector -> Azure Monitor -> Sentinel
+          |-- Wazuh agent -> NetBird -> temporary Wazuh central (Azure, SEC-06)
+          +-- Sentinel collector (disabled 11 Dec 2026; lab only)
 ```
 
 ## Infrastructure monitoring with Zabbix
@@ -51,9 +52,10 @@ VELAR production VPS (Zabbix Agent 2 active checks)
 | Operator → private NetBird route and key-based SSH → Office | Read-only access to aggregated Zabbix, backup and Docker state. |
 | Local timers → Restic → private Backblaze B2 | Encrypted external copies. Retained-copy tests and recovery prerequisites are recorded separately. |
 | Cloudflare Analytics → Grafana Cloud | Form `429` counts. Migration has separate acceptance criteria. |
-| VPS SSH journal → sanitized collector → Azure Monitor → Sentinel | The educational Azure for Students pilot receives SSH events and a heartbeat every five minutes. The collector removes usernames, IP addresses and raw messages before upload. |
+| VPS Wazuh agent → NetBird → Wazuh central | Live security detection since 11 December. The temporary central runs in Azure for Students with no public IP, and NetBird ACLs allow only the VPS on ports 1514–1515 and the operator on 443. |
+| VPS SSH journal → sanitized collector → Azure Monitor → Sentinel | Lab only. The collector was disabled on 11 December. It removed usernames, IP addresses and raw messages before upload. |
 
-Sentinel evaluates two rules scoped to `velar-ssh-journal/vps-pilot`. The rules detect three distinct SSH failures in five minutes and a heartbeat absence longer than 15 minutes. The 9 December acceptance recorded scheduled alerts with synthetic events and a return to zero matches when each condition recovered in KQL. The existing Wazuh central connection and commercial Sentinel rollout have separate acceptance criteria. [Alert runbook](RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Backup procedure](BACKUP-B2.md) · [Grafana transition](DECISAO-TELEMETRIA-GRAFANA.md) · [Wazuh plan](CONTINUOUS-MONITORING.md)
+Until the collector was disabled on 11 December, Sentinel evaluated two rules scoped to `velar-ssh-journal/vps-pilot`. The rules detect three distinct SSH failures in five minutes and a heartbeat absence longer than 15 minutes. The 9 December acceptance recorded scheduled alerts with synthetic events and a return to zero matches when each condition recovered in KQL. The existing Wazuh central connection and commercial Sentinel rollout have separate acceptance criteria. [Alert runbook](RUNBOOK-DETECCAO-SSH.md#alertas-da-vps-no-piloto-do-azure-for-students) · [Backup procedure](BACKUP-B2.md) · [Grafana transition](DECISAO-TELEMETRIA-GRAFANA.md) · [Wazuh plan](CONTINUOUS-MONITORING.md)
 
 ## Protection boundaries
 - Only the website is fronted by Cloudflare. Direct requests to the origin with the official hostname were tested and returned HTTP 403.
@@ -61,7 +63,7 @@ Sentinel evaluates two rules scoped to `velar-ssh-journal/vps-pilot`. The rules 
 - SSH is key-based, direct root login is disabled, and a dedicated administrator account is used.
 - The hardened static Nginx runs as UID 101, with a read-only filesystem, dropped capabilities, no privilege escalation and resource limits.
 - Portal and PostgreSQL remain separate from this repository and aren't directly exposed to public interfaces.
-- Local SOC dashboard is not publicly routed. The Wazuh Agent connection was pending in the 2 December check after removal of the Kali lab. Central delivery and indexing await verification.
+- Local SOC dashboard is not publicly routed. On 11 December, the Wazuh agent connected to the temporary central over NetBird and a real SSH event was indexed. The rest of the SEC-06 acceptance and 24×7 operation remain open. [Accepted risk](PENDENCIAS-SEGURANCA.md#risco-aceito-do-sec-06)
 
 ## Paths on the VPS (documentation only)
 - Site files: `/srv/velar-v2/`
